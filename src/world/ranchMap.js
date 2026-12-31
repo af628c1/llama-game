@@ -57,6 +57,9 @@ GRID.forEach((row, r) => {
   });
 });
 
+// What a save file calls this place.
+export const NAME = 'Ranch';
+
 // Buildings, by manifest id. Each is placed with its bottom-center on the bottom-center
 // of `anchorTile` [col, row]; the terrain underneath stays as drawn. They are drawn at
 // BUILDING_SCALE (config.js), so the cabin covers 3x3 tiles and the shelter about 3.4x2.3.
@@ -69,6 +72,12 @@ export const BUILDINGS = [
 export const SIGNS = [
   { tile: [17, 1], label: 'To ??? (TBD)' },
   { tile: [17, 20], label: 'To town' },
+];
+
+// Roads that lead to another map: the scene it is, the edge of this map the road runs off
+// ('top' or 'bottom'), and the first and last column it covers there.
+export const EXITS = [
+  { to: 'Town', edge: 'bottom', cols: [15, 16] },
 ];
 
 // The rancher starts just above the crossroads, with the cabin and the shelter both in

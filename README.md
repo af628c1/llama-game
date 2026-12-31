@@ -3,16 +3,17 @@
 A 2D ranching game inspired by Stardew Valley, Harvest Moon, and Story of Seasons —
 except you're not a farmer, you're an **alpaca rancher**.
 
-This is **v0.10: the game saves itself**. Hoe a patch of an open highland ranch, plant what
+This is **v0.11: there's a town**. Hoe a patch of an open highland ranch, plant what
 the season allows, water it every day and pick it when it's ripe — or let it go dry and
 lose it. Around the field are a cross-shaped dirt road, a **log-cabin farmhouse** you can
 walk into and sleep in, an open **run-in shelter** (the barn) with its alpaca shed inside,
-and a pond with a gravel bank. A clock, a calendar and daily weather run in the top-right
+and a pond with a gravel bank. The road south leads to **town**: terraces, a plaza, shops,
+houses and a fairground around a stream. A clock, a calendar and daily weather run in the top-right
 corner. The game saves itself as you play, and the menu in the top-left saves and loads it
 in two slots of your own. Behind the scenes the herd already exists — every alpaca with its
 genes, its pedigree and its pregnancies — though nothing of it is on screen yet. The
 ground, buildings, rooms and HUD come from the Andes-inspired art pack in `assets/`, and
-the crops and tools were drawn to match it. Alpacas you can see, the pen, chores and the
+the crops, the tools and the town were drawn to match it. Alpacas you can see, the pen, chores and the
 economy are coming next (see the roadmap below).
 
 ## Play it
@@ -37,6 +38,7 @@ Then open **http://localhost:8000** in your browser.
 | Move         | `WASD` or Arrows              |
 | Jump         | `Space`                       |
 | Enter / exit | Walk into the cabin's doorway or the shelter's open front |
+| Go to town and back | Walk off the south end of the ranch's road, or the north end of the town's |
 | Sleep        | Click the bed, then **Yes**   |
 | Switch tool or seeds | `1`–`5`, or click it in the tray |
 | Hoe, plant, water, pick, clear | Click a tile next to you, or `E` for the tile you're facing. Hold to keep going |
@@ -66,7 +68,21 @@ To see another season without playing up to it, add **`?day=31`** to the URL: th
 a new game on Summer 1 (61 is Fall 1, 91 is Winter 1). It isn't autosaved, so it leaves
 your own game alone.
 
-## What's here (v0.10)
+## What's here (v0.11)
+
+- **The town**, a 47×35-tile map down the road from the ranch. The road comes in through a
+  gate onto a terrace with the **general store**, the **weaver** and the town's planting
+  terraces. A grand stair leads down to the **plaza**, a stepped Andean cross paved like a
+  weaving, with a spitting alpaca for a fountain. A way leaves from each of its arms: to the
+  **town hall**, whose clock tells the game's time; past the **inn** and over the stone
+  bridge to the **blacksmith**; to the **flower shop** by the pond; and over the timber
+  bridge to the houses and the show ring for the Shearing Fair. The stream runs through all
+  of it, from the falls to the pond. The paths make rings, so there is always a second way
+  back, and no door is more than about 8 seconds from the plaza.
+- The town grows what's in season on its terraces and in a vegetable garden, further along
+  as the season goes. There's smoke from the chimneys, butterflies over the flowers and
+  glints on the water. Names come up over the shops as you get near. **No door is open
+  yet**: they say so when you try them.
 
 - **Farming**, as above. Each crop has its own look for every growing phase, plus a wilting
   and a dead version of each; soil darkens when wet and joins up with its neighbours. The
@@ -130,9 +146,21 @@ your own game alone.
 - **Vanilla ES modules** for our own code — zero build tooling.
 - **Data-driven art.** `assets/manifest.json` (from the art pack) lists every terrain tile
   and building with its size, walkability, sort line and collision. `BootScene` loads
-  whatever the manifest lists, and `RanchScene` places it — so dropping in an updated pack
+  whatever the manifest lists, and the outdoor scenes place it — so dropping in an updated pack
   needs no code change. In-engine collision tweaks live in `src/world/buildings.js`, not in
   the manifest. See `assets/README.md` for the pack's conventions.
+- **The outdoor maps share one scene class**, `OutdoorScene`: buildings, doors, signs, the
+  roads between maps, the camera, and passing out at 2:00 am. `RanchScene` adds the farm;
+  `TownScene` adds the soft ground, the decor and the names over the doors. A road is an
+  entry in a map's `EXITS`.
+- **The town's paths and water have soft edges.** Its layout is one letter per tile, like
+  the ranch's (`src/world/townMap.js`), and `softGround.js` picks a tile for every corner
+  where four letters meet, so a path can be reshaped by typing. A capital letter is ground
+  one terrace up. Buildings, decor, fences and crops are lists under the grid, in tiles.
+- **The town's art** is described by `assets/town.json`. It isn't from the art pack: it was
+  drawn to match it. To put finished art in the place of a building there, add it to
+  `assets/manifest.json` with the same `id` (`flower_shop`, `blacksmith`, ...): art there
+  is always used first. To open its door, give it a room (see the next point).
 - **Interiors are data-driven too.** `assets/cabin_interior.json` describes the room: its
   images and draw order, what is solid, where you arrive, the exit, and where the door is
   on the building outside. `InteriorScene` builds any room from such a file — the cabin
@@ -159,8 +187,9 @@ your own game alone.
   may read animals only through `quipu.getPlayerView()`. Every number is in
   `src/genetics/config.js`, and everything random comes from one seeded generator, so a
   seed — or a saved game — fixes all that follows.
-- **Tests.** `npm test` runs the farming, saving and genetics tests on Node's built-in
-  test runner (Node 20 or newer; nothing to install). `package.json` exists only for that:
+- **Tests.** `npm test` runs the farming, saving, genetics and town tests on Node's built-in
+  test runner (Node 20 or newer; nothing to install). The town's check that the rancher can
+  walk to every door, also with any one bridge closed, and that nothing blocks a path. `package.json` exists only for that:
   the game itself still has no dependencies and no build step.
 - **Saving is the game state, written down.** A save file is every section's data, each
   with its own version number, as JSON in the browser's `localStorage` (one entry per
@@ -168,7 +197,7 @@ your own game alone.
   or nothing: a slot is read and checked in full before the game changes at all, so a
   damaged save, or one from a newer version, is refused with the game left as it was. See
   *Making new things saveable* below.
-- **The layout is a text grid** in `src/world/ranchMap.js` — one letter per tile
+- **The ranch's layout is a text grid** in `src/world/ranchMap.js` — one letter per tile
   (`g` grass, `f` flowers, `d` dirt path, `b` bare ground, `v` gravel, `w` water). Edit the
   grid to reshape the ranch; buildings are placed by an anchor tile.
 - The rancher and signposts aren't in the art pack yet, so they are still drawn in code
@@ -221,11 +250,13 @@ assets/
   shed_interior.json  # the shed's room, same format, plus per-state images
   time_weather_hud.json # the HUD board: art, fonts, text layout, events list
   farm.json           # soil, crops, produce and tools: files and how the sheets are laid out
+  town.json           # the town's ground, buildings, decor and fences: sizes, solid parts
   terrain/            # six seamless 32×32 ground tiles
   buildings/          # cabin.png (house), run_in_shelter.png (barn)
   interiors/cabin/    # room, furniture, decor and the fire strip
   interiors/shed/     # room, props, trough/basin/dung states, lantern, night tint
   farm/               # soil, a sheet per crop, picked produce, tool icons, tile cursor
+  town/               # ground/ (soft edges, walls, stairs), buildings/, decor/
   ui/hud/             # the board, weather icons, event icons
   ui/fonts/           # Kantu + Kantu Small pixel fonts (bitmap and TTF)
   reference/          # the pack's 1× pictures of how things should look
@@ -234,7 +265,9 @@ src/
   config.js           # sizes, speeds, jump, fade, zoom rules, calendar, clock, weather, crops, saves
   scenes/
     BootScene.js      # loads the art pack; starts the clock; draws the placeholder rancher
-    RanchScene.js     # ground, buildings, doors, the field, collision, depth sorting, camera
+    OutdoorScene.js   # what the outdoor maps share: buildings, doors, roads, signs, camera
+    RanchScene.js     # the ranch: its ground and the field
+    TownScene.js      # the town: soft ground, decor, seasonal beds, names over the doors
     InteriorScene.js  # a room built from an interior spec; the bed
     HudScene.js       # the board, tool tray, menu, questions, fade and clock; save + load
   state/
@@ -272,13 +305,20 @@ src/
   entities/
     Player.js         # the rancher: movement, hop, feet hitbox, y-sort depth
   world/
-    ranchMap.js       # the ranch layout: tile grid, building + sign placements, spawn
-    buildings.js      # manifest -> placement specs, plus in-engine collision tuning
+    ranchMap.js       # the ranch layout: tile grid, building + sign placements, roads, spawn
+    townMap.js        # the town layout: the same, plus decor, fences, crops, butterflies
+    buildings.js      # art specs -> placed buildings, plus in-engine collision tuning
+    softGround.js     # a text grid -> soft-edged paths and water, terrace walls, stairs
+    decor.js          # where decor and fences go, and which parts of them are solid
+    PlaceTag.js       # the name that comes up over a door
+    TownLife.js       # smoke, glints, butterflies, the town hall's clock
+    townArt.js        # texture keys for the town's art
     interiors.js      # cache/texture key naming for interior art
     Field.js          # draws the soil and crops, and the flourish when they're worked
     FieldCursor.js    # which tile the rancher is working on: mouse, E and the marker
     farmArt.js        # texture keys and frame numbers for the farm's art
     rects.js          # the pack's [x0, y0, x1, y1] rectangles -> world boxes
+    tests/            # npm test
 ```
 
 ## Roadmap
@@ -290,6 +330,8 @@ src/
 - [ ] 🎒 Inventory + a shop to buy seeds and feed, and sell crops and wool
 - [x] 🎨 Real pixel art for terrain, the house and the barn
 - [x] 🏠 Walk into the cabin and the shed
+- [x] 🏘️ A town to walk to
+- [ ] 🚪 Rooms behind the town's doors, and people in them
 - [ ] 🧹 Shed chores: take hay, fill the feeder and the water, clear the dung
 - [x] 🛏️ Sleep in the bed
 - [x] 🗓️ Clock, calendar and daily weather (HUD)

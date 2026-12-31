@@ -1,20 +1,23 @@
 // BootScene gets every texture ready before the ranch starts, and starts a new game.
 //
-// Terrain, buildings, interiors, the farm and the HUD are real pixel art, described by the
-// JSON files in assets/. Those are fetched first, then every image and font they list is
-// queued — terrain and buildings under their manifest ids, interior rooms and furniture
-// under their interior's id, crops and tools under FARM_TEX, HUD pieces under HUD_TEX — so
-// new art listed there needs no code change here.
+// Terrain, buildings, interiors, the farm, the town and the HUD are real pixel art,
+// described by the JSON files in assets/. Those are fetched first, then every image and
+// font they list is queued — terrain and buildings under their ids, interior rooms and
+// furniture under their interior's id, crops and tools under FARM_TEX, the town's ground
+// and decor under TOWN_TEX, HUD pieces under HUD_TEX — so new art listed there needs no
+// code change here.
 //
 // The rancher and the signposts aren't in the pack yet, so they are still drawn in code
 // (Graphics -> generateTexture) at a size that matches the pack's scale. When real
 // sprites arrive, swap a bake for this.load.image(<same TEX key>, ...).
 
 import {
-  ASSET_MANIFEST, INTERIORS, HUD_SPEC, FARM_SPEC, CROPS, COLORS, TEX,
+  ASSET_MANIFEST, INTERIORS, HUD_SPEC, FARM_SPEC, TOWN_SPEC, CROPS, COLORS, TEX,
 } from '../config.js';
+import { buildingList } from '../world/buildings.js';
 import { interiorKey, interiorTex, interiorStateTex } from '../world/interiors.js';
 import { FARM_TEX, cropColumns } from '../world/farmArt.js';
+import { TOWN_TEX } from '../world/townArt.js';
 import { HUD_TEX } from '../ui/TimePanel.js';
 import GameState from '../state/GameState.js';
 
@@ -28,8 +31,12 @@ export default class BootScene extends Phaser.Scene {
     // Files added while the loader is running join the same load, so the scene only
     // moves on to create() once the art is in.
     this.load.once('filecomplete-json-manifest', (key, type, manifest) => {
-      [...manifest.terrain.tiles, ...manifest.buildings.list].forEach(({ id, file }) => {
-        this.load.image(id, file);
+      manifest.terrain.tiles.forEach(({ id, file }) => this.load.image(id, file));
+      // The town's buildings wait for the manifest: any that are in both come from there.
+      this.load.json('town', TOWN_SPEC);
+      this.load.once('filecomplete-json-town', (k, t, town) => {
+        buildingList(manifest, town).forEach(({ id, file }) => this.load.image(id, file));
+        this.loadTown(town);
       });
     });
     Object.entries(INTERIORS).forEach(([id, url]) => {
@@ -80,6 +87,23 @@ export default class BootScene extends Phaser.Scene {
     this.load.on('loaderror', (file) => {
       console.error(`Could not load ${file.url} — is the game being served over HTTP?`);
     });
+  }
+
+  // The town's ground, decor and small moving things (assets/town.json).
+  loadTown({ ground, decor, fences, effects, clockHands }) {
+    const sheet = (tex, file, [frameWidth, frameHeight]) => {
+      this.load.spritesheet(tex, file, { frameWidth, frameHeight });
+    };
+    const { grass, soft, wall, wallSide, stairs, tileSize } = ground;
+    Object.entries(soft.files).forEach(([id, file]) => sheet(TOWN_TEX.ground(id), file, tileSize));
+    Object.entries({ grass, wall, wallSide, stairs }).forEach(([id, { file }]) => sheet(TOWN_TEX.ground(id), file, tileSize));
+    decor.list.forEach(({ id, file, size, frames }) => {
+      if (frames) sheet(TOWN_TEX.decor(id), file, size);
+      else this.load.image(TOWN_TEX.decor(id), file);
+    });
+    Object.entries(fences.kinds).forEach(([kind, { file }]) => sheet(TOWN_TEX.fence(kind), file, fences.frameSize));
+    Object.entries(effects).forEach(([id, { file, frameSize }]) => sheet(TOWN_TEX.effect(id), file, frameSize));
+    sheet(TOWN_TEX.clockHands, clockHands.file, clockHands.frameSize);
   }
 
   create() {

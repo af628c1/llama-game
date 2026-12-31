@@ -196,6 +196,12 @@ export default class InteriorScene extends Phaser.Scene {
     cam.centerOn(this.roomW / 2, this.roomH / 2);
   }
 
+  // The outdoor scene whose map a building stands on, or the ranch if it stands on none.
+  mapWith(building) {
+    const map = this.scene.manager.scenes.find((scene) => scene.hasBuilding && scene.hasBuilding(building));
+    return map ? map.scene.key : 'Ranch';
+  }
+
   update(time, delta) {
     const hud = this.scene.get('Hud');
     this.player.update(delta, hud.busy);
@@ -211,7 +217,8 @@ export default class InteriorScene extends Phaser.Scene {
     const exit = this.player.vy > 0
       && this.exits.find(({ box }) => bodyOverlaps(this.player.feet.body, box));
     if (exit) {
-      hud.fadeThrough(() => this.scene.start('Ranch', { fromBuilding: exit.to.building }));
+      const { building } = exit.to;
+      hud.fadeThrough(() => this.scene.start(this.mapWith(building), { fromBuilding: building }));
     }
   }
 }
