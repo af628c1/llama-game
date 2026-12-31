@@ -44,9 +44,10 @@ export default class MenuButton {
   }
 
   // Pin to the top-left corner, `margin` ([x, y], in the button's own pixels) from the
-  // edges. Returns where it ended up on screen: { right, top }.
+  // edges. Returns where it ended up on screen: { left, right, top }.
   place([marginX, marginY], scale) {
-    this.image.setScale(scale).setPosition(marginX * scale, marginY * scale);
-    return { right: (marginX + SIZE.w) * scale, top: marginY * scale };
+    const [left, top] = [marginX * scale, marginY * scale];
+    this.image.setScale(scale).setPosition(left, top);
+    return { left, right: left + SIZE.w * scale, top };
   }
 }

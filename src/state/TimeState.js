@@ -62,6 +62,7 @@ export default class TimeState {
 
   get yearText() { return `Year ${this.date.year}`; }
   get clockText() { return clockText(this.minutes); }
+  get hour() { return Math.floor(this.minutes / 60); } // 24 and 25 are after midnight
 
   // Dark from the evening until the day starts (the clock runs past midnight to 2:00 am).
   get isNight() {

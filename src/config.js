@@ -102,12 +102,14 @@ export const INTERIORS = {
   shed: 'assets/shed_interior.json',
 };
 
-// Saving. `slots` is how many save slots the menu offers; each is one entry in the
-// browser's localStorage, named `storageKey` + its number. `format` is the version of the
-// save file's outer layout (save/SaveStore.js) — the state inside it is versioned section
-// by section (state/GameState.js).
+// Saving. `slots` is how many save slots the menu offers, numbered from 1, and `auto` is
+// the slot the game saves itself in. Each is one entry in the browser's localStorage, named
+// `storageKey` + the slot. `format` is the version of the save file's outer layout
+// (save/SaveStore.js) — the state inside it is versioned section by section
+// (state/GameState.js).
 export const SAVE = {
   slots: 2,
+  auto: 'auto',
   game: 'alpaca-rancher',
   storageKey: 'alpaca-rancher:save:',
   format: 1,

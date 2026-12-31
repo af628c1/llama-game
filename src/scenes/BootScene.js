@@ -93,14 +93,16 @@ export default class BootScene extends Phaser.Scene {
     // planted. The whole of its state is kept in the registry, where every scene can reach
     // it, and is what the menu saves and loads. Add ?day=31 to the URL to start on another
     // day of the year (31 is Summer 1), to see what grows then.
-    const startDay = Number(new URLSearchParams(window.location.search).get('day')) || 1;
+    const url = new URLSearchParams(window.location.search);
+    const startDay = Number(url.get('day')) || 1;
     this.registry.set('state', new GameState({
       events: this.cache.json.get('hud').events.list,
       firstDay: Math.max(0, Math.floor(startDay) - 1),
     }));
 
-    // The HUD runs for the whole game, on top of whichever world scene is showing.
-    this.scene.launch('Hud');
+    // The HUD runs for the whole game, on top of whichever world scene is showing. A game
+    // started on another day is only for looking around: it leaves the autosave alone.
+    this.scene.launch('Hud', { lookingAround: url.has('day') });
     this.scene.start('Ranch');
   }
 

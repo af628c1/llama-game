@@ -9,17 +9,15 @@
 import { CROPS } from '../config.js';
 import { FARM_TEX } from '../world/farmArt.js';
 import { isRipe, nightsToRipe, seedsInSeason } from '../state/FarmState.js';
-import {
-  PANEL, TAG, panelHeight, panelTexture, panelWidthFor, looseTagTexture,
-} from './boardArt.js';
-import { ShadowText, textWidth } from './pixelText.js';
+import { PANEL, panelHeight, panelTexture, panelWidthFor } from './boardArt.js';
+import { ShadowText } from './pixelText.js';
+import TagLabel, { LABEL_H } from './TagLabel.js';
 
 const SLOT = 26; // a 24px icon and its frame
 const GAP = 1;
 const ROWS = 28; // room for the slots, and a count that suits the frame (see panelRowsFor)
 const HEIGHT = panelHeight(ROWS);
 const PICKED = { left: 5, step: 19, countTop: 15 }; // the picked crops, after the slots
-const LABEL_H = TAG.h - 1; // the clock tag's height, without its shadow
 const LABEL_TOP = 1 - LABEL_H; // the label overlaps the top log a little
 const MARGIN = 6; // from the bottom of the screen, as the time board is from the top
 const SEE_THROUGH = 0.3;
@@ -27,7 +25,6 @@ const SEE_THROUGH = 0.3;
 const FONT = 'kantu_small';
 const INK = { color: '#4a2e18', shadow: '#d6bb8c' };
 const KEY_INK = { color: '#7a5a3a', shadow: '#d6bb8c' };
-const TAG_INK = { color: '#fbf0d8', shadow: '#3d2412' };
 
 const TEX = { slot: 'ui:slot', held: 'ui:slot-held' };
 
@@ -170,9 +167,8 @@ export default class ToolTray {
       x += PICKED.step;
     });
 
-    this.labelTag = scene.add.image(0, LABEL_TOP, TEX.slot).setOrigin(0, 0);
-    root.add(this.labelTag);
-    this.label = new ShadowText(scene, root, FONT);
+    this.label = new TagLabel(scene);
+    root.add(this.label.root);
     this.labelText = null; // the label and the lit slot are new too: refresh() sets them
     this.index = null;
     this.pin();
@@ -189,10 +185,8 @@ export default class ToolTray {
   }
 
   showLabel(str) {
-    const width = textWidth(this.scene, FONT, str) + 14;
-    const x = Math.floor((this.width - width) / 2);
-    this.labelTag.setTexture(looseTagTexture(this.scene, width, LABEL_H)).setX(x);
-    this.label.setCentered(str, [x, x + width - 1], LABEL_TOP, TAG_INK.color, TAG_INK.shadow);
+    this.label.set(str);
+    this.label.root.setPosition(Math.floor((this.width - this.label.width) / 2), LABEL_TOP);
   }
 
   setVisible(visible) { this.root.setVisible(visible); }
