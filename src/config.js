@@ -66,6 +66,35 @@ export const WEATHER = {
 export const HUD_SPEC = 'assets/time_weather_hud.json';
 export const HOME_INTERIOR = 'cabin';
 
+// --- Farming ---------------------------------------------------------------------------
+
+// The farm's art: soil, crops, produce and tools. A crop's id is its key in here.
+export const FARM_SPEC = 'assets/farm.json';
+
+export const FARM = {
+  tillable: ['grass', 'grass_flowers'], // the terrain a hoe can turn into soil
+  dryNightsToDie: 2, // dry nights in a row that kill a crop; the ones before leave it thirsty
+  bareNightsToGrass: 3, // dry nights before empty soil goes back to grass
+  reachTiles: 1, // how far from the rancher's own tile they can work
+  repeatMs: 200, // pause between tiles while the button is held down
+};
+
+// The crops. One grows only on nights its soil is wet (watered or rained on that day), and
+// only in its seasons: the first morning out of season kills it. `phases` is how many of
+// those nights each growing phase takes, first to last; then it is ripe. A crop with
+// `regrow` stays in the ground when picked and is ripe again that many nights later; one
+// without is gone once picked. Each phase is a column in the crop's sheet (FARM_SPEC).
+export const CROPS = {
+  potato: { name: 'Potato', seasons: ['Spring'], phases: [1, 2, 2, 2] },
+  strawberry: { name: 'Strawberry', seasons: ['Spring'], phases: [1, 2, 3, 3], regrow: 3 },
+  choclo: { name: 'Choclo corn', seasons: ['Summer'], phases: [1, 2, 3, 3, 3] },
+  aji: { name: 'Ají pepper', seasons: ['Summer', 'Fall'], phases: [2, 3, 3, 3], regrow: 4 },
+  quinoa: { name: 'Quinoa', seasons: ['Fall'], phases: [1, 2, 3, 4] },
+  goldenberry: { name: 'Goldenberry', seasons: ['Fall'], phases: [2, 3, 3, 4], regrow: 3 },
+  maca: { name: 'Maca', seasons: ['Winter'], phases: [2, 3, 3] },
+  muna: { name: 'Muña mint', seasons: ['Winter'], phases: [1, 2, 2], regrow: 2 },
+};
+
 // Interiors, by id, and the art pack file that describes each one. A spec's
 // `exteriorLink.building` says which building's door leads to it.
 export const INTERIORS = {
@@ -118,4 +147,5 @@ export const TEX = {
   sign: 'sign',
   player: 'player',
   shadow: 'shadow',
+  speck: 'speck',
 };

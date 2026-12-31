@@ -1,0 +1,60 @@
+{
+  "name": "farm",
+  "description": "Tilled soil, crops, produce and tools. Same rules as manifest.json: 32px grid, nearest-neighbour, whole-number zoom. How long crops take to grow is a game rule and lives in src/config.js (CROPS), not here.",
+  "version": "1.0.0",
+  "units": "pixels",
+
+  "soil": {
+    "file": "assets/farm/soil.png",
+    "frameSize": [32, 32],
+    "rows": ["dry", "wet"],
+    "columns": "16, one for each mix of neighbours: add 1 if the tile above is tilled too, 2 for the right, 4 for below, 8 for the left. Sides with no tilled neighbour get a ragged edge."
+  },
+
+  "crops": {
+    "frameSize": [32, 48],
+    "rows": ["healthy", "thirsty", "dead"],
+    "columns": "One look per growing phase, first to last (as many as the crop has in CROPS), then ripe. A crop that regrows goes back to the look before ripe.",
+    "placement": "The bottom 32px of a frame is the tile the crop stands on; the 16px above are for tall crops.",
+    "ySortLineY": 41,
+    "files": {
+      "potato": "assets/farm/crops/potato.png",
+      "strawberry": "assets/farm/crops/strawberry.png",
+      "choclo": "assets/farm/crops/choclo.png",
+      "aji": "assets/farm/crops/aji.png",
+      "quinoa": "assets/farm/crops/quinoa.png",
+      "goldenberry": "assets/farm/crops/goldenberry.png",
+      "maca": "assets/farm/crops/maca.png",
+      "muna": "assets/farm/crops/muna.png"
+    }
+  },
+
+  "produce": {
+    "size": [16, 16],
+    "files": {
+      "potato": "assets/farm/produce/potato.png",
+      "strawberry": "assets/farm/produce/strawberry.png",
+      "choclo": "assets/farm/produce/choclo.png",
+      "aji": "assets/farm/produce/aji.png",
+      "quinoa": "assets/farm/produce/quinoa.png",
+      "goldenberry": "assets/farm/produce/goldenberry.png",
+      "maca": "assets/farm/produce/maca.png",
+      "muna": "assets/farm/produce/muna.png"
+    }
+  },
+
+  "icons": {
+    "size": [24, 24],
+    "files": {
+      "hoe": "assets/farm/icons/hoe.png",
+      "watering_can": "assets/farm/icons/watering_can.png",
+      "seed_pouch": "assets/farm/icons/seed_pouch.png"
+    },
+    "produceOnPouch": [4, 7]
+  },
+
+  "cursor": {
+    "file": "assets/farm/cursor.png",
+    "size": [32, 32]
+  }
+}

@@ -34,17 +34,20 @@ export function clockText(minutes) {
 
 export default class TimeState {
   // `seed` makes one playthrough's weather its own; `events` is the HUD pack's list of
-  // festivals and birthdays ({ type, label, season, day, forceWeather? }).
-  constructor({ seed, events = [] }) {
+  // festivals and birthdays ({ type, label, season, day, forceWeather? }); `absoluteDay`
+  // is the day to start on.
+  constructor({ seed, events = [], absoluteDay = 0 }) {
     this.seed = seed;
     this.events = events;
 
-    this.absoluteDay = 0;
+    this.absoluteDay = absoluteDay;
     this.minutes = CLOCK.dayStartMinutes;
     this.sinceTickMs = 0;
 
-    this.weather = this.rollWeather(0);
-    this.tomorrowWeather = this.rollWeather(1); // rolled a day ahead, for a forecast later
+    this.weather = this.rollWeather(absoluteDay);
+    this.tomorrowWeather = this.rollWeather(absoluteDay + 1); // a day ahead, for a forecast later
+
+    this.onNewDay = []; // functions to call each morning, for whatever changes overnight
   }
 
   get date() { return dateOf(this.absoluteDay); }
@@ -105,12 +108,14 @@ export default class TimeState {
     }
   }
 
-  // Sleep through to the next morning. This is when the new day's weather comes in.
+  // Sleep through to the next morning. This is when the new day's weather comes in, and
+  // then everything that happens overnight (the crops growing).
   sleep() {
     this.absoluteDay += 1;
     this.minutes = CLOCK.dayStartMinutes;
     this.sinceTickMs = 0;
     this.weather = this.tomorrowWeather;
     this.tomorrowWeather = this.rollWeather(this.absoluteDay + 1);
+    this.onNewDay.forEach((fn) => fn());
   }
 }

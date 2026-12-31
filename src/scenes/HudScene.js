@@ -1,12 +1,14 @@
 // Screen-space UI, run in parallel with whichever world scene is showing. Keeping it in
 // its own scene (with its own un-zoomed camera) means the world cameras can zoom the
-// pixel art without touching it. It shows the time and weather board and the controls
-// hint, asks yes/no questions, and — because it outlives the world scenes and draws on
-// top of them — owns the fade used for doors and for sleeping. It also runs the clock,
-// which stands still whenever a question is up or the screen is faded out.
+// pixel art without touching it. It shows the time and weather board, the tool tray (out
+// on the ranch) and the controls hint, asks yes/no questions, and — because it outlives
+// the world scenes and draws on top of them — owns the fade used for doors and for
+// sleeping. It also runs the clock, which stands still whenever a question is up or the
+// screen is faded out.
 
 import { FADE, pickUiScale } from '../config.js';
 import TimePanel from '../ui/TimePanel.js';
+import ToolTray from '../ui/ToolTray.js';
 import ConfirmDialog from '../ui/ConfirmDialog.js';
 
 // How long each of today's events is shown when there are several.
@@ -25,7 +27,10 @@ export default class HudScene extends Phaser.Scene {
   }
 
   create() {
-    this.add.text(12, 10, 'Alpaca Ranch — WASD / Arrows to move · Space to jump 🦙', {
+    this.add.text(12, 10, [
+      'Alpaca Ranch — WASD / Arrows to move · Space to jump 🦙',
+      '1-5 to switch tools · Click or E to hoe, plant, water',
+    ], {
       fontFamily: 'monospace',
       fontSize: '16px',
       color: '#ffffff',
@@ -35,6 +40,7 @@ export default class HudScene extends Phaser.Scene {
 
     this.state = this.registry.get('time');
     this.panel = new TimePanel(this, this.cache.json.get('hud'));
+    this.tray = new ToolTray(this, this.cache.json.get('farm'), this.registry.get('farm'));
     this.dialog = new ConfirmDialog(this);
     this.shown = '';
     this.playedMs = 0;
@@ -48,6 +54,7 @@ export default class HudScene extends Phaser.Scene {
     const { width, height } = this.scale.gameSize;
     const scale = pickUiScale(width, height);
     this.panel.place(width, scale);
+    this.tray.place(width, height, scale);
     this.dialog.place(width, height, scale);
   }
 
@@ -57,6 +64,8 @@ export default class HudScene extends Phaser.Scene {
       this.playedMs += delta;
     }
     this.refreshPanel();
+    this.tray.setVisible(this.scene.isActive('Ranch'));
+    this.tray.refresh();
   }
 
   // Redraw the board only when something on it has changed.
