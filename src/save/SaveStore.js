@@ -1,5 +1,5 @@
-// The save slots. Each slot is one entry in the browser's localStorage holding a save
-// file as JSON:
+// The save slots: the player's own, numbered from 1, and SAVE.auto, where the game saves
+// itself. Each slot is one entry in the browser's localStorage holding a save file as JSON:
 //
 //   { game, format, savedAt, summary, sections }
 //
@@ -89,19 +89,21 @@ export default class SaveStore {
     return { file, sections: this.state.build(file.sections) };
   }
 
-  // What is in each slot, for the menu: { slot, status, summary }. `status` is 'ok' for
-  // a save that can be loaded, and otherwise the kind of SaveError loading it would give
+  // What is in a slot, for the menu: { slot, status, summary }. `status` is 'ok' for a
+  // save that can be loaded, and otherwise the kind of SaveError loading it would give
   // ('empty', 'damaged', 'newer', 'blocked'). `summary` is there when status is 'ok'.
+  describe(slot) {
+    try {
+      const { summary } = this.load(slot).file;
+      return { slot, status: 'ok', summary: summary && typeof summary === 'object' ? summary : {} };
+    } catch (e) {
+      if (!(e instanceof SaveError)) throw e;
+      return { slot, status: e.kind };
+    }
+  }
+
+  // The same for each of the player's own slots, in order.
   list() {
-    return Array.from({ length: SAVE.slots }, (unused, i) => {
-      const slot = i + 1;
-      try {
-        const { summary } = this.load(slot).file;
-        return { slot, status: 'ok', summary: summary && typeof summary === 'object' ? summary : {} };
-      } catch (e) {
-        if (!(e instanceof SaveError)) throw e;
-        return { slot, status: e.kind };
-      }
-    });
+    return Array.from({ length: SAVE.slots }, (unused, i) => this.describe(i + 1));
   }
 }

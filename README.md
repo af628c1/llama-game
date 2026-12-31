@@ -3,17 +3,17 @@
 A 2D ranching game inspired by Stardew Valley, Harvest Moon, and Story of Seasons —
 except you're not a farmer, you're an **alpaca rancher**.
 
-This is **v0.9: a farm you can save**. Hoe a patch of an open highland ranch, plant what
+This is **v0.10: the game saves itself**. Hoe a patch of an open highland ranch, plant what
 the season allows, water it every day and pick it when it's ripe — or let it go dry and
 lose it. Around the field are a cross-shaped dirt road, a **log-cabin farmhouse** you can
 walk into and sleep in, an open **run-in shelter** (the barn) with its alpaca shed inside,
 and a pond with a gravel bank. A clock, a calendar and daily weather run in the top-right
-corner, and the menu in the top-left saves and loads the game in two slots. Behind the
-scenes the herd already exists — every alpaca with its genes, its pedigree and its
-pregnancies — though nothing of it is on screen yet. The ground, buildings, rooms and HUD
-come from the Andes-inspired art pack in `assets/`, and the crops and tools were drawn to
-match it. Alpacas you can see, the pen, chores and the economy are coming next (see the
-roadmap below).
+corner. The game saves itself as you play, and the menu in the top-left saves and loads it
+in two slots of your own. Behind the scenes the herd already exists — every alpaca with its
+genes, its pedigree and its pregnancies — though nothing of it is on screen yet. The
+ground, buildings, rooms and HUD come from the Andes-inspired art pack in `assets/`, and
+the crops and tools were drawn to match it. Alpacas you can see, the pen, chores and the
+economy are coming next (see the roadmap below).
 
 ## Play it
 
@@ -63,9 +63,10 @@ The first morning of a season it doesn't grow in kills a crop, ripe or not.
 | Winter | Maca, 8 days             | Muña mint, 5 days, then every 2                 |
 
 To see another season without playing up to it, add **`?day=31`** to the URL: that starts
-a new game on Summer 1 (61 is Fall 1, 91 is Winter 1).
+a new game on Summer 1 (61 is Fall 1, 91 is Winter 1). It isn't autosaved, so it leaves
+your own game alone.
 
-## What's here (v0.9)
+## What's here (v0.10)
 
 - **Farming**, as above. Each crop has its own look for every growing phase, plus a wilting
   and a dead version of each; soil darkens when wet and joins up with its neighbours. The
@@ -104,10 +105,14 @@ a new game on Summer 1 (61 is Fall 1, 91 is Winter 1).
   millisecond, today's and tomorrow's weather, where the rancher stands and which way
   they face (even mid-hop), the soil and every crop in it, what's been picked, what's in
   hand, and the state of everything in the rooms — and loading puts all of it back. The
-  game stands still while the menu is up. Saving over a slot and loading both ask first,
-  and nothing is saved until you do it: refreshing the page starts a new game. Saves are
-  kept by the browser, for the address the game is served from: another browser, or
-  another port, has its own slots. Saves from before there was farming still load.
+  game stands still while the menu is up. Saving over a slot and loading both ask first.
+  Saves are kept by the browser, for the address the game is served from: another browser,
+  or another port, has its own slots. Saves from before there was farming still load.
+- **Autosave.** The game saves itself, in a slot of its own: at every door, every new
+  morning, every hour on its clock, and when the page is closed, refreshed or left for
+  another tab. So a crash costs about an hour of the rancher's day at most: 42 seconds.
+  When the page is opened again it asks whether to continue, load a slot or start a new
+  game, which then replaces the autosave. The autosave is also in the menu's **Load** list.
 - **The herd's genetics (no screens yet).** Every alpaca has hidden genes: Mendelian coat
   colour and fleece type, eight heritable traits from fibre fineness to hardiness, and
   recessive defects that carriers pass on unseen. Crias are born of real meiosis, relatives
@@ -159,9 +164,10 @@ a new game on Summer 1 (61 is Fall 1, 91 is Winter 1).
   the game itself still has no dependencies and no build step.
 - **Saving is the game state, written down.** A save file is every section's data, each
   with its own version number, as JSON in the browser's `localStorage` (one entry per
-  slot). Loading is all or nothing: a slot is read and checked in full before the game
-  changes at all, so a damaged save, or one from a newer version, is refused with the
-  game left as it was. See *Making new things saveable* below.
+  slot; the autosave is one more, and `HudScene` decides when to write it). Loading is all
+  or nothing: a slot is read and checked in full before the game changes at all, so a
+  damaged save, or one from a newer version, is refused with the game left as it was. See
+  *Making new things saveable* below.
 - **The layout is a text grid** in `src/world/ranchMap.js` — one letter per tile
   (`g` grass, `f` flowers, `d` dirt path, `b` bare ground, `v` gravel, `w` water). Edit the
   grid to reshape the ranch; buildings are placed by an anchor tile.
@@ -251,12 +257,15 @@ src/
   save/
     SaveStore.js      # the save slots: the save file, written to and read from the browser
     SaveError.js      # what can go wrong saving or loading
+    tests/            # npm test
   ui/
     TimePanel.js      # the time and weather board
     ToolTray.js       # tools, seeds and picked crops along the bottom
     ChoicePanel.js    # the panel that asks questions and shows the menu's pages
-    SaveMenu.js       # the menu: Save / Load, the slots, "Overwrite?"
+    SaveMenu.js       # the menu and the start page: the slots, "Overwrite?", "New game"
     MenuButton.js     # the menu button in the top-left corner
+    Notice.js         # a few words that go away by themselves: "Autosaved"
+    TagLabel.js       # a line of text on a wooden tag, for the tray's label and notices
     boardArt.js       # panels, tags and buttons cut from the board's art
     keys.js           # key presses for the UI, each counted once
     pixelText.js      # shadowed, measured text in the pack's bitmap fonts
@@ -289,4 +298,4 @@ src/
 - [ ] 🗓️ Use the wall calendar
 - [ ] 🎨 Pixel-art rancher, alpacas and fences, with animations
 - [ ] 🔊 Sound & music
-- [x] 💾 Save / load (two slots)
+- [x] 💾 Save / load (two slots, and an autosave)

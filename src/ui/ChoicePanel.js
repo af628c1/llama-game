@@ -19,6 +19,7 @@
 //   note      a small line under the buttons (optional)
 //   focus     which button starts focused (optional; otherwise the first that isn't disabled)
 //   onCancel  what Esc does instead of just closing the panel (optional)
+//   stay      true for a page that must be answered: it can't be closed, only picked from
 //
 // Pick with the mouse, or with Up/Down and Enter. A click that misses the panel closes it.
 // Everything is laid out in panel pixels inside a container that the HUD scene scales by
@@ -27,7 +28,7 @@
 import {
   PANEL, TAG, ARROW, INK, panelRowsFor, panelHeight, panelTexture, tagTexture, arrowTexture,
 } from './boardArt.js';
-import { ShadowText, fitText } from './pixelText.js';
+import { ShadowText, fitText, textWidth } from './pixelText.js';
 import { onPress } from './keys.js';
 
 const TEXT_BOX = [8, PANEL.width - 9]; // where the title and the note are centered
@@ -35,6 +36,7 @@ const TITLE_TOP = 19;
 const FIRST_BUTTON_TOP = 36;
 const BUTTON_GAP = 3;
 const ARROW_GAP = 3;
+const LABEL_ROOM = 9; // how much wider a button is than the widest text that fits on it
 const NOTE = { gap: 2, h: 10 };
 
 // A wide button with room for two lines of text, and a small caption above it.
@@ -68,7 +70,7 @@ export default class ChoicePanel {
     this.backdrop = scene.add.zone(0, 0, 1, 1).setOrigin(0, 0).setInteractive().setVisible(false);
     this.backdrop.on('pointerdown', (pointer, x, y, event) => {
       event.stopPropagation();
-      this.close();
+      this.dismiss();
     });
 
     this.root = scene.add.container(0, 0).setVisible(false);
@@ -92,10 +94,15 @@ export default class ChoicePanel {
     const text = (font) => new ShadowText(this.scene, this.contents, font);
     text(FONT).setCentered(page.title, TEXT_BOX, TITLE_TOP, ON_PANEL.color, ON_PANEL.shadow);
 
+    // Small buttons are the size of the clock's tag, or all as wide as the widest needs.
+    const labels = page.buttons.filter(({ card }) => !card).map(({ label }) => label);
+    const labelsNeed = labels.map((label) => textWidth(this.scene, FONT, label) + LABEL_ROOM);
+    const buttonW = Math.max(TAG.w, ...labelsNeed);
+
     let y = FIRST_BUTTON_TOP;
     this.buttons = page.buttons.map((button, i) => {
       const texts = [];
-      const w = button.card ? CARD.w : TAG.w;
+      const w = button.card ? CARD.w : buttonW;
       const h = button.card ? CARD.h : TAG.h;
       const x = Math.floor((PANEL.width - w) / 2);
       if (button.card) {
@@ -110,7 +117,7 @@ export default class ChoicePanel {
 
       // Text sits in a button exactly as the clock does in its tag on the board.
       const box = [x + 1, x + w - 3];
-      const maxWidth = box[1] - box[0] - 5;
+      const maxWidth = w - LABEL_ROOM;
       const line = (font, str, lineTop) => {
         const fitted = fitText(this.scene, font, str, maxWidth);
         texts.push(text(font).setCentered(fitted, box, top + lineTop, ON_WOOD.color, ON_WOOD.shadow));
@@ -194,9 +201,15 @@ export default class ChoicePanel {
   // Esc: back out of the page.
   cancel() {
     if (!this.isOpen) return;
-    const { onCancel } = this.page;
+    const { onCancel, stay } = this.page;
+    if (stay && !onCancel) return;
     this.close();
     if (onCancel) onCancel();
+  }
+
+  // A click that misses the panel, or the menu button: put it away, if it may be.
+  dismiss() {
+    if (this.isOpen && !this.page.stay) this.close();
   }
 
   close() {

@@ -6,13 +6,18 @@
 // sleeping and for loading a game. It also runs the clock, which stands still whenever a
 // question or the menu is up or the screen is faded out, and it is where a game is saved
 // and loaded.
+//
+// The game also saves itself, in a slot of its own: in the dark of every fade, so at every
+// door and every new morning; every hour on the game's clock; and when the page is hidden,
+// closed or refreshed.
 
-import { FADE, pickUiScale } from '../config.js';
+import { FADE, SAVE, pickUiScale } from '../config.js';
 import SaveStore from '../save/SaveStore.js';
 import TimePanel from '../ui/TimePanel.js';
 import ToolTray from '../ui/ToolTray.js';
 import ChoicePanel from '../ui/ChoicePanel.js';
 import MenuButton from '../ui/MenuButton.js';
+import Notice from '../ui/Notice.js';
 import SaveMenu from '../ui/SaveMenu.js';
 import { onPress } from '../ui/keys.js';
 
@@ -27,6 +32,9 @@ export default class HudScene extends Phaser.Scene {
     super('Hud');
     // True from the moment the screen starts fading out until it starts fading back in.
     this.covered = false;
+    // Is the game on screen one to autosave? Not while the start page is up, or it would
+    // write over the autosave on offer there, nor halfway through loading a game.
+    this.autosaves = false;
   }
 
   // World scenes hold the rancher still, and start nothing new, while this is true.
@@ -39,7 +47,7 @@ export default class HudScene extends Phaser.Scene {
     return this.scene.manager.getScenes(true).find((scene) => typeof scene.savePlace === 'function');
   }
 
-  create() {
+  create({ lookingAround = false }) {
     this.hint = this.add.text(0, 0, [
       'Alpaca Ranch — WASD / Arrows to move · Space to jump 🦙',
       '1-5 to switch tools · Click or E to hoe, plant, water',
@@ -58,12 +66,14 @@ export default class HudScene extends Phaser.Scene {
 
     this.panel = new TimePanel(this, this.cache.json.get('hud'));
     this.tray = new ToolTray(this, this.cache.json.get('farm'), this.state);
+    this.notice = new Notice(this);
     // One panel asks every question and shows the menu. The menu button is made after
     // it, so that it stays on top and can still be clicked, to close whatever is up.
     this.dialog = new ChoicePanel(this);
     this.menu = new SaveMenu(this.dialog, this.store, {
       save: (slot) => this.saveGame(slot),
       load: (slot) => this.loadGame(slot),
+      play: () => { this.autosaves = true; },
     });
     this.menuButton = new MenuButton(this, () => this.toggleMenu());
     // Esc backs out of whatever is up, or opens the menu.
@@ -76,6 +86,9 @@ export default class HudScene extends Phaser.Scene {
     this.layout();
     this.scale.on('resize', this.layout, this);
     this.refreshPanel();
+
+    this.autosaveOnLeaving();
+    if (!lookingAround) this.offerAutosave();
   }
 
   layout() {
@@ -85,19 +98,28 @@ export default class HudScene extends Phaser.Scene {
     this.tray.place(width, height, scale);
     this.dialog.place(width, height, scale);
 
-    // The menu button keeps the board's distance from the corner; the hint sits beside it.
+    // The menu button keeps the board's distance from the corner. The hint sits beside it,
+    // and notices come up below.
     const button = this.menuButton.place(this.cache.json.get('hud').art.screenMargin, scale);
     this.hint.setPosition(button.right + 8, button.top);
+    this.notice.place(button.left, this.hint.getBounds().bottom + 8, scale);
   }
 
   update(time, delta) {
-    if (!this.busy) {
-      this.state.time.tick(delta);
-      this.state.stats.playedMs += delta;
-    }
+    if (!this.busy) this.runClock(delta);
     this.refreshPanel();
     this.tray.setVisible(this.scene.isActive('Ranch'));
     this.tray.refresh();
+  }
+
+  // A page doesn't always get to save when it is left: a crash, or the computer shutting
+  // down, comes without a word. So the game is autosaved every hour on its clock as well.
+  runClock(delta) {
+    const { time, stats } = this.state;
+    const { hour } = time;
+    time.tick(delta);
+    stats.playedMs += delta;
+    if (this.autosaves && time.hour !== hour) this.autosave();
   }
 
   // Redraw the board only when something on it has changed.
@@ -128,8 +150,16 @@ export default class HudScene extends Phaser.Scene {
 
   // The menu button: close whatever is up, or open the menu.
   toggleMenu() {
-    if (this.dialog.isOpen) this.dialog.close();
+    if (this.dialog.isOpen) this.dialog.dismiss();
     else if (!this.covered) this.menu.open();
+  }
+
+  // With an autosave to go back to, open on the start page: carry on, or start over? The
+  // new game waits behind it. Without one, that game is simply played.
+  offerAutosave() {
+    const { status } = this.store.describe(SAVE.auto);
+    if (status === 'empty' || status === 'blocked') this.autosaves = true;
+    else this.menu.openStart();
   }
 
   // Write the game into a save slot, exactly as it is at this moment. Throws a SaveError
@@ -139,16 +169,44 @@ export default class HudScene extends Phaser.Scene {
     this.store.save(slot);
   }
 
+  // Save the game in its own slot. Whatever goes wrong here must not stop the game, so
+  // nothing is thrown. Returns whether it worked.
+  autosave() {
+    try {
+      this.saveGame(SAVE.auto);
+      return true;
+    } catch (e) {
+      console.error('Could not autosave:', e.kind || e, e.cause || '');
+      return false;
+    }
+  }
+
+  // Save when a fade has brought the rancher somewhere: through a door, or to a new
+  // morning. It is still dark, so the moment it takes doesn't show.
+  autosaveOnArriving() {
+    if (this.autosaves) this.notice.show(this.autosave() ? 'Autosaved' : 'Autosave failed');
+  }
+
+  // Save when the page is hidden (another tab, another app), closed or refreshed, so that
+  // a day in the field without a single door isn't lost. A page that was hidden already has
+  // been saved, and by now another tab may have saved a newer game: leave that alone.
+  autosaveOnLeaving() {
+    const save = () => this.autosaves && this.autosave();
+    document.addEventListener('visibilitychange', () => document.hidden && save());
+    window.addEventListener('pagehide', () => !document.hidden && save());
+  }
+
   // Switch over to the game in a save slot, behind a fade. Throws a SaveError — before
   // anything has changed — if the slot can't be loaded.
   loadGame(slot) {
     const { sections } = this.store.load(slot);
     const { world } = this;
+    this.autosaves = false; // until the loaded game is on screen
     this.fadeThrough(() => {
       this.state.adopt(sections);
       const { scene, data, rancher } = this.placeToStart();
       world.scene.start(scene, { ...data, rancher });
-    });
+    }, FADE.holdMs, () => { this.autosaves = true; });
   }
 
   // Where the game just loaded puts the rancher. If its scene or room is one this version
@@ -162,8 +220,8 @@ export default class HudScene extends Phaser.Scene {
   }
 
   // Fade the whole screen to black, run `swap` (which changes what is behind it) while
-  // nothing can be seen, stay black for a beat, then fade back in.
-  fadeThrough(swap, holdMs = FADE.holdMs) {
+  // nothing can be seen, stay black for a beat, then run `arrive` and fade back in.
+  fadeThrough(swap, holdMs = FADE.holdMs, arrive = () => this.autosaveOnArriving()) {
     if (this.covered) return;
     this.covered = true;
 
@@ -171,6 +229,7 @@ export default class HudScene extends Phaser.Scene {
     cam.once('camerafadeoutcomplete', () => {
       swap();
       this.time.delayedCall(holdMs, () => {
+        arrive();
         this.covered = false;
         cam.fadeIn(FADE.inMs, 0, 0, 0);
       });
