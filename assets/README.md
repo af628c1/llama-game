@@ -25,7 +25,7 @@ alpaca-farm-world/
     │   ├── gravel.png
     │   └── water.png
     └── buildings/
-        ├── cabin.png          ← the house (64×64)
+        ├── cabin.png          ← the house (92×80)
         └── run_in_shelter.png ← the barn (72×50, open front)
 ```
 
@@ -77,9 +77,9 @@ ground-contact row in the PNG) and `ySortLineY` (the depth key). Sort moving ent
 **Collision** is given per building in `manifest.json` as rectangles in **image pixel
 coordinates** (origin = top-left of the PNG). They're sensible starting points — tune in-engine.
 
-### 🏠 `cabin.png` — the house (64×64, 2×2 tiles)
+### 🏠 `cabin.png` — the house (92×80, about 3×2.5 tiles)
 Log cabin with a green shingled roof, stone chimney, and glowing windows.
-- Collision = walls + stone foundation (`[8, 27, 57, 59]`). The roof above is left
+- Collision = walls + stone foundation (`[8, 37, 84, 74]`). The roof above is left
   non-blocking so characters can y-sort behind the peak.
 
 ### 🛖 `run_in_shelter.png` — the barn (72×50, **open front**)
