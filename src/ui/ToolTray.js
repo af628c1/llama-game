@@ -1,16 +1,19 @@
-// The tool tray at the bottom of the screen: the hoe, the watering can and a pouch of seeds
-// for each crop in season, followed by what has been picked so far. Pick one up with the
-// number keys or a click. The wooden label on top says what is in hand or, when the rancher
-// is about to work on a crop, how that crop is doing.
+// The tool tray at the bottom of the screen: the hoe, the watering can and a pouch for each
+// crop in season with the seeds the rancher has of it, then any seeds left over from another
+// season, followed by what has been picked and not yet sold. Pick one up with the number
+// keys or a click. The wooden label on top says what is in hand or, when the rancher is
+// about to work on a crop, how that crop is doing.
 //
 // Laid out in its own pixels inside a container, like the time and weather board it is cut
 // from; the HUD scene scales it by a whole number and pins it to the bottom of the screen.
 
 import { CROPS } from '../config.js';
-import { FARM_TEX } from '../world/farmArt.js';
 import { isRipe, nightsToRipe, seedsInSeason } from '../state/FarmState.js';
-import { PANEL, panelHeight, panelTexture, panelWidthFor } from './boardArt.js';
-import { ShadowText } from './pixelText.js';
+import { cropsToSell } from '../state/trade.js';
+import { PANEL, panelHeight, panelTexture, panelWidthFor, slotTexture } from './boardArt.js';
+import { addItemIcon } from './itemIcon.js';
+import { days, ripeIn } from './cropText.js';
+import { ShadowText, hexColor, textWidth } from './pixelText.js';
 import TagLabel, { LABEL_H } from './TagLabel.js';
 
 const SLOT = 26; // a 24px icon and its frame
@@ -21,25 +24,23 @@ const PICKED = { left: 5, step: 19, countTop: 15 }; // the picked crops, after t
 const LABEL_TOP = 1 - LABEL_H; // the label overlaps the top log a little
 const MARGIN = 6; // from the bottom of the screen, as the time board is from the top
 const SEE_THROUGH = 0.3;
+const NO_USE = 0.4; // how faint seeds are that can't be planted: none left, or out of season
 
 const FONT = 'kantu_small';
 const INK = { color: '#4a2e18', shadow: '#d6bb8c' };
 const KEY_INK = { color: '#7a5a3a', shadow: '#d6bb8c' };
-
-const TEX = { slot: 'ui:slot', held: 'ui:slot-held' };
+const COUNT = { color: '#4a2e18', outline: '#fbf0d8', right: 2, top: 14 }; // the seeds in a pouch
 
 const TOOLS = [
   { tool: 'hoe', about: 'Hoe · turns grass into soil' },
   { tool: 'watering_can', about: 'Watering can · every crop, every day' },
 ];
 
-const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
-
-function aboutItem(item) {
-  if (item.tool) return item.about;
-  const { name, phases, regrow } = CROPS[item.seeds];
-  const total = phases.reduce((sum, n) => sum + n, 0);
-  return `${name} seeds · ${days(total)}${regrow ? `, then every ${regrow}` : ''}`;
+function aboutItem({ about, seeds, count, inSeason }) {
+  if (about) return about;
+  const { name, seasons } = CROPS[seeds];
+  if (!inSeason) return `${name} seeds · for planting in ${seasons.join(' or ')}`;
+  return `${name} seeds · ${count > 0 ? ripeIn(seeds) : 'none left, buy more in town'}`;
 }
 
 function aboutCrop({ wet, crop }) {
@@ -51,41 +52,30 @@ function aboutCrop({ wet, crop }) {
   return `${name} · ${days(nightsToRipe(crop))} to go${wet ? '' : ', needs water'}`;
 }
 
-// The slots' frames, drawn once in the board's colours: a sunken one, and a lit one with a
-// yarn-yellow border for what is in hand.
-function makeSlots(scene) {
-  if (scene.textures.exists(TEX.slot)) return;
-  const box = (key, rings, fill) => {
-    const canvas = scene.textures.createCanvas(key, SLOT, SLOT);
-    const ctx = canvas.getContext();
-    [...rings, fill].forEach((color, i) => {
-      ctx.fillStyle = color;
-      ctx.fillRect(i, i, SLOT - 2 * i, SLOT - 2 * i);
-    });
-    canvas.refresh();
-  };
-  box(TEX.slot, ['#c4a57a', '#dcc196'], '#e6cfa6');
-  box(TEX.held, ['#3d2412', '#e8b84a'], '#fbf0d8');
+// The seeds that have a pouch in the tray. Those in season always do, so that running out
+// of one moves nothing.
+function pouches({ time, bag }) {
+  const inSeason = seedsInSeason(time);
+  const leftOver = Object.keys(CROPS).filter((id) => bag.seedsOf(id) > 0 && !inSeason.includes(id));
+  return [...inSeason, ...leftOver]
+    .map((id) => ({ seeds: id, count: bag.seedsOf(id), inSeason: inSeason.includes(id) }));
 }
 
 export default class ToolTray {
-  // `spec` is the farm's art spec, `state` the GameState.
-  constructor(scene, spec, state) {
+  constructor(scene, state) {
     this.scene = scene;
-    this.spec = spec;
     this.state = state;
     this.items = [];
     this.index = 0;
     this.subject = null; // the crop the rancher is about to work on, if any
     this.view = { width: 0, height: 0, scale: 1 };
-    makeSlots(scene);
 
     this.root = scene.add.container(0, 0);
     this.refresh();
 
     scene.input.keyboard.on('keydown', ({ code }) => {
-      const digit = /^(?:Digit|Numpad)([1-9])$/.exec(code);
-      if (digit && this.root.visible && !scene.busy) this.select(Number(digit[1]) - 1);
+      const digit = /^(?:Digit|Numpad)([0-9])$/.exec(code);
+      if (digit && this.root.visible && !scene.busy) this.select((Number(digit[1]) + 9) % 10); // 0 is the tenth
     });
   }
 
@@ -103,18 +93,17 @@ export default class ToolTray {
     this.subject = plot && plot.crop ? plot : null;
   }
 
-  // Called every frame: redraw only what has changed.
+  // Called every frame while the tray is up: redraw only what has changed.
   refresh() {
-    const { time, farm } = this.state;
-    const seeds = seedsInSeason(time);
-    const picked = Object.keys(CROPS).filter((id) => farm.picked[id]).map((id) => [id, farm.picked[id]]);
+    const seeds = pouches(this.state);
+    const picked = cropsToSell(this.state);
     const contents = JSON.stringify([seeds, picked]);
     if (contents !== this.contents) {
       this.contents = contents;
       this.build(seeds, picked);
     }
 
-    // Seeds that are out of season are put away, for the hoe.
+    // Seeds that no longer have a pouch are swapped for the hoe.
     let index = this.items.findIndex(({ tool, seeds: id }) => tool === this.held.tool && id === this.held.seeds);
     if (index < 0) {
       index = 0;
@@ -122,7 +111,7 @@ export default class ToolTray {
     }
     if (index !== this.index) {
       this.index = index;
-      this.slots.forEach((slot, i) => slot.setTexture(i === index ? TEX.held : TEX.slot));
+      this.slots.forEach((slot, i) => slot.setTexture(slotTexture(this.scene, SLOT, i === index ? 'held' : 'plain')));
     }
 
     const label = this.subject ? aboutCrop(this.subject) : aboutItem(this.items[index]);
@@ -133,7 +122,7 @@ export default class ToolTray {
   }
 
   build(seeds, picked) {
-    this.items = [...TOOLS, ...seeds.map((id) => ({ seeds: id }))];
+    this.items = [...TOOLS, ...seeds];
     const { scene, root } = this;
     root.removeAll(true);
     const slotsWidth = this.items.length * (SLOT + GAP) - GAP;
@@ -146,22 +135,27 @@ export default class ToolTray {
     root.add(this.board);
 
     this.slots = this.items.map((item, i) => {
-      const slot = scene.add.image(x, PANEL.top, TEX.slot).setOrigin(0, 0);
+      const slot = scene.add.image(x, PANEL.top, slotTexture(scene, SLOT)).setOrigin(0, 0);
       slot.setInteractive({ useHandCursor: true });
       slot.on('pointerdown', (pointer, lx, ly, event) => {
         event.stopPropagation();
         this.select(i);
       });
       root.add(slot);
-      this.drawItem(item, x + 1, PANEL.top + 1);
-      new ShadowText(scene, root, FONT).set(String(i + 1), x + 2, PANEL.top - 1, KEY_INK.color, KEY_INK.shadow);
+      const icon = addItemIcon(scene, root, item, x + 1, PANEL.top + 1);
+      if (item.seeds) {
+        this.writeCount(item.count, x + SLOT - COUNT.right, PANEL.top + COUNT.top);
+        if (!item.count || !item.inSeason) icon.forEach((part) => part.setAlpha(NO_USE));
+      }
+      const key = String((i + 1) % 10);
+      new ShadowText(scene, root, FONT).set(key, x + 2, PANEL.top - 1, KEY_INK.color, KEY_INK.shadow);
       x += SLOT + GAP;
       return slot;
     });
 
     x += PICKED.left - GAP;
-    picked.forEach(([id, count]) => {
-      root.add(scene.add.image(x + 1, PANEL.top, FARM_TEX.produce(id)).setOrigin(0, 0));
+    picked.forEach(({ id, count }) => {
+      addItemIcon(scene, root, { crop: id }, x + 1, PANEL.top);
       new ShadowText(scene, root, FONT)
         .setCentered(String(count), [x, x + PICKED.step - 2], PANEL.top + PICKED.countTop, INK.color, INK.shadow);
       x += PICKED.step;
@@ -174,14 +168,15 @@ export default class ToolTray {
     this.pin();
   }
 
-  // A tool, or the seed pouch with its crop on the front.
-  drawItem(item, x, y) {
-    const { scene, root, spec } = this;
-    root.add(scene.add.image(x, y, FARM_TEX.icon(item.tool || 'seed_pouch')).setOrigin(0, 0));
-    if (item.seeds) {
-      const [dx, dy] = spec.icons.produceOnPouch;
-      root.add(scene.add.image(x + dx, y + dy, FARM_TEX.produce(item.seeds)).setOrigin(0, 0));
-    }
+  // A number with an outline, to be read on top of a pouch. `right` is its right edge.
+  writeCount(count, right, top) {
+    const str = String(count);
+    const left = right - textWidth(this.scene, FONT, str);
+    const write = (dx, dy, color) => {
+      this.root.add(this.scene.add.bitmapText(left + dx, top + dy, FONT, str).setTint(hexColor(color)));
+    };
+    for (let i = 0; i < 9; i++) if (i !== 4) write((i % 3) - 1, Math.floor(i / 3) - 1, COUNT.outline);
+    write(0, 0, COUNT.color);
   }
 
   showLabel(str) {

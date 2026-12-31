@@ -1,0 +1,237 @@
+{
+  "name": "store_interior",
+  "description": "Inside of the general store (assets/town/buildings/general_store.png). Not from the art pack: drawn to match it. Same palette, 32px grid and rules as cabin_interior.json.",
+  "version": "1.0.0",
+  "units": "pixels",
+  "tileSize": 32,
+  "coords": "ROOM pixel coords: origin = top-left of room_base.png. Rects are [x0, y0, x1, y1] inclusive. Sprites are drawn with their top-left at 'pos'.",
+  "art": {
+    "scaleMode": "nearest",
+    "comment": "Smoothing off, integer zoom only (same as manifest.json). Sprites are transparent RGBA; contact shadows are baked in as semi-transparent pixels.",
+    "sceneClearColor": "#1b1714",
+    "intendedCharacterScale": "Same as the cabin: a person is ~1 tile wide, ~1.4 tiles tall."
+  },
+  "room": {
+    "file": "assets/interiors/store/room_base.png",
+    "size": [320, 256],
+    "sizeTiles": [10, 8],
+    "floorRect": [32, 64, 287, 223],
+    "floorTiles": {
+      "originTile": [1, 2],
+      "sizeTiles": [8, 5]
+    },
+    "notes": "Whitewashed adobe with a painted foot, terracotta floor, window (day view), doorway with stone step. Transparent outside the walls."
+  },
+  "drawOrder": ["base", "nightOverlay", "floorDecal", "wallDecor", "lantern", "ySorted"],
+  "drawOrderNotes": "ySorted = furniture + the player + the people of the room, sorted by ySortLineY (furniture) vs feet Y (characters).",
+  "objects": [
+    {
+      "id": "shelf_left",
+      "layer": "wallDecor",
+      "file": "assets/interiors/store/shelf_left.png",
+      "size": [60, 63],
+      "pos": [36, 13],
+      "notes": "Jars, blankets, preserves, baskets. Behind the counter, so nobody but the shopkeeper gets near it."
+    },
+    {
+      "id": "shelf_right",
+      "layer": "wallDecor",
+      "file": "assets/interiors/store/shelf_right.png",
+      "size": [60, 63],
+      "pos": [133, 13],
+      "notes": "Bottles, yarn, mugs, packets."
+    },
+    {
+      "id": "price_board",
+      "layer": "wallDecor",
+      "file": "assets/interiors/store/price_board.png",
+      "size": [36, 27],
+      "pos": [96, 20],
+      "notes": "Chalkboard. Decor: the prices in play are CROPS in src/config.js."
+    },
+    {
+      "id": "aji_string",
+      "layer": "wallDecor",
+      "file": "assets/interiors/store/aji_string.png",
+      "size": [6, 31],
+      "pos": [211, 17],
+      "notes": "Aji peppers strung up to dry."
+    },
+    {
+      "id": "choclo_string",
+      "layer": "wallDecor",
+      "file": "assets/interiors/store/choclo_string.png",
+      "size": [8, 32],
+      "pos": [222, 17],
+      "notes": "Ears of choclo, the same."
+    },
+    {
+      "id": "lantern",
+      "layer": "lantern",
+      "file": "assets/interiors/shed/lantern.png",
+      "size": [124, 29],
+      "pos": [185, 14],
+      "frameSize": [31, 29],
+      "frames": 4,
+      "frameMs": 160,
+      "loop": true,
+      "notes": "The art pack's, from the shed."
+    },
+    {
+      "id": "rug",
+      "layer": "floorDecal",
+      "file": "assets/interiors/store/rug.png",
+      "size": [46, 74],
+      "pos": [137, 131],
+      "notes": "Wool runner from the door to the counter. Walkable."
+    },
+    {
+      "id": "doormat",
+      "layer": "floorDecal",
+      "file": "assets/interiors/cabin/doormat.png",
+      "size": [30, 12],
+      "pos": [145, 209],
+      "notes": "The cabin's totora reed mat. Walkable."
+    },
+    {
+      "id": "seed_stand",
+      "layer": "ySorted",
+      "file": "assets/interiors/store/seed_stand.png",
+      "size": [76, 49],
+      "pos": [212, 49],
+      "ySortLineY": 95,
+      "collision": [212, 64, 287, 95],
+      "notes": "Bags of seeds on two steps, under a sign with a crop for every season."
+    },
+    {
+      "id": "counter",
+      "layer": "ySorted",
+      "file": "assets/interiors/store/counter.png",
+      "size": [178, 64],
+      "pos": [32, 64],
+      "ySortLineY": 125,
+      "collision": [32, 64, 213, 125],
+      "notes": "Runs from the left wall and turns back to the wall at its right end. The collision covers the floor behind it too."
+    },
+    {
+      "id": "cat",
+      "layer": "ySorted",
+      "file": "assets/interiors/store/cat.png",
+      "size": [48, 13],
+      "pos": [78, 88],
+      "frameSize": [24, 13],
+      "frames": 2,
+      "frameMs": 1100,
+      "loop": true,
+      "ySortLineY": 125,
+      "notes": "Asleep on the counter. After the counter in this list, so drawn on top of it."
+    },
+    {
+      "id": "sack_potatoes",
+      "layer": "ySorted",
+      "file": "assets/interiors/store/sack_potatoes.png",
+      "size": [26, 34],
+      "pos": [37, 136],
+      "ySortLineY": 167,
+      "collision": [38, 154, 62, 167]
+    },
+    {
+      "id": "sack_choclo",
+      "layer": "ySorted",
+      "file": "assets/interiors/store/sack_choclo.png",
+      "size": [27, 33],
+      "pos": [66, 137],
+      "ySortLineY": 167,
+      "collision": [67, 154, 91, 167]
+    },
+    {
+      "id": "sack_quinoa",
+      "layer": "ySorted",
+      "file": "assets/interiors/store/sack_quinoa.png",
+      "size": [28, 33],
+      "pos": [51, 160],
+      "ySortLineY": 190,
+      "collision": [52, 170, 77, 190]
+    },
+    {
+      "id": "table",
+      "layer": "ySorted",
+      "file": "assets/interiors/store/table.png",
+      "size": [61, 36],
+      "pos": [224, 140],
+      "ySortLineY": 174,
+      "collision": [224, 157, 283, 174],
+      "notes": "Bread, cheese and eggs."
+    },
+    {
+      "id": "pepper_barrel",
+      "layer": "ySorted",
+      "file": "assets/interiors/store/pepper_barrel.png",
+      "size": [30, 35],
+      "pos": [255, 188],
+      "ySortLineY": 220,
+      "collision": [256, 207, 287, 220]
+    },
+    {
+      "id": "window_night",
+      "layer": "nightOverlay",
+      "file": "assets/interiors/cabin/window_night.png",
+      "size": [24, 20],
+      "pos": [238, 21],
+      "when": "night",
+      "notes": "The cabin's, over the same window."
+    }
+  ],
+  "people": [
+    {
+      "id": "rosa",
+      "feet": [160, 105],
+      "interact": {
+        "action": "trade",
+        "zones": [
+          [96, 126, 213, 150]
+        ]
+      },
+      "notes": "Behind the counter. Her art is in people.json, what she says in src/world/people.js."
+    }
+  ],
+  "collision": {
+    "walls": [
+      [0, 0, 319, 65],
+      [0, 0, 31, 255],
+      [288, 0, 319, 255],
+      [0, 224, 143, 255],
+      [176, 224, 319, 255],
+      [144, 232, 175, 255]
+    ],
+    "notes": "Solid = walls + each object's 'collision'. Leave the doorway gap [144..175] open down to the exit trigger."
+  },
+  "spawns": {
+    "fromFarm": {
+      "feet": [160, 214],
+      "facing": "up"
+    }
+  },
+  "exits": [
+    {
+      "id": "front_door",
+      "trigger": [144, 222, 175, 231],
+      "fireWhen": "player feet hitbox overlaps trigger while moving down",
+      "to": {
+        "scene": "town",
+        "building": "general_store",
+        "spawn": "exteriorLink.exitSpawnFeet",
+        "facing": "down"
+      }
+    }
+  ],
+  "exteriorLink": {
+    "building": "general_store",
+    "comment": "Coords are in general_store.png pixels (96x80). World = the store's placed top-left + these values.",
+    "doorRect": [41, 46, 54, 69],
+    "entryTrigger": [40, 69, 55, 76],
+    "enterWhen": "player feet hitbox overlaps entryTrigger while moving up",
+    "exitSpawnFeet": [48, 83],
+    "exitFacing": "down"
+  }
+}

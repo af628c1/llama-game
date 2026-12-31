@@ -1,6 +1,6 @@
-// A panel in the middle of the screen that asks the player to choose: a line of text over
-// a column of buttons, in the same look as the time and weather board (ui/boardArt.js).
-// It shows one page at a time —
+// A panel in the middle of the screen that asks the player to choose: a line of text, or
+// someone talking, over a column of buttons, in the same look as the time and weather board
+// (ui/boardArt.js). It shows one page at a time —
 //
 //   panel.show({
 //     title: 'Do you want to sleep?',
@@ -12,57 +12,59 @@
 //
 // A page is:
 //   title     the line of text at the top
-//   buttons   top to bottom, each one of
-//               { label, onPick, disabled }           a small wooden button
-//               { card: { caption, lines }, ... }     a wide one with one or two lines of
-//                                                     text on it and a caption above
+//   speaker   someone talking there instead, on a wider panel: see ui/Speaker.js
+//   coins     how many coins the rancher has, shown next to the speaker (optional)
+//   buttons   top to bottom. How one looks is up to its `label`, `card` or `goods`: see
+//             ui/panelButtons.js. What it does:
+//               onPick     runs when it is picked (optional)
+//               disabled   true if it can't be
+//               repeats    a name, for a button that is picked over and over while it is held
+//                          down: for as long as the page then showing has it, in focus
 //   note      a small line under the buttons (optional)
 //   focus     which button starts focused (optional; otherwise the first that isn't disabled)
 //   onCancel  what Esc does instead of just closing the panel (optional)
 //   stay      true for a page that must be answered: it can't be closed, only picked from
 //
-// Pick with the mouse, or with Up/Down and Enter. A click that misses the panel closes it.
-// Everything is laid out in panel pixels inside a container that the HUD scene scales by
+// Pick with the mouse, or with Up/Down and Enter or E. A click that misses the panel closes
+// it. Everything is laid out in panel pixels inside a container that the HUD scene scales by
 // a whole number and centers; the panel is made as tall as the page needs.
 
 import {
-  PANEL, TAG, ARROW, INK, panelRowsFor, panelHeight, panelTexture, tagTexture, arrowTexture,
+  PANEL, ARROW, panelRowsFor, panelHeight, panelTexture, panelWidthFor, arrowTexture,
 } from './boardArt.js';
-import { ShadowText, fitText, textWidth } from './pixelText.js';
-import { onPress } from './keys.js';
+import { ShadowText, fitText } from './pixelText.js';
+import { ON_PANEL, drawButton, labelWidth } from './panelButtons.js';
+import { onPress, watchKeys } from './keys.js';
+import Speaker from './Speaker.js';
 
-const TEXT_BOX = [8, PANEL.width - 9]; // where the title and the note are centered
+export const TALK_WIDTH = panelWidthFor(250); // of a page with someone talking
+const SIDE = 8; // the title and the note stay this far from the edges
 const TITLE_TOP = 19;
-const FIRST_BUTTON_TOP = 36;
+const BUTTONS_TOP = 36; // under a title...
+const SPEAKER_GAP = 6; // ...or this far under a speaker
 const BUTTON_GAP = 3;
 const ARROW_GAP = 3;
-const LABEL_ROOM = 9; // how much wider a button is than the widest text that fits on it
 const NOTE = { gap: 2, h: 10 };
-
-// A wide button with room for two lines of text, and a small caption above it.
-const CARD = {
-  w: 150,
-  h: 27,
-  captionH: 11,
-  oneLineTop: 6, // where its text goes, from the card's top: a single line...
-  twoLineTops: [1, 12], // ...or a line in each font
-};
 
 const FONT = 'kantu';
 const SMALL_FONT = 'kantu_small';
-const ON_PANEL = { color: INK, shadow: '#d6bb8c' };
-const ON_WOOD = { color: '#fbf0d8', shadow: '#3d2412' };
 const UNFOCUSED_TINT = 0xd9d2c6;
 const DISABLED_ALPHA = 0.45;
+
+const PICK_KEYS = ['ENTER', 'E'];
+const HOLD = { afterMs: 400, everyMs: 90 }; // a held button repeats after a moment, then this often
 
 export default class ChoicePanel {
   constructor(scene) {
     this.scene = scene;
     this.isOpen = false;
     this.page = null;
-    this.buttons = []; // what is drawn for each of the page's buttons: { image, top, h }
+    this.speaker = null;
+    this.buttons = []; // the page's buttons as drawn: see drawButton()
     this.focus = 0;
+    this.held = null; // the button that is being held down, if it repeats: { name, isDown, wait }
     this.view = { width: 0, height: 0, scale: 1 };
+    this.width = PANEL.width;
     this.height = panelHeight(panelRowsFor(0));
 
     // Everything behind the panel: catches the clicks that miss it, so that they close
@@ -83,85 +85,90 @@ export default class ChoicePanel {
 
     onPress(scene, ['UP', 'W'], () => this.isOpen && this.moveFocus(-1));
     onPress(scene, ['DOWN', 'S'], () => this.isOpen && this.moveFocus(1));
-    onPress(scene, ['ENTER'], () => this.isOpen && this.choose(this.focus));
+    const isDown = watchKeys(scene, PICK_KEYS);
+    onPress(scene, PICK_KEYS, (key) => this.isOpen && this.press(this.focus, () => isDown(key)));
+    // A key let go while another window has the keyboard is never reported, so nothing stays
+    // held then. (Phaser means to see to that itself, but forgets it for every scene still
+    // running once any other scene has shut down.)
+    scene.game.events.on('blur', () => { this.held = null; });
   }
 
   show(page) {
     this.page = page;
     this.isOpen = true;
     this.contents.removeAll(true);
+    this.width = page.speaker ? TALK_WIDTH : PANEL.width;
 
-    const text = (font) => new ShadowText(this.scene, this.contents, font);
-    text(FONT).setCentered(page.title, TEXT_BOX, TITLE_TOP, ON_PANEL.color, ON_PANEL.shadow);
+    const { scene, contents, width } = this;
+    const box = [SIDE, width - SIDE - 1]; // where the title and the note are centered
+    let y = BUTTONS_TOP;
+    this.speaker = null;
+    if (page.speaker) {
+      this.speaker = new Speaker(scene, contents, page.speaker, page.coins, width);
+      y = this.speaker.bottom + SPEAKER_GAP;
+    } else {
+      new ShadowText(scene, contents, FONT)
+        .setCentered(page.title, box, TITLE_TOP, ON_PANEL.color, ON_PANEL.shadow);
+    }
 
-    // Small buttons are the size of the clock's tag, or all as wide as the widest needs.
-    const labels = page.buttons.filter(({ card }) => !card).map(({ label }) => label);
-    const labelsNeed = labels.map((label) => textWidth(this.scene, FONT, label) + LABEL_ROOM);
-    const buttonW = Math.max(TAG.w, ...labelsNeed);
-
-    let y = FIRST_BUTTON_TOP;
+    const labelW = labelWidth(scene, page.buttons.filter(({ label }) => label).map(({ label }) => label));
     this.buttons = page.buttons.map((button, i) => {
-      const texts = [];
-      const w = button.card ? CARD.w : buttonW;
-      const h = button.card ? CARD.h : TAG.h;
-      const x = Math.floor((PANEL.width - w) / 2);
-      if (button.card) {
-        texts.push(text(SMALL_FONT).set(button.card.caption, x + 1, y, ON_PANEL.color, ON_PANEL.shadow));
-        y += CARD.captionH;
-      }
-      const top = y;
-      y += h + BUTTON_GAP;
-
-      const image = this.scene.add.image(x, top, tagTexture(this.scene, w, h)).setOrigin(0, 0);
-      this.contents.add(image);
-
-      // Text sits in a button exactly as the clock does in its tag on the board.
-      const box = [x + 1, x + w - 3];
-      const maxWidth = w - LABEL_ROOM;
-      const line = (font, str, lineTop) => {
-        const fitted = fitText(this.scene, font, str, maxWidth);
-        texts.push(text(font).setCentered(fitted, box, top + lineTop, ON_WOOD.color, ON_WOOD.shadow));
-      };
-      if (!button.card) {
-        line(FONT, button.label, -1);
-      } else if (button.card.lines.length === 1) {
-        line(FONT, button.card.lines[0], CARD.oneLineTop);
-      } else {
-        line(FONT, button.card.lines[0], CARD.twoLineTops[0]);
-        line(SMALL_FONT, button.card.lines[1], CARD.twoLineTops[1]);
-      }
-
+      const drawn = drawButton(scene, contents, button, { pageW: width, top: y, labelW });
+      y = drawn.top + drawn.h + BUTTON_GAP;
+      const { wood, parts } = drawn;
       if (button.disabled) {
-        [image, ...texts].forEach((part) => part.setAlpha(DISABLED_ALPHA));
+        [wood, ...parts].forEach((part) => part.setAlpha(DISABLED_ALPHA));
       } else {
-        image.setInteractive({ useHandCursor: true });
-        image.on('pointerover', () => this.setFocus(i));
-        image.on('pointerdown', (pointer, px, py, event) => {
+        wood.setInteractive({ useHandCursor: true });
+        wood.on('pointerover', () => this.setFocus(i));
+        wood.on('pointerdown', (pointer, px, py, event) => {
           event.stopPropagation();
-          this.choose(i);
+          this.press(i, () => pointer.isDown && this.isOnFocus(pointer));
         });
       }
-      return { image, x, top, h };
+      return drawn;
     });
 
     let bottom = y - BUTTON_GAP;
     if (page.note) {
-      const note = fitText(this.scene, SMALL_FONT, page.note, TEXT_BOX[1] - TEXT_BOX[0] + 1);
-      text(SMALL_FONT).setCentered(note, TEXT_BOX, bottom + NOTE.gap, ON_PANEL.color, ON_PANEL.shadow);
+      const note = fitText(scene, SMALL_FONT, page.note, box[1] - box[0] + 1);
+      new ShadowText(scene, contents, SMALL_FONT)
+        .setCentered(note, box, bottom + NOTE.gap, ON_PANEL.color, ON_PANEL.shadow);
       bottom += NOTE.gap + NOTE.h;
     }
 
     // As tall as the page needs.
     const rows = panelRowsFor(bottom);
     this.height = panelHeight(rows);
-    this.frame.setTexture(panelTexture(this.scene, rows));
-    this.frame.input.hitArea.setSize(PANEL.width, this.height);
+    this.frame.setTexture(panelTexture(scene, rows, width));
+    this.frame.input.hitArea.setSize(width, this.height);
 
     const firstEnabled = page.buttons.findIndex((button) => !button.disabled);
     this.setFocus(this.canFocus(page.focus) ? page.focus : firstEnabled);
     this.backdrop.setVisible(true);
     this.root.setVisible(true);
     this.place();
+
+    // A button that comes up under the mouse: the cursor would only change once it moves.
+    if (this.isOnFocus(scene.input.activePointer)) scene.input.manager.setCursor(this.buttons[this.focus].wood.input);
+  }
+
+  // Called every frame: the speaker blinks, and a button held down is picked again.
+  update(delta) {
+    if (this.speaker) this.speaker.update(delta);
+
+    const { held } = this;
+    if (!held) return;
+    const same = this.isOpen && this.canFocus(this.focus)
+      && this.page.buttons[this.focus].repeats === held.name;
+    if (!same || !held.isDown()) {
+      this.held = null;
+      return;
+    }
+    held.wait -= delta;
+    if (held.wait > 0) return;
+    held.wait = HOLD.everyMs;
+    this.pick(this.focus);
   }
 
   canFocus(i) {
@@ -178,7 +185,7 @@ export default class ChoicePanel {
         focused.top + Math.floor((focused.h - 1 - ARROW.h) / 2),
       );
     }
-    this.buttons.forEach(({ image }, b) => image.setTint(b === i ? 0xffffff : UNFOCUSED_TINT));
+    this.buttons.forEach(({ wood }, b) => wood.setTint(b === i ? 0xffffff : UNFOCUSED_TINT));
   }
 
   // Up or down to the next button that can be picked, stopping at the ends.
@@ -191,8 +198,24 @@ export default class ChoicePanel {
     }
   }
 
-  choose(i) {
+  // Is the pointer on the focused button?
+  isOnFocus(pointer) {
+    if (!this.buttons[this.focus]) return false;
+    const { x, top, w, h } = this.buttons[this.focus];
+    const px = (pointer.x - this.root.x) / this.view.scale - x;
+    const py = (pointer.y - this.root.y) / this.view.scale - top;
+    return px >= 0 && px < w && py >= 0 && py < h;
+  }
+
+  // A button is pressed, with the mouse or a key; `isDown` says whether it still is.
+  press(i, isDown) {
     if (!this.isOpen || !this.canFocus(i)) return;
+    const { repeats } = this.page.buttons[i];
+    this.held = repeats ? { name: repeats, isDown, wait: HOLD.afterMs } : null;
+    this.pick(i);
+  }
+
+  pick(i) {
     const { onPick } = this.page.buttons[i];
     this.close();
     if (onPick) onPick();
@@ -215,19 +238,20 @@ export default class ChoicePanel {
   close() {
     this.isOpen = false;
     this.page = null;
+    this.speaker = null;
     this.root.setVisible(false);
     this.backdrop.setVisible(false);
     this.scene.input.setDefaultCursor('default');
   }
 
   // Center in a view of the given size, in screen pixels. Called with nothing, it centers
-  // again in the same view (the panel's height changes from page to page).
+  // again in the same view (the panel's size changes from page to page).
   place(viewWidth = this.view.width, viewHeight = this.view.height, scale = this.view.scale) {
     this.view = { width: viewWidth, height: viewHeight, scale };
     this.backdrop.setSize(viewWidth, viewHeight);
     this.root.setScale(scale);
     this.root.setPosition(
-      Math.round((viewWidth - PANEL.width * scale) / 2),
+      Math.round((viewWidth - this.width * scale) / 2),
       Math.round((viewHeight - this.height * scale) / 2),
     );
   }

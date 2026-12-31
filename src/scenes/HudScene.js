@@ -1,11 +1,11 @@
 // Screen-space UI, run in parallel with whichever world scene is showing. Keeping it in
 // its own scene (with its own un-zoomed camera) means the world cameras can zoom the
-// pixel art without touching it. It shows the time and weather board, the tool tray (out
-// on the ranch), the menu button and the controls hint, asks questions, and — because it
-// outlives the world scenes and draws on top of them — owns the fade used for doors, for
-// sleeping and for loading a game. It also runs the clock, which stands still whenever a
-// question or the menu is up or the screen is faded out, and it is where a game is saved
-// and loaded.
+// pixel art without touching it. It shows the time and weather board, the rancher's coins,
+// the tool tray (out on the ranch), the menu button and the controls hint, asks questions,
+// shows people talking, and — because it outlives the world scenes and draws on top of them
+// — owns the fade used for doors, for sleeping and for loading a game. It also runs the
+// clock, which stands still whenever a question, a talk or the menu is up or the screen is
+// faded out, and it is where a game is saved and loaded.
 //
 // The game also saves itself, in a slot of its own: in the dark of every fade, so at every
 // door and every new morning; every hour on the game's clock; and when the page is hidden,
@@ -14,11 +14,13 @@
 import { FADE, SAVE, pickUiScale } from '../config.js';
 import SaveStore from '../save/SaveStore.js';
 import TimePanel from '../ui/TimePanel.js';
+import CoinTag from '../ui/CoinTag.js';
 import ToolTray from '../ui/ToolTray.js';
 import ChoicePanel from '../ui/ChoicePanel.js';
 import MenuButton from '../ui/MenuButton.js';
 import Notice from '../ui/Notice.js';
 import SaveMenu from '../ui/SaveMenu.js';
+import ShopMenu from '../ui/ShopMenu.js';
 import { onPress } from '../ui/keys.js';
 
 // How long each of today's events is shown when there are several.
@@ -27,11 +29,12 @@ const EVENT_SWAP_MS = 4000;
 // The world scene a new game starts in, and a loaded one falls back to.
 const START_SCENE = 'Ranch';
 
-// The controls hint. Its second line goes with the tools, so it only shows where they do.
-const HINT = {
-  move: 'Alpaca Ranch — WASD / Arrows to move · Space to jump 🦙',
-  tools: '1-5 to switch tools · Click or E to hoe, plant, water',
-};
+// The controls hint. A second line goes under it where there is something to do: the world
+// scene's `howTo`.
+const HINT = 'Alpaca Ranch — WASD / Arrows to move · Space to jump 🦙';
+
+// The gap between the time board and the coins under it, in UI pixels.
+const COINS_GAP = 3;
 
 export default class HudScene extends Phaser.Scene {
   constructor() {
@@ -54,7 +57,7 @@ export default class HudScene extends Phaser.Scene {
   }
 
   create({ lookingAround = false }) {
-    this.hint = this.add.text(0, 0, [HINT.move, HINT.tools], {
+    this.hint = this.add.text(0, 0, HINT, {
       fontFamily: 'monospace',
       fontSize: '16px',
       color: '#ffffff',
@@ -68,11 +71,14 @@ export default class HudScene extends Phaser.Scene {
     this.store = new SaveStore(this.state);
 
     this.panel = new TimePanel(this, this.cache.json.get('hud'));
-    this.tray = new ToolTray(this, this.cache.json.get('farm'), this.state);
+    this.coins = new CoinTag(this);
+    this.coins.set(this.state.bag.coins);
+    this.tray = new ToolTray(this, this.state);
     this.notice = new Notice(this);
-    // One panel asks every question and shows the menu. The menu button is made after
-    // it, so that it stays on top and can still be clicked, to close whatever is up.
+    // One panel asks every question and shows the menu and the shop. The menu button is made
+    // after it, so that it stays on top and can still be clicked, to close whatever is up.
     this.dialog = new ChoicePanel(this);
+    this.shop = new ShopMenu(this.dialog, this.state);
     this.menu = new SaveMenu(this.dialog, this.store, {
       save: (slot) => this.saveGame(slot),
       load: (slot) => this.loadGame(slot),
@@ -98,6 +104,7 @@ export default class HudScene extends Phaser.Scene {
     const { width, height } = this.scale.gameSize;
     const scale = pickUiScale(width, height);
     this.panel.place(width, scale);
+    this.placeCoins();
     this.tray.place(width, height, scale);
     this.dialog.place(width, height, scale);
 
@@ -108,17 +115,39 @@ export default class HudScene extends Phaser.Scene {
     this.notice.place(button.left, this.hint.getBounds().bottom + 8, scale);
   }
 
-  update(time, delta) {
-    if (!this.busy) this.runClock(delta);
-    this.refreshPanel();
-    this.showTools(this.scene.isActive('Ranch'));
-    this.tray.refresh();
+  // The coins hang from the time board's lower right corner.
+  placeCoins() {
+    const { root, width } = this.panel;
+    const scale = root.scaleX;
+    this.coins.root.setScale(scale).setPosition(
+      root.x + (width - this.coins.width) * scale,
+      root.y + (this.panel.height + COINS_GAP) * scale,
+    );
   }
 
-  // The tools are for the ranch, so neither they nor how to use them show anywhere else.
-  showTools(shown) {
-    this.tray.setVisible(shown);
-    const text = shown ? `${HINT.move}\n${HINT.tools}` : HINT.move;
+  update(time, delta) {
+    if (!this.busy) this.runClock(delta);
+    this.dialog.update(delta);
+    this.refreshPanel();
+    this.refreshCoins(delta);
+    this.showHowTo();
+    const onRanch = this.scene.isActive('Ranch'); // which is what the tools are for
+    this.tray.setVisible(onRanch);
+    if (onRanch) this.tray.refresh();
+  }
+
+  // Count up or down to what the rancher has; but what a loaded game brings is just there.
+  refreshCoins(delta) {
+    const { coins } = this.state.bag;
+    if (coins === this.coins.shown) return;
+    if (this.covered) this.coins.set(coins);
+    else this.coins.countTo(coins, delta);
+    this.placeCoins();
+  }
+
+  showHowTo() {
+    const { world } = this;
+    const text = world && world.howTo ? `${HINT}\n${world.howTo}` : HINT;
     if (this.hint.text === text) return;
     this.hint.setText(text);
     this.layout(); // notices come up below the hint
@@ -158,6 +187,11 @@ export default class HudScene extends Phaser.Scene {
   confirm(question, onYes) {
     if (this.busy) return;
     this.dialog.show({ title: question, buttons: [{ label: 'Yes', onPick: onYes }, { label: 'No' }] });
+  }
+
+  // The rancher walks up to a shopkeeper (their id in world/people.js).
+  trade(keeper) {
+    if (!this.busy) this.shop.open(keeper);
   }
 
   // The menu button: close whatever is up, or open the menu.

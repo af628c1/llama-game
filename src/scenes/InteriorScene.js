@@ -1,7 +1,7 @@
 // The inside of a building: one fixed room, centered on screen, built entirely from the
-// art pack's interior spec (assets/<name>_interior.json) — which images to draw and in
-// what order, what is solid, what can be used, where the rancher arrives and where the
-// way out is. The scene is started with { id }, an entry of INTERIORS in config.js, plus
+// interior's spec (assets/<name>_interior.json) — which images to draw and in what order,
+// what is solid, who is there, what can be used, where the rancher arrives and where the way
+// out is. The scene is started with { id }, an entry of INTERIORS in config.js, plus
 // { wake: true } when the rancher is waking up here rather than walking in, or
 // { rancher } — the rancher as Player.save() gave them — when a saved game is being loaded.
 //
@@ -11,9 +11,25 @@
 // Room pixels are world pixels here: the room's top-left is the world's origin.
 
 import { INTERIORS, INTERIOR_CHARACTER, HOME_INTERIOR, PLAYER_SPEED, FADE } from '../config.js';
-import { interiorKey, interiorTex, interiorStateTex } from '../world/interiors.js';
+import { interiorKey, interiorTex, interiorStateTex, roomSolids } from '../world/interiors.js';
 import { boxFromRect, bodyOverlaps } from '../world/rects.js';
+import { PEOPLE } from '../world/people.js';
+import PlaceTag from '../world/PlaceTag.js';
+import Person from '../entities/Person.js';
 import Player from '../entities/Player.js';
+
+// What using something in a room does, by its spec's `interact.action`, and what the controls
+// hint says about it. (Actions without an entry, like the calendar's, do nothing yet.)
+const ACTIONS = {
+  sleep: {
+    use: (scene) => scene.askToSleep(),
+    howTo: () => 'Click or E at the bed to sleep',
+  },
+  trade: {
+    use: (scene, id) => scene.scene.get('Hud').trade(id),
+    howTo: (id) => `Click or E at the counter to trade with ${PEOPLE[id].name}`,
+  },
+};
 
 export default class InteriorScene extends Phaser.Scene {
   constructor() {
@@ -38,7 +54,16 @@ export default class InteriorScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, this.roomW, this.roomH);
     this.solids = this.physics.add.staticGroup();
 
+    this.usables = []; // what can be used here: { id, use, howTo, zones, person }
     this.buildRoom(id, spec);
+    (spec.people || []).forEach((entry) => this.addPerson(entry));
+    this.howTo = this.usables.map(({ howTo }) => howTo).join(' · '); // for the controls hint
+    this.tag = new PlaceTag(this); // the name of whoever the rancher is standing by
+
+    // E uses what the rancher is standing by: see update().
+    this.pressedUse = false;
+    this.wasBusy = false;
+    this.input.keyboard.addKey('E').on('down', () => { this.pressedUse = true; });
 
     // Arrive just inside the way in — or, waking up, beside the bed.
     const { feet: [x, y], facing } = wake ? this.bedside() : spec.spawns.fromFarm;
@@ -52,7 +77,7 @@ export default class InteriorScene extends Phaser.Scene {
 
     // Ways out: walk down into a trigger to leave through that door.
     this.exits = spec.exits.map((exit) => ({ box: boxFromRect(exit.trigger), to: exit.to }));
-    if (this.physics.world.drawDebug) this.exits.forEach(({ box }) => this.outline(box));
+    this.exits.forEach(({ box }) => this.outline(box));
 
     this.fitCamera();
     this.scale.on('resize', this.fitCamera, this);
@@ -73,9 +98,6 @@ export default class InteriorScene extends Phaser.Scene {
 
     this.add.image(0, 0, interiorTex(id, 'room')).setOrigin(0, 0).setDepth(layerDepth('base'));
 
-    // What using an object does, by the spec's `interact.action`. Actions without an
-    // entry here (the calendar's, for now) aren't clickable yet.
-    const actions = { sleep: () => this.askToSleep() };
     this.nightOnly = []; // objects that only show after dark (the window's night view)
     this.stateful = {}; // objects that look different by state, by object id
 
@@ -105,23 +127,34 @@ export default class InteriorScene extends Phaser.Scene {
       obj.setOrigin(0, 0);
       obj.setDepth(o.layer === 'ySorted' ? o.ySortLineY : layerDepth(o.layer));
 
-      if (o.collision) this.addSolid(o.collision);
       if (o.when === 'night') this.nightOnly.push(obj.setVisible(this.state.time.isNight));
 
-      // Click the object itself (not the empty corners of its image) to use it.
-      const action = o.interact && actions[o.interact.action];
-      if (action) {
-        obj.setInteractive({ pixelPerfect: true, useHandCursor: true });
-        obj.on('pointerdown', action);
-      }
+      if (o.interact) this.makeUsable(obj, o);
     });
 
-    // The spec's collision block: each entry is one rect or a list of them (plus notes).
-    Object.values(spec.collision).forEach((entry) => {
-      if (!Array.isArray(entry)) return;
-      const rects = Array.isArray(entry[0]) ? entry : [entry];
-      rects.forEach((rect) => this.addSolid(rect));
+    // What the rancher bumps into: an invisible static body for each solid box.
+    roomSolids(spec).forEach(({ x, y, w, h }) => {
+      this.solids.add(this.add.rectangle(x + w / 2, y + h / 2, w, h).setVisible(false));
     });
+  }
+
+  // Someone who is in the room, as its spec's `people` list has them.
+  addPerson({ id, feet: [x, y], interact }) {
+    const person = new Person(this, id, x, y);
+    this.makeUsable(person.art, { id, interact }, person);
+  }
+
+  // Let something be used the way its spec's `interact` says, if there is such an action: by
+  // clicking on it (not on the empty corners of its image), or with E from one of its zones.
+  makeUsable(art, { id, interact }, person = null) {
+    const action = ACTIONS[interact.action];
+    if (!action) return;
+    const use = () => action.use(this, id);
+    const zones = interact.zones.map((rect) => boxFromRect(rect));
+    this.usables.push({ id, use, howTo: action.howTo(id), zones, person });
+    art.setInteractive({ pixelPerfect: true, useHandCursor: true });
+    art.on('pointerdown', use);
+    zones.forEach((zone) => this.outline(zone));
   }
 
   // Put an object in one of its states (the trough 'empty' or 'full', the dung pile
@@ -144,14 +177,6 @@ export default class InteriorScene extends Phaser.Scene {
   savePlace() {
     const name = this.id[0].toUpperCase() + this.id.slice(1); // 'cabin' -> 'Cabin'
     return { scene: this.scene.key, data: { id: this.id }, name, rancher: this.player.save() };
-  }
-
-  // An invisible static body covering one of the spec's rectangles.
-  addSolid(rect) {
-    const { x, y, w, h } = boxFromRect(rect);
-    const body = this.add.rectangle(x + w / 2, y + h / 2, w, h);
-    body.setVisible(false);
-    this.solids.add(body);
   }
 
   // Where the rancher stands after a night's sleep: alongside the bed, at the outer edge
@@ -183,7 +208,9 @@ export default class InteriorScene extends Phaser.Scene {
     }, FADE.sleepHoldMs);
   }
 
+  // With ?debug in the URL, show where a trigger is.
   outline({ x, y, w, h }) {
+    if (!this.physics.world.drawDebug) return;
     this.add.rectangle(x + w / 2, y + h / 2, w, h).setStrokeStyle(1, 0x00ff66).setDepth(1e6);
   }
 
@@ -204,9 +231,26 @@ export default class InteriorScene extends Phaser.Scene {
 
   update(time, delta) {
     const hud = this.scene.get('Hud');
-    this.player.update(delta, hud.busy);
+    const { busy } = hud;
+    this.player.update(delta, busy);
     this.nightOnly.forEach((obj) => obj.setVisible(this.state.time.isNight));
-    if (hud.busy) return;
+
+    const { body } = this.player.feet;
+    const by = this.usables.find(({ zones }) => zones.some((zone) => bodyOverlaps(body, zone)));
+    const person = by && by.person;
+    if (person) this.tag.update(delta, PEOPLE[person.id].name, person.x, person.top);
+    else this.tag.update(delta, null);
+
+    // E pressed while the HUD is busy isn't meant for the room, and neither is the press
+    // that has just closed a question.
+    const pressedUse = this.pressedUse && !busy && !this.wasBusy;
+    this.pressedUse = false;
+    this.wasBusy = busy;
+    if (busy) return;
+    if (pressedUse && by) {
+      by.use();
+      return;
+    }
 
     // 2:00 am: too tired to stay up.
     if (this.state.time.mustSleep) {
@@ -214,8 +258,7 @@ export default class InteriorScene extends Phaser.Scene {
       return;
     }
 
-    const exit = this.player.vy > 0
-      && this.exits.find(({ box }) => bodyOverlaps(this.player.feet.body, box));
+    const exit = this.player.vy > 0 && this.exits.find(({ box }) => bodyOverlaps(body, box));
     if (exit) {
       const { building } = exit.to;
       hud.fadeThrough(() => this.scene.start(this.mapWith(building), { fromBuilding: building }));

@@ -6,12 +6,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { CROPS, CALENDAR, PLAYER_SPEED, TILE } from '../../config.js';
+import { CROPS, CALENDAR, TILE } from '../../config.js';
 import * as ranchMap from '../ranchMap.js';
 import * as townMap from '../townMap.js';
 import { buildingList, placeBuildings } from '../buildings.js';
 import { checkGrid, groundSolids } from '../softGround.js';
 import { decorPieces, fencePieces } from '../decor.js';
+import { OUTDOORS, walkFrom as walk } from './walking.js';
 
 const root = new URL('../../../', import.meta.url);
 const read = (file) => readFileSync(new URL(file, root));
@@ -24,11 +25,7 @@ const fences = fencePieces(townMap, art);
 
 // --- Walking ----------------------------------------------------------------------------
 
-const FEET = { w: 8, h: 4 }; // as in entities/Player.js
-const STEP = 4; // px between the spots tried
-const ACROSS = Math.ceil(townMap.WORLD_WIDTH / STEP);
-const DOWN = Math.ceil(townMap.WORLD_HEIGHT / STEP);
-const spot = (x, y) => Math.round(y / STEP) * ACROSS + Math.round(x / STEP);
+const FEET = OUTDOORS.feet;
 
 const solids = [
   ...groundSolids(townMap, art.ground),
@@ -38,34 +35,9 @@ const solids = [
 ];
 
 // Seconds from (x, y) to every spot that can be walked to from there; undefined elsewhere.
-function walkFrom([x, y], alsoSolid = []) {
-  const shut = new Uint8Array(ACROSS * DOWN);
-  [...solids, ...alsoSolid].forEach((box) => {
-    for (let row = Math.ceil((box.y + 0.01) / STEP); row * STEP < box.y + box.h + FEET.h; row++) {
-      for (let col = Math.ceil((box.x - FEET.w / 2 + 0.01) / STEP); col * STEP < box.x + box.w + FEET.w / 2; col++) {
-        if (row >= 0 && row < DOWN && col >= 0 && col < ACROSS) shut[row * ACROSS + col] = 1;
-      }
-    }
-  });
-
-  const seconds = [];
-  const queue = [[spot(x, y)]]; // spots by how many tenths of a step away they are
-  for (let far = 0; far < queue.length; far++) {
-    (queue[far] || []).forEach((at) => {
-      if (seconds[at] !== undefined || shut[at]) return;
-      seconds[at] = ((far / 10) * STEP) / PLAYER_SPEED;
-      const col = at % ACROSS;
-      const row = Math.floor(at / ACROSS);
-      for (let dc = -1; dc <= 1; dc++) {
-        for (let dr = -1; dr <= 1; dr++) {
-          const inside = col + dc > 0 && col + dc < ACROSS - 1 && row + dr > 0 && row + dr < DOWN;
-          if (inside) (queue[far + (dc && dr ? 14 : 10)] ||= []).push(at + dc + dr * ACROSS);
-        }
-      }
-    });
-  }
-  return ([toX, toY]) => seconds[spot(toX, toY)];
-}
+const walkFrom = (start, alsoSolid = []) => walk(start, {
+  width: townMap.WORLD_WIDTH, height: townMap.WORLD_HEIGHT, solids: [...solids, ...alsoSolid], ...OUTDOORS,
+}).seconds;
 
 // Just in front of a building's door.
 function doorstep(id) {
@@ -78,12 +50,12 @@ const [ROAD, PLAZA] = inTiles([20.5, 0.9], [20.5, 17]);
 const doors = townMap.BUILDINGS.map(({ id }) => id);
 
 test('every door can be walked to from the road in', () => {
-  const walk = walkFrom(ROAD);
-  doors.forEach((id) => assert.ok(walk(doorstep(id)) !== undefined, `no way to the ${id}`));
+  const secondsTo = walkFrom(ROAD);
+  doors.forEach((id) => assert.ok(secondsTo(doorstep(id)) !== undefined, `no way to the ${id}`));
 });
 
 test('so can the places without a door', () => {
-  const walk = walkFrom(ROAD);
+  const secondsTo = walkFrom(ROAD);
   const places = {
     'the end of the jetty': [9.5, 27.5],
     'the lookout by the falls': [36, 8],
@@ -98,7 +70,7 @@ test('so can the places without a door', () => {
     'under the arch of the gate': [20.5, 3],
   };
   Object.entries(places).forEach(([name, at]) => {
-    assert.ok(walk(inTiles(at)[0]) !== undefined, `no way to ${name}`);
+    assert.ok(secondsTo(inTiles(at)[0]) !== undefined, `no way to ${name}`);
   });
 });
 
@@ -129,15 +101,15 @@ test('with any one bridge closed, there is still a way to every door', () => {
   const bridges = decor.filter(({ id }) => ['stone_bridge', 'timber_bridge', 'rope_bridge'].includes(id));
   assert.equal(bridges.length, 3);
   bridges.forEach(({ id: bridge, left, top, spec: { size: [w, h] } }) => {
-    const walk = walkFrom(ROAD, [{ x: left, y: top, w, h }]);
-    doors.forEach((id) => assert.ok(walk(doorstep(id)) !== undefined, `no way to the ${id} without the ${bridge}`));
+    const secondsTo = walkFrom(ROAD, [{ x: left, y: top, w, h }]);
+    doors.forEach((id) => assert.ok(secondsTo(doorstep(id)) !== undefined, `no way to the ${id} without the ${bridge}`));
   });
 });
 
 test('the water and the wild corner past the falls are out of reach', () => {
-  const walk = walkFrom(ROAD);
+  const secondsTo = walkFrom(ROAD);
   Object.entries({ 'the pond': [5, 29], 'the stream': [28, 22], 'the wild corner': [42, 5] }).forEach(([name, at]) => {
-    assert.equal(walk(inTiles(at)[0]), undefined, `the rancher can get into ${name}`);
+    assert.equal(secondsTo(inTiles(at)[0]), undefined, `the rancher can get into ${name}`);
   });
 });
 

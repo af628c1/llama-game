@@ -142,6 +142,58 @@ export function looseTagTexture(scene, w, h) {
   return key;
 }
 
+// Nested squares on a canvas, from the outside in: one colour per ring, the last fills.
+function rings(ctx, x, y, size, colors) {
+  colors.forEach((color, i) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x + i, y + i, size - 2 * i, size - 2 * i);
+  });
+}
+
+const SLOT_COLORS = {
+  plain: ['#c4a57a', '#dcc196', '#e6cfa6'], // sunken into the board
+  held: ['#3d2412', '#e8b84a', '#fbf0d8'], // lit, with a border in yarn yellow
+};
+
+// A square slot for an item to lie in: 'plain', or 'held' for what is in hand.
+export function slotTexture(scene, size, look = 'plain') {
+  const key = `ui:slot:${look}:${size}`;
+  if (scene.textures.exists(key)) return key;
+  const canvas = scene.textures.createCanvas(key, size, size);
+  rings(canvas.getContext(), 0, 0, size, SLOT_COLORS[look]);
+  canvas.refresh();
+  return key;
+}
+
+// A row in a shop: a slot at the left end of a wooden button, w x h pixels in all, with the
+// button's shadow. The slot is as high as the wood: h - 1.
+export function goodsTexture(scene, w, h) {
+  const key = `ui:goods:${w}x${h}`;
+  if (scene.textures.exists(key)) return key;
+  const wood = document.createElement('canvas');
+  [wood.width, wood.height] = [w - h, h];
+  drawTag(scene, wood.getContext('2d'), w - h, h);
+  const canvas = scene.textures.createCanvas(key, w, h);
+  const ctx = canvas.getContext();
+  rings(ctx, 0, 0, h - 1, ['#3d2412', '#dcc196', '#e6cfa6']);
+  ctx.drawImage(wood, h, 0);
+  canvas.refresh();
+  return key;
+}
+
+// A wooden frame for a square picture `inside` pixels wide, 2 pixels all around.
+export function pictureFrameTexture(scene, inside) {
+  const key = `ui:frame:${inside}`;
+  if (scene.textures.exists(key)) return key;
+  const size = inside + 4;
+  const canvas = scene.textures.createCanvas(key, size, size);
+  const ctx = canvas.getContext();
+  rings(ctx, 0, 0, size, ['#3d2412', '#b98a52']);
+  ctx.clearRect(2, 2, inside, inside);
+  canvas.refresh();
+  return key;
+}
+
 // A small arrow that points at the focused button.
 export function arrowTexture(scene) {
   const key = 'ui:arrow';

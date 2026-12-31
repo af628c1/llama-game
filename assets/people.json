@@ -1,0 +1,23 @@
+{
+  "name": "people",
+  "description": "The people of the town: how they look. Not from the art pack: drawn to match it. Same rules as manifest.json. Their names and what they say are in src/world/people.js; where they stand is in the interior specs.",
+  "version": "1.0.0",
+  "units": "pixels",
+  "people": {
+    "rosa": {
+      "sprite": {
+        "file": "assets/people/rosa.png",
+        "frameSize": [32, 48],
+        "frames": ["at rest", "breathing in", "eyes shut", "glancing aside"],
+        "idle": [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 2, 0, 0, 3, 3, 3, 3, 3, 3, 3],
+        "frameMs": 150,
+        "notes": "Room scale (1.4 tiles tall), feet at the bottom middle."
+      },
+      "portrait": {
+        "file": "assets/people/rosa_portrait.png",
+        "frameSize": [54, 54],
+        "moods": { "calm": 0, "happy": 1, "blink": 2 }
+      }
+    }
+  }
+}

@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { CALENDAR, CROPS, FARM, SAVE } from '../../config.js';
 import GameState from '../GameState.js';
 import TimeState from '../TimeState.js';
-import FarmState, { isRipe, nightsToRipe, seedsInSeason } from '../FarmState.js';
+import BagState from '../BagState.js';
+import FarmState, { isRipe, nightsToGrow, nightsToRipe, seedsInSeason } from '../FarmState.js';
 import SaveStore from '../../save/SaveStore.js';
 
 const HOE = { tool: 'hoe' };
@@ -16,17 +17,21 @@ const FIRST_DAY = Object.fromEntries(CALENDAR.seasons.map((season, i) => [season
 
 // --- The rules --------------------------------------------------------------------------
 
-// A farm on its own, with the same weather every day, and a short way to work tile 1,1.
+// A farm on its own, with the same weather every day, seeds to spare, and a short way to
+// work tile 1,1.
 function newFarm({ day = 0, weather = 'sunny' } = {}) {
   const time = new TimeState({ firstDay: day });
   time.rollWeather = () => weather;
   time.weather = weather;
   time.tomorrowWeather = weather;
   const farm = new FarmState();
+  const bag = new BagState();
+  Object.keys(CROPS).forEach((id) => { bag.seeds[id] = 9; });
   return {
     time,
     farm,
-    use: (item, tillable = true) => farm.use(item, 1, 1, { time, tillable }),
+    bag,
+    use: (item, tillable = true) => farm.use(item, 1, 1, { time, bag, tillable }),
     crop: () => farm.plotAt(1, 1).crop,
     night: () => { time.sleep(); farm.newDay(time); },
   };
@@ -47,13 +52,11 @@ function waterFor(game, nights) {
   }
 }
 
-const totalNights = (id) => CROPS[id].phases.reduce((sum, n) => sum + n, 0);
-
 test('watered daily, a crop goes through every look and is ripe after the sum of its phases', () => {
   Object.keys(CROPS).forEach((id) => {
     const game = planted(id);
     const looks = [game.crop().phase];
-    for (let left = totalNights(id); left > 0; left--) {
+    for (let left = nightsToGrow(id); left > 0; left--) {
       assert.ok(!isRipe(game.crop()));
       assert.equal(nightsToRipe(game.crop()), left, id);
       waterFor(game, 1);
@@ -68,7 +71,7 @@ test('watered daily, a crop goes through every look and is ripe after the sum of
 test('crops grow differently, fit in a season, and every season has a one-off and a regrowing one', () => {
   const cycles = Object.values(CROPS).map(({ phases, regrow }) => `${phases}/${regrow}`);
   assert.equal(new Set(cycles).size, cycles.length);
-  Object.keys(CROPS).forEach((id) => assert.ok(totalNights(id) < CALENDAR.daysPerSeason, id));
+  Object.keys(CROPS).forEach((id) => assert.ok(nightsToGrow(id) < CALENDAR.daysPerSeason, id));
   CALENDAR.seasons.forEach((season) => {
     const crops = Object.values(CROPS).filter((c) => c.seasons.includes(season));
     assert.ok(crops.some((c) => c.regrow) && crops.some((c) => !c.regrow), season);
@@ -78,7 +81,7 @@ test('crops grow differently, fit in a season, and every season has a one-off an
 test('picking takes a one-off crop out of the soil, and sends a regrowing one back a phase', () => {
   Object.entries(CROPS).forEach(([id, { phases, regrow }]) => {
     const game = planted(id);
-    waterFor(game, totalNights(id));
+    waterFor(game, nightsToGrow(id));
     assert.equal(game.use(HOE), 'pick', 'with anything in hand');
     assert.equal(game.farm.picked[id], 1);
     if (!regrow) {
@@ -116,7 +119,7 @@ test('one dry night stops growth, water saves the crop, and two in a row kill it
 
 test('a ripe crop left dry dies too', () => {
   const game = planted('muna');
-  waterFor(game, totalNights('muna'));
+  waterFor(game, nightsToGrow('muna'));
   for (let i = 0; i < FARM.dryNightsToDie; i++) game.night();
   assert.equal(game.crop().dead, 'thirst');
 });
@@ -141,7 +144,7 @@ test('rain waters the soil, whether tilled before it or in it', () => {
   const game = planted('potato', { weather: 'rainy' });
   assert.equal(game.farm.plotAt(1, 1).wet, true);
   assert.equal(game.use(CAN), null, 'nothing left to water');
-  for (let i = 0; i < totalNights('potato'); i++) game.night();
+  for (let i = 0; i < nightsToGrow('potato'); i++) game.night();
   assert.ok(isRipe(game.crop()));
 });
 
@@ -155,6 +158,18 @@ test('seeds need empty soil and the right season; the hoe needs ground it can ti
   assert.equal(game.use(seeds('potato')), 'plant');
   assert.equal(game.use(seeds('strawberry')), null, 'already planted');
   assert.equal(game.use(HOE), null, 'a growing crop is safe from the hoe');
+});
+
+test('planting uses up a seed, and without one nothing is planted', () => {
+  const game = newFarm();
+  game.bag.seeds = { potato: 1 };
+  game.use(HOE);
+  assert.equal(game.use(seeds('strawberry')), null, 'none in the bag');
+  assert.equal(game.use(seeds('potato')), 'plant');
+  assert.equal(game.bag.seedsOf('potato'), 0);
+  waterFor(game, nightsToGrow('potato'));
+  assert.equal(game.use(seeds('potato')), 'pick', 'picking needs no seed');
+  assert.equal(game.use(seeds('potato')), null, 'that was the last one');
 });
 
 test('empty soil goes back to grass once it has been dry long enough', () => {
@@ -182,10 +197,11 @@ function savedGame() {
     },
   };
   const state = new GameState({ events: [] });
-  const { farm, time } = state;
+  const { farm, bag, time } = state;
   time.rollWeather = () => 'sunny';
   time.tomorrowWeather = 'sunny';
-  const use = (item, col) => farm.use(item, col, 1, { time, tillable: true });
+  bag.seeds = { potato: 5, strawberry: 2 };
+  const use = (item, col) => farm.use(item, col, 1, { time, bag, tillable: true });
   [1, 2, 3, 4].forEach((col) => use(HOE, col));
   use(seeds('potato'), 1); // watered every day
   use(seeds('strawberry'), 2); // wilting
