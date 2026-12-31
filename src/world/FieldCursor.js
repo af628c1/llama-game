@@ -22,7 +22,9 @@ export default class FieldCursor {
     this.pointing = false; // was the mouse used more recently than E?
     this.pressed = false; // a click or a tap of E since the last frame, however short
     this.mouseHeld = false;
+    this.keyHeld = false;
     this.wait = 0; // ms until a held button works again
+    this.wasBusy = false;
 
     scene.input.on('pointermove', () => { this.pointing = true; });
     scene.input.on('pointerdown', (pointer) => {
@@ -35,6 +37,7 @@ export default class FieldCursor {
     this.useKey.on('down', () => {
       this.pointing = false;
       this.pressed = true;
+      this.keyHeld = true;
     });
   }
 
@@ -51,19 +54,24 @@ export default class FieldCursor {
     return [col + dc, row + dr];
   }
 
-  // `tray` is the HUD's ToolTray; `busy` means the screen is faded out or a question is up.
+  // `tray` is the HUD's ToolTray; `busy` means the screen is faded out, or a question or
+  // the menu is up. Nothing pressed during that counts, nor what is pressed or still held
+  // at the moment it ends.
   update(delta, tray, busy) {
-    const pressed = this.pressed;
+    const stopped = busy || this.wasBusy;
+    this.wasBusy = busy;
+    const pressed = this.pressed && !stopped;
     this.pressed = false;
+    this.mouseHeld = this.mouseHeld && !stopped && this.scene.input.activePointer.isDown;
+    this.keyHeld = this.keyHeld && !stopped && this.useKey.isDown;
     this.wait = Math.max(0, this.wait - delta);
-    this.mouseHeld = this.mouseHeld && this.scene.input.activePointer.isDown && !busy;
     if (busy) {
       this.mark.setVisible(false);
       return;
     }
 
     const [col, row] = this.target();
-    const holding = this.mouseHeld || this.useKey.isDown;
+    const holding = this.mouseHeld || this.keyHeld;
     if (pressed || (holding && this.wait === 0)) {
       if (this.field.actionFor(tray.held, col, row)) this.wait = FARM.repeatMs;
       this.field.use(tray.held, col, row);

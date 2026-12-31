@@ -39,9 +39,9 @@ const FALLING = {
 
 export default class Field {
   // `covered` is a set of 'col,row' tiles that something stands on, so they can't be dug.
-  constructor(scene, covered) {
+  constructor(scene, state, covered) {
     this.scene = scene;
-    this.farm = scene.registry.get('farm');
+    this.state = state;
     this.covered = covered;
     this.art = scene.cache.json.get('farm').crops;
     this.soil = {}; // 'col,row' -> image
@@ -59,8 +59,12 @@ export default class Field {
       }).setDepth(EFFECT_DEPTH);
     });
 
+    // The map may have changed since the game was saved, and put something on the soil.
+    this.farm.keepOnly((col, row) => this.isTillable(col, row));
     this.farm.eachPlot((plot, col, row) => this.draw(col, row));
   }
+
+  get farm() { return this.state.farm; }
 
   isTillable(col, row) {
     return row >= 0 && row < ROWS && col >= 0 && col < COLS
@@ -68,15 +72,20 @@ export default class Field {
       && !this.covered.has(`${col},${row}`);
   }
 
+  // What the rules need to know besides the farm itself.
+  circumstances(col, row) {
+    return { time: this.state.time, tillable: this.isTillable(col, row) };
+  }
+
   actionFor(item, col, row) {
-    return this.farm.actionFor(item, col, row, this.isTillable(col, row));
+    return this.farm.actionFor(item, col, row, this.circumstances(col, row));
   }
 
   // Use an item on a tile, then redraw it (and its neighbours, whose edges may now join).
   use(item, col, row) {
     const before = this.farm.plotAt(col, row);
     const cropId = before && before.crop && before.crop.id;
-    const action = this.farm.use(item, col, row, this.isTillable(col, row));
+    const action = this.farm.use(item, col, row, this.circumstances(col, row));
     if (!action) return;
     this.draw(col, row);
     if (action === 'till') {

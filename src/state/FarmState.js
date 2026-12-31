@@ -1,13 +1,19 @@
 // What the farm remembers and the rules it follows: which tiles are tilled, which are wet,
-// what grows where, and how much of each crop has been picked. Like TimeState it knows
-// nothing about drawing, and its `plots` and `picked` are plain data that a save file will
-// be able to store. The numbers are FARM and CROPS in config.js.
+// what grows where, and how much of each crop has been picked. It is the `farm` section of
+// the game state (GameState.js), so it is saved and loaded with the game, and it knows
+// nothing about drawing. The numbers are FARM and CROPS in config.js.
 //
 // A plot is { wet, bareNights, crop }, and its crop (or null) is
 // { id, phase, nights, dryNights, dead }: `nights` is how many more wet nights this phase
 // takes, and `dead` is null, or what killed it: 'thirst' or 'season'.
+//
+// The season and the weather are the clock's to know, so what depends on them is handed
+// the game's TimeState as `time`.
 
 import { CROPS, FARM } from '../config.js';
+import Section, { isCount } from './Section.js';
+
+const DEATHS = ['thirst', 'season'];
 
 const keyOf = (col, row) => `${col},${row}`;
 
@@ -18,12 +24,17 @@ export function nightsToRipe(crop) {
   return CROPS[crop.id].phases.slice(crop.phase + 1).reduce((sum, n) => sum + n, crop.nights);
 }
 
-export default class FarmState {
-  // `time` is the game's TimeState: the farm reads the season and the weather from it.
-  constructor(time) {
-    this.time = time;
-    this.plots = {}; // 'col,row' -> plot
-    this.picked = {}; // crop id -> how many picked
+// The crops that can be planted today.
+export function seedsInSeason(time) {
+  return Object.keys(CROPS).filter((id) => CROPS[id].seasons.includes(time.date.season));
+}
+
+export default class FarmState extends Section {
+  static fields() {
+    return {
+      plots: {}, // 'col,row' -> plot
+      picked: {}, // crop id -> how many picked
+    };
   }
 
   plotAt(col, row) { return this.plots[keyOf(col, row)] || null; }
@@ -33,31 +44,25 @@ export default class FarmState {
     Object.entries(this.plots).forEach(([key, plot]) => fn(plot, ...key.split(',').map(Number)));
   }
 
-  // The crops that can be planted today.
-  get seedsInSeason() {
-    const { season } = this.time.date;
-    return Object.keys(CROPS).filter((id) => CROPS[id].seasons.includes(season));
-  }
-
   // What using `item` ({ tool: 'hoe' | 'watering_can' } or { seeds: cropId }) on a tile
   // would do, or null for nothing. A ripe crop is picked and a dead one cleared whatever
   // is in hand. `tillable` says whether the tile, if it isn't tilled, could be.
-  actionFor(item, col, row, tillable) {
+  actionFor(item, col, row, { time, tillable }) {
     const plot = this.plotAt(col, row);
     if (!plot) return item.tool === 'hoe' && tillable ? 'till' : null;
     if (plot.crop && plot.crop.dead) return 'clear';
     if (plot.crop && isRipe(plot.crop)) return 'pick';
     if (item.tool === 'watering_can' && !plot.wet) return 'water';
-    if (item.seeds && !plot.crop && this.seedsInSeason.includes(item.seeds)) return 'plant';
+    if (item.seeds && !plot.crop && seedsInSeason(time).includes(item.seeds)) return 'plant';
     return null;
   }
 
   // Do it. Returns the action that was done, or null.
-  use(item, col, row, tillable) {
-    const action = this.actionFor(item, col, row, tillable);
+  use(item, col, row, { time, tillable }) {
+    const action = this.actionFor(item, col, row, { time, tillable });
     const plot = this.plotAt(col, row);
     if (action === 'till') {
-      this.plots[keyOf(col, row)] = { wet: this.time.weather === 'rainy', bareNights: 0, crop: null };
+      this.plots[keyOf(col, row)] = { wet: time.weather === 'rainy', bareNights: 0, crop: null };
     } else if (action === 'water') {
       plot.wet = true;
     } else if (action === 'plant') {
@@ -84,10 +89,9 @@ export default class FarmState {
     plot.bareNights = 0;
   }
 
-  // The night that has just passed. Called once the new day has begun, so the soil still
-  // holds yesterday's water while the season and the weather are already today's.
-  newDay() {
-    const { time } = this;
+  // The night that has just passed (called by GameState.nextDay()). `time` is already on
+  // the new day, while the soil still holds yesterday's water.
+  newDay(time) {
     this.eachPlot((plot, col, row) => {
       const wasWet = plot.wet;
       plot.wet = time.weather === 'rainy';
@@ -96,24 +100,49 @@ export default class FarmState {
         plot.bareNights = wasWet ? 0 : plot.bareNights + 1;
         if (plot.bareNights >= FARM.bareNightsToGrass) delete this.plots[keyOf(col, row)];
       } else if (!plot.crop.dead) {
-        this.passNight(plot.crop, wasWet);
+        this.passNight(plot.crop, wasWet, time.date.season);
       }
     });
   }
 
-  passNight(crop, wasWet) {
+  passNight(crop, wasWet, season) {
     const { seasons, phases } = CROPS[crop.id];
     crop.dryNights = wasWet ? 0 : crop.dryNights + 1;
-    if (!seasons.includes(this.time.date.season)) {
+    if (!seasons.includes(season)) {
       crop.dead = 'season';
     } else if (crop.dryNights >= FARM.dryNightsToDie) {
       crop.dead = 'thirst';
     } else if (wasWet && !isRipe(crop)) {
       crop.nights -= 1;
-      if (crop.nights === 0) {
+      if (crop.nights <= 0) {
         crop.phase += 1;
         crop.nights = phases[crop.phase] || 0; // ripe crops have no nights left to wait
       }
     }
+  }
+
+  // Forget the soil on tiles for which `canStay(col, row)` is false.
+  keepOnly(canStay) {
+    this.eachPlot((plot, col, row) => {
+      if (!canStay(col, row)) delete this.plots[keyOf(col, row)];
+    });
+  }
+
+  // Take a saved farm over. CROPS may have changed since the save was made: a crop that is
+  // no longer in the game leaves its soil bare, and one that now has fewer phases is ripe.
+  // Anything else out of order throws, which makes the save unloadable.
+  load(data) {
+    super.load(data);
+    Object.entries(this.plots).forEach(([key, plot]) => {
+      const { crop } = plot;
+      const good = /^\d+,\d+$/.test(key) && typeof plot.wet === 'boolean' && isCount(plot.bareNights)
+        && (crop === null || (typeof crop.id === 'string' && isCount(crop.phase) && isCount(crop.nights)
+          && isCount(crop.dryNights) && (crop.dead === null || DEATHS.includes(crop.dead))));
+      if (!good) throw new Error(`the soil at ${key} makes no sense`);
+
+      if (crop && !Object.hasOwn(CROPS, crop.id)) this.empty(plot);
+      else if (crop) crop.phase = Math.min(crop.phase, CROPS[crop.id].phases.length);
+    });
+    if (!Object.values(this.picked).every(isCount)) throw new Error('the picked crops make no sense');
   }
 }

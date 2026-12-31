@@ -1,4 +1,4 @@
-// BootScene gets every texture ready before the ranch starts, and starts the game's clock.
+// BootScene gets every texture ready before the ranch starts, and starts a new game.
 //
 // Terrain, buildings, interiors, the farm and the HUD are real pixel art, described by the
 // JSON files in assets/. Those are fetched first, then every image and font they list is
@@ -16,8 +16,7 @@ import {
 import { interiorKey, interiorTex, interiorStateTex } from '../world/interiors.js';
 import { FARM_TEX, cropColumns } from '../world/farmArt.js';
 import { HUD_TEX } from '../ui/TimePanel.js';
-import TimeState from '../state/TimeState.js';
-import FarmState from '../state/FarmState.js';
+import GameState from '../state/GameState.js';
 
 export default class BootScene extends Phaser.Scene {
   constructor() {
@@ -91,18 +90,14 @@ export default class BootScene extends Phaser.Scene {
     this.checkCrops();
 
     // A new game: Spring 1 of Year 1, 6:00 am, with its own run of weather and nothing
-    // planted. Kept in the registry, where every scene can reach it. Add ?day=31 to the
-    // URL to start on another day of the year (31 is Summer 1), to see what grows then.
+    // planted. The whole of its state is kept in the registry, where every scene can reach
+    // it, and is what the menu saves and loads. Add ?day=31 to the URL to start on another
+    // day of the year (31 is Summer 1), to see what grows then.
     const startDay = Number(new URLSearchParams(window.location.search).get('day')) || 1;
-    const time = new TimeState({
-      seed: Math.floor(Math.random() * 2 ** 31),
+    this.registry.set('state', new GameState({
       events: this.cache.json.get('hud').events.list,
-      absoluteDay: Math.max(0, Math.floor(startDay) - 1),
-    });
-    const farm = new FarmState(time);
-    time.onNewDay.push(() => farm.newDay());
-    this.registry.set('time', time);
-    this.registry.set('farm', farm);
+      firstDay: Math.max(0, Math.floor(startDay) - 1),
+    }));
 
     // The HUD runs for the whole game, on top of whichever world scene is showing.
     this.scene.launch('Hud');
