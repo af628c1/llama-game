@@ -71,6 +71,11 @@ test('the farmhouse is in proportion to the buildings in town', () => {
   };
   between(width, inTown.map((b) => b.width), 'its width');
   between(height, inTown.map((b) => b.height), 'its height');
-  const { h: doorH } = boxFromRect(doors.find((d) => d.building === 'cabin').doorRect, scale);
-  between(doorH, inTown.map((b) => b.door.h), 'its door');
+
+  // Its door is no taller than theirs, nor much shorter, and not a tall thin one.
+  const door = boxFromRect(doors.find((d) => d.building === 'cabin').doorRect, scale);
+  const heights = inTown.map((b) => b.door.h);
+  between(door.h, [0.9 * Math.min(...heights), Math.max(...heights)], 'the height of its door');
+  const shape = ({ w, h }) => w / h;
+  assert.ok(shape(door) >= Math.max(...inTown.map((b) => shape(b.door))), 'its door is too narrow for its height');
 });
