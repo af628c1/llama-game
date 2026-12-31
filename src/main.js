@@ -1,9 +1,11 @@
 // Game entry point: configures Phaser and registers the scenes. Boot loads the art, then
-// starts the Ranch with the HUD on top; walking through a door swaps the Ranch for an
-// Interior and back. Scenes draw in the order listed, so the HUD must stay last.
+// starts the Ranch with the HUD on top; the road south swaps the Ranch for the Town and
+// back, and a door swaps either for an Interior. Scenes draw in the order listed, so the
+// HUD must stay last.
 
 import BootScene from './scenes/BootScene.js';
 import RanchScene from './scenes/RanchScene.js';
+import TownScene from './scenes/TownScene.js';
 import InteriorScene from './scenes/InteriorScene.js';
 import HudScene from './scenes/HudScene.js';
 import { createDebug } from './genetics/debug.js';
@@ -27,7 +29,7 @@ const config = {
       debug: new URLSearchParams(window.location.search).has('debug'),
     },
   },
-  scene: [BootScene, RanchScene, InteriorScene, HudScene],
+  scene: [BootScene, RanchScene, TownScene, InteriorScene, HudScene],
 };
 
 // Expose the game instance for debugging in the browser console, and with it the genetics

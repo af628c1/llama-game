@@ -1,6 +1,7 @@
 // Central place for the numbers and colors that define how the game looks and feels.
-// The ranch layout lives in world/ranchMap.js; terrain + building art (and their sizes,
-// collision and palette) come from the art pack described by assets/manifest.json.
+// The layouts live in world/ranchMap.js and world/townMap.js; terrain + building art (and
+// their sizes, collision and palette) come from the art described by assets/manifest.json
+// and assets/town.json.
 
 export const TILE = 32; // pixel size of one tile — matches the art pack's 32px grid
 
@@ -65,6 +66,9 @@ export const WEATHER = {
 // birthdays. The interior the rancher wakes up in after a night's sleep.
 export const HUD_SPEC = 'assets/time_weather_hud.json';
 export const HOME_INTERIOR = 'cabin';
+
+// The town's art: its ground, buildings and decor.
+export const TOWN_SPEC = 'assets/town.json';
 
 // --- Farming ---------------------------------------------------------------------------
 

@@ -27,6 +27,12 @@ const EVENT_SWAP_MS = 4000;
 // The world scene a new game starts in, and a loaded one falls back to.
 const START_SCENE = 'Ranch';
 
+// The controls hint. Its second line goes with the tools, so it only shows where they do.
+const HINT = {
+  move: 'Alpaca Ranch — WASD / Arrows to move · Space to jump 🦙',
+  tools: '1-5 to switch tools · Click or E to hoe, plant, water',
+};
+
 export default class HudScene extends Phaser.Scene {
   constructor() {
     super('Hud');
@@ -48,10 +54,7 @@ export default class HudScene extends Phaser.Scene {
   }
 
   create({ lookingAround = false }) {
-    this.hint = this.add.text(0, 0, [
-      'Alpaca Ranch — WASD / Arrows to move · Space to jump 🦙',
-      '1-5 to switch tools · Click or E to hoe, plant, water',
-    ], {
+    this.hint = this.add.text(0, 0, [HINT.move, HINT.tools], {
       fontFamily: 'monospace',
       fontSize: '16px',
       color: '#ffffff',
@@ -108,8 +111,17 @@ export default class HudScene extends Phaser.Scene {
   update(time, delta) {
     if (!this.busy) this.runClock(delta);
     this.refreshPanel();
-    this.tray.setVisible(this.scene.isActive('Ranch'));
+    this.showTools(this.scene.isActive('Ranch'));
     this.tray.refresh();
+  }
+
+  // The tools are for the ranch, so neither they nor how to use them show anywhere else.
+  showTools(shown) {
+    this.tray.setVisible(shown);
+    const text = shown ? `${HINT.move}\n${HINT.tools}` : HINT.move;
+    if (this.hint.text === text) return;
+    this.hint.setText(text);
+    this.layout(); // notices come up below the hint
   }
 
   // A page doesn't always get to save when it is left: a crash, or the computer shutting
