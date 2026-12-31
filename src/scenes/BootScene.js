@@ -1,19 +1,22 @@
-// BootScene gets every texture ready before the ranch starts, and starts the game's clock.
+// BootScene gets every texture ready before the ranch starts, and starts a new game.
 //
-// Terrain, buildings, interiors and the HUD are real pixel art, loaded from the art pack.
-// Its JSON files are fetched first, then every image and font they list is queued —
-// terrain and buildings under their manifest ids, interior rooms and furniture under
-// their interior's id, HUD pieces under HUD_TEX — so new art in the pack needs no code
-// change here.
+// Terrain, buildings, interiors, the farm and the HUD are real pixel art, described by the
+// JSON files in assets/. Those are fetched first, then every image and font they list is
+// queued — terrain and buildings under their manifest ids, interior rooms and furniture
+// under their interior's id, crops and tools under FARM_TEX, HUD pieces under HUD_TEX — so
+// new art listed there needs no code change here.
 //
 // The rancher and the signposts aren't in the pack yet, so they are still drawn in code
 // (Graphics -> generateTexture) at a size that matches the pack's scale. When real
 // sprites arrive, swap a bake for this.load.image(<same TEX key>, ...).
 
-import { ASSET_MANIFEST, INTERIORS, HUD_SPEC, COLORS, TEX } from '../config.js';
+import {
+  ASSET_MANIFEST, INTERIORS, HUD_SPEC, FARM_SPEC, CROPS, COLORS, TEX,
+} from '../config.js';
 import { interiorKey, interiorTex, interiorStateTex } from '../world/interiors.js';
+import { FARM_TEX, cropColumns } from '../world/farmArt.js';
 import { HUD_TEX } from '../ui/TimePanel.js';
-import TimeState from '../state/TimeState.js';
+import GameState from '../state/GameState.js';
 
 export default class BootScene extends Phaser.Scene {
   constructor() {
@@ -62,6 +65,18 @@ export default class BootScene extends Phaser.Scene {
       });
     });
 
+    this.load.json('farm', FARM_SPEC);
+    this.load.once('filecomplete-json-farm', (key, type, { soil, crops, produce, icons, cursor }) => {
+      const sheet = (tex, file, [frameWidth, frameHeight]) => {
+        this.load.spritesheet(tex, file, { frameWidth, frameHeight });
+      };
+      sheet(FARM_TEX.soil, soil.file, soil.frameSize);
+      Object.entries(crops.files).forEach(([id, file]) => sheet(FARM_TEX.crop(id), file, crops.frameSize));
+      Object.entries(produce.files).forEach(([id, file]) => this.load.image(FARM_TEX.produce(id), file));
+      Object.entries(icons.files).forEach(([id, file]) => this.load.image(FARM_TEX.icon(id), file));
+      this.load.image(FARM_TEX.cursor, cursor.file);
+    });
+
     this.load.on('loaderror', (file) => {
       console.error(`Could not load ${file.url} — is the game being served over HTTP?`);
     });
@@ -71,17 +86,35 @@ export default class BootScene extends Phaser.Scene {
     this.makeSign();
     this.makePlayer();
     this.makeShadow();
+    this.makeSpeck();
+    this.checkCrops();
 
-    // A new game: Spring 1 of Year 1, 6:00 am, with its own run of weather. Kept in the
-    // registry, where every scene can reach it.
-    this.registry.set('time', new TimeState({
-      seed: Math.floor(Math.random() * 2 ** 31),
+    // A new game: Spring 1 of Year 1, 6:00 am, with its own run of weather and nothing
+    // planted. The whole of its state is kept in the registry, where every scene can reach
+    // it, and is what the menu saves and loads. Add ?day=31 to the URL to start on another
+    // day of the year (31 is Summer 1), to see what grows then.
+    const startDay = Number(new URLSearchParams(window.location.search).get('day')) || 1;
+    this.registry.set('state', new GameState({
       events: this.cache.json.get('hud').events.list,
+      firstDay: Math.max(0, Math.floor(startDay) - 1),
     }));
 
     // The HUD runs for the whole game, on top of whichever world scene is showing.
     this.scene.launch('Hud');
     this.scene.start('Ranch');
+  }
+
+  // Catch a crop whose sheet doesn't have one look per phase (plus ripe) with a pointed
+  // message, instead of drawing the wrong frames.
+  checkCrops() {
+    const [frameWidth] = this.cache.json.get('farm').crops.frameSize;
+    Object.keys(CROPS).forEach((id) => {
+      const tex = this.textures.get(FARM_TEX.crop(id));
+      const columns = tex.key === FARM_TEX.crop(id) ? tex.getSourceImage().width / frameWidth : 0;
+      if (columns !== cropColumns(id)) {
+        console.error(`Crop '${id}' needs ${cropColumns(id)} looks (its phases, then ripe), its sheet has ${columns}`);
+      }
+    });
   }
 
   // Run draw commands on a throwaway Graphics, bake to a texture, dispose.
@@ -118,6 +151,14 @@ export default class BootScene extends Phaser.Scene {
       g.fillRect(2, 0, 6, 1);
       g.fillRect(0, 1, 10, 2);
       g.fillRect(2, 3, 6, 1);
+    });
+  }
+
+  // A single white pixel, tinted and thrown about as crumbs of soil and drops of water.
+  makeSpeck() {
+    this.bake(TEX.speck, 1, 1, (g) => {
+      g.fillStyle(0xffffff, 1);
+      g.fillRect(0, 0, 1, 1);
     });
   }
 

@@ -1,7 +1,8 @@
 // The playable world. It lays the ground out from the tile grid, places the buildings as
 // depth-sorted sprites with the collision the art pack describes, wires up the doors that
-// lead indoors, adds signposts, and follows the rancher with an integer-zoomed camera.
-// This is where future systems (alpacas, chores, day/night) will plug in.
+// lead indoors, adds signposts, shows the farm and lets the rancher work it, and follows
+// them with an integer-zoomed camera. This is where future systems (alpacas, chores,
+// day/night) will plug in.
 
 import { TILE, TEX, INTERIORS, HOME_INTERIOR, FADE, pickZoom } from '../config.js';
 import {
@@ -10,6 +11,8 @@ import {
 import { buildingSpecs } from '../world/buildings.js';
 import { interiorKey } from '../world/interiors.js';
 import { boxFromRect, bodyOverlaps } from '../world/rects.js';
+import Field from '../world/Field.js';
+import FieldCursor from '../world/FieldCursor.js';
 import Player from '../entities/Player.js';
 
 // Sign label size in world pixels (it is rendered at screen resolution — see applyZoom).
@@ -20,9 +23,11 @@ export default class RanchScene extends Phaser.Scene {
     super('Ranch');
   }
 
-  // `fromBuilding` is set when the rancher has just walked out of that building's door.
-  create({ fromBuilding } = {}) {
+  // `fromBuilding` is set when the rancher has just walked out of that building's door,
+  // and `rancher` when a saved game is being loaded: the rancher as Player.save() gave them.
+  create({ fromBuilding, rancher } = {}) {
     const manifest = this.cache.json.get('manifest');
+    this.state = this.registry.get('state');
 
     // Everything the rancher bumps into: water tiles and building walls.
     this.solids = this.physics.add.staticGroup();
@@ -42,7 +47,11 @@ export default class RanchScene extends Phaser.Scene {
       const [col, row] = SPAWN.tile;
       this.player = new Player(this, (col + 0.5) * TILE, (row + 0.5) * TILE);
     }
+    if (rancher) this.player.load(rancher, this.solids);
     this.physics.add.collider(this.player.feet, this.solids);
+
+    this.field = new Field(this, this.state, this.coveredTiles());
+    this.fieldCursor = new FieldCursor(this, this.field, this.player);
 
     // The camera follows the feet, so it doesn't bob when the rancher hops.
     this.cameras.main.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
@@ -52,6 +61,12 @@ export default class RanchScene extends Phaser.Scene {
     this.applyZoom();
     this.scale.on('resize', this.applyZoom, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.applyZoom, this));
+  }
+
+  // Where the rancher is, for a save file (see state/PlayerState.js): starting this scene
+  // again with `data` and `rancher` puts them right back.
+  savePlace() {
+    return { scene: this.scene.key, data: {}, name: 'Ranch', rancher: this.player.save() };
   }
 
   // An invisible static body, given by its top-left corner and size in world pixels.
@@ -97,13 +112,13 @@ export default class RanchScene extends Phaser.Scene {
   // their feet) passes behind it when standing above that line and in front when below.
   buildBuildings(manifest) {
     const specs = buildingSpecs(manifest);
-    this.placed = {}; // building id -> where its sprite's top-left ended up, and its scale
+    this.placed = {}; // building id -> where its sprite ended up, its size and its scale
 
     BUILDINGS.forEach(({ id, anchorTile: [col, row] }) => {
       const spec = specs[id];
       const left = Math.round((col + 0.5) * TILE - spec.width / 2);
       const top = (row + 1) * TILE - spec.height;
-      this.placed[id] = { left, top, scale: spec.scale };
+      this.placed[id] = { left, top, width: spec.width, height: spec.height, scale: spec.scale };
 
       const draw = (sortY) => this.add.image(left, top, id)
         .setOrigin(0, 0)
@@ -170,6 +185,17 @@ export default class RanchScene extends Phaser.Scene {
     });
   }
 
+  // The tiles something stands on, as 'col,row': they can't be dug up.
+  coveredTiles() {
+    const covered = new Set(SIGNS.map(({ tile: [col, row] }) => `${col},${row}`));
+    Object.values(this.placed).forEach(({ left, top, width, height }) => {
+      for (let row = Math.floor(top / TILE); row * TILE < top + height; row++) {
+        for (let col = Math.floor(left / TILE); col * TILE < left + width; col++) covered.add(`${col},${row}`);
+      }
+    });
+    return covered;
+  }
+
   // Keep the camera on a whole-number zoom so the pixel art stays crisp. Text is the one
   // thing that shouldn't be blown up as chunky pixels, so labels are typeset at screen
   // resolution and scaled back down by the zoom.
@@ -188,13 +214,16 @@ export default class RanchScene extends Phaser.Scene {
   update(time, delta) {
     const hud = this.scene.get('Hud');
     this.player.update(delta, hud.busy);
+    this.fieldCursor.update(delta, hud.tray, hud.busy);
     if (hud.busy) return;
 
+    const { worldView, zoom } = this.cameras.main;
+    hud.tray.makeWayFor((this.player.x - worldView.x) * zoom, (this.player.y - worldView.y) * zoom);
+
     // 2:00 am: the rancher passes out, and wakes up at home the next morning.
-    const clock = this.registry.get('time');
-    if (clock.mustSleep) {
+    if (this.state.time.mustSleep) {
       hud.fadeThrough(() => {
-        clock.sleep();
+        this.state.nextDay();
         this.scene.start('Interior', { id: HOME_INTERIOR, wake: true });
       }, FADE.sleepHoldMs);
       return;
