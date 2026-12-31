@@ -33,18 +33,18 @@
         "id": "cabin",
         "role": "house",
         "file": "assets/buildings/cabin.png",
-        "size": [64, 64],
-        "visualFootprintTiles": [2, 2],
+        "size": [92, 80],
+        "visualFootprintTiles": [3, 3],
         "anchor": "bottom-center",
-        "baselineY": 59,
-        "solidBoundsPx": [5, 4, 59, 59],
-        "ySortLineY": 59,
+        "baselineY": 74,
+        "solidBoundsPx": [3, 2, 88, 74],
+        "ySortLineY": 74,
         "collision": {
           "type": "rect",
-          "rectPx": [8, 27, 57, 59],
-          "notes": "Walls + stone foundation. The roof (above ~y27) is intentionally left non-blocking so characters can y-sort behind the roof. Tune to taste."
+          "rectPx": [8, 37, 84, 74],
+          "notes": "Walls + stone foundation. The roof (above ~y37) is intentionally left non-blocking so characters can y-sort behind the roof. Tune to taste."
         },
-        "notes": "Log cabin farmhouse. 2x2 tiles. Green shingled roof, stone chimney, glowing windows. Soft contact shadow baked at the base (bottom ~4px, semi-transparent)."
+        "notes": "Log cabin farmhouse. About 3x2.5 tiles. Green shingled roof, stone chimney, glowing windows. Soft contact shadow baked at the base (bottom ~4px, semi-transparent)."
       },
       {
         "id": "run_in_shelter",

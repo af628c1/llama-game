@@ -177,11 +177,11 @@
   ],
   "exteriorLink": {
     "building": "cabin",
-    "comment": "Coords are in cabin.png pixels (64x64). World = cabin sprite's placed top-left + these values.",
-    "doorRect": [26, 30, 34, 55],
-    "entryTrigger": [25, 56, 35, 62],
+    "comment": "Coords are in cabin.png pixels (92x80). World = cabin sprite's placed top-left + these values.",
+    "doorRect": [39, 45, 49, 70],
+    "entryTrigger": [38, 71, 50, 77],
     "enterWhen": "player feet hitbox overlaps entryTrigger while moving up (or action button while facing up)",
-    "exitSpawnFeet": [30, 70],
+    "exitSpawnFeet": [44, 85],
     "exitFacing": "down"
   },
   "palette": {

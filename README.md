@@ -103,7 +103,7 @@ your own game alone.
   animated, and walking down through the doorway takes you back out.
 - Depth-sorted buildings: you walk **behind** roofs and posts and collide only with walls.
 - Buildings are drawn at 1.5× their PNG size (`BUILDING_SCALE` in `src/config.js`) so
-  they are in proportion to the rancher.
+  they are in proportion to the rancher, and the farmhouse is as big as the shops in town.
 - **The shed's interior.** Walk up into the shelter's open front and the same fade takes
   you inside: hay stack, bale, broom, water basin and feed trough are solid and
   depth-sorted, the lantern flickers, and at night the shed darkens around its glow. Walk
@@ -187,10 +187,12 @@ your own game alone.
   may read animals only through `quipu.getPlayerView()`. Every number is in
   `src/genetics/config.js`, and everything random comes from one seeded generator, so a
   seed — or a saved game — fixes all that follows.
-- **Tests.** `npm test` runs the farming, saving, genetics and town tests on Node's built-in
+- **Tests.** `npm test` runs the farming, saving, genetics and map tests on Node's built-in
   test runner (Node 20 or newer; nothing to install). The town's check that the rancher can
-  walk to every door, also with any one bridge closed, and that nothing blocks a path. `package.json` exists only for that:
-  the game itself still has no dependencies and no build step.
+  walk to every door, also with any one bridge closed, and that nothing blocks a path; the
+  ranch's, that its doors work and the farmhouse is in proportion to the town.
+  `package.json` exists only for `npm test`: the game itself still has no dependencies and
+  no build step.
 - **Saving is the game state, written down.** A save file is every section's data, each
   with its own version number, as JSON in the browser's `localStorage` (one entry per
   slot; the autosave is one more, and `HudScene` decides when to write it). Loading is all
