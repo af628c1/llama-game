@@ -11,6 +11,7 @@ import OutdoorScene from './OutdoorScene.js';
 export default class RanchScene extends OutdoorScene {
   constructor() {
     super('Ranch', ranchMap);
+    this.howTo = '1-9 to switch tools · Click or E to hoe, plant, water'; // for the controls hint
   }
 
   // Stamp the whole ground into one texture (the tiles are seamless, so they simply

@@ -1,6 +1,7 @@
 // Everything about a playthrough that a save file must hold, in one object. It is made of
-// sections — the clock and weather, where the rancher is, the state of the world, the
-// farm, the alpacas — and is kept in the registry as 'state', where every scene can reach it:
+// sections — the clock and weather, where the rancher is, what they carry, whom they have
+// met, the state of the world, the farm, the alpacas — and is kept in the registry as
+// 'state', where every scene can reach it:
 //
 //   const state = this.registry.get('state');
 //   state.time.isNight, state.world.objectState('shed', 'feed_trough'), ...
@@ -24,6 +25,8 @@ import TimeState from './TimeState.js';
 import PlayerState from './PlayerState.js';
 import WorldState from './WorldState.js';
 import FarmState from './FarmState.js';
+import BagState from './BagState.js';
+import PeopleState from './PeopleState.js';
 import StatsState from './StatsState.js';
 import GeneticsState from './GeneticsState.js';
 
@@ -34,6 +37,8 @@ export const SECTIONS = {
   player: PlayerState,
   world: WorldState,
   farm: FarmState,
+  bag: BagState,
+  people: PeopleState,
   stats: StatsState,
   genetics: GeneticsState,
 };

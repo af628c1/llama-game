@@ -28,6 +28,18 @@ export function fitText(scene, font, str, maxWidth) {
   return `${cut}…`;
 }
 
+// Break a text into lines no wider than maxWidth, between its words.
+export function wrapText(scene, font, str, maxWidth) {
+  const lines = [''];
+  str.split(' ').forEach((word) => {
+    const line = lines.at(-1);
+    const longer = line ? `${line} ${word}` : word;
+    if (line && textWidth(scene, font, longer) > maxWidth) lines.push(word);
+    else lines[lines.length - 1] = longer;
+  });
+  return lines;
+}
+
 // Where a string of the given width starts so that it is centered in `box` ([x0, x1],
 // both inclusive).
 export function centeredX([x0, x1], width) {
@@ -55,6 +67,11 @@ export class ShadowText {
     this.shadow.setAlpha(alpha);
     this.face.setAlpha(alpha);
     return this;
+  }
+
+  // The same, with its right edge (exclusive) at `right`.
+  setRight(str, right, lineTopY, color, shadowColor) {
+    return this.set(str, right - textWidth(this.scene, this.font, str), lineTopY, color, shadowColor);
   }
 
   // The same, centered in `box`.

@@ -6,9 +6,10 @@
 
 import { ShadowText, fitText, centeredX, textWidth } from './pixelText.js';
 
-// Texture keys for the pack's HUD art (queued by BootScene).
+// Texture keys for the HUD's art (queued by BootScene): the pack's, and the coin.
 export const HUD_TEX = {
   panel: 'hud:panel',
+  coin: 'hud:coin',
   weather: (type) => `hud:weather:${type}`,
   event: (type) => `hud:event:${type}`,
 };

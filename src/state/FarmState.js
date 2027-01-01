@@ -1,14 +1,14 @@
 // What the farm remembers and the rules it follows: which tiles are tilled, which are wet,
-// what grows where, and how much of each crop has been picked. It is the `farm` section of
-// the game state (GameState.js), so it is saved and loaded with the game, and it knows
-// nothing about drawing. The numbers are FARM and CROPS in config.js.
+// what grows where, and how much of what was picked is still to be sold. It is the `farm`
+// section of the game state (GameState.js), so it is saved and loaded with the game, and it
+// knows nothing about drawing. The numbers are FARM and CROPS in config.js.
 //
 // A plot is { wet, bareNights, crop }, and its crop (or null) is
 // { id, phase, nights, dryNights, dead }: `nights` is how many more wet nights this phase
 // takes, and `dead` is null, or what killed it: 'thirst' or 'season'.
 //
 // The season and the weather are the clock's to know, so what depends on them is handed
-// the game's TimeState as `time`.
+// the game's TimeState as `time`. Planting uses up a seed, so it is handed the BagState too.
 
 import { CROPS, FARM } from '../config.js';
 import Section, { isCount } from './Section.js';
@@ -19,12 +19,15 @@ const keyOf = (col, row) => `${col},${row}`;
 
 export const isRipe = (crop) => crop.phase === CROPS[crop.id].phases.length;
 
+// Growing nights from planting a crop until it is ripe.
+export const nightsToGrow = (id) => CROPS[id].phases.reduce((sum, n) => sum + n, 0);
+
 // Growing nights left until a crop is ripe.
 export function nightsToRipe(crop) {
   return CROPS[crop.id].phases.slice(crop.phase + 1).reduce((sum, n) => sum + n, crop.nights);
 }
 
-// The crops that can be planted today.
+// The crops that grow at this time of year.
 export function seedsInSeason(time) {
   return Object.keys(CROPS).filter((id) => CROPS[id].seasons.includes(time.date.season));
 }
@@ -33,7 +36,7 @@ export default class FarmState extends Section {
   static fields() {
     return {
       plots: {}, // 'col,row' -> plot
-      picked: {}, // crop id -> how many picked
+      picked: {}, // crop id -> how many picked and not yet sold
     };
   }
 
@@ -44,22 +47,26 @@ export default class FarmState extends Section {
     Object.entries(this.plots).forEach(([key, plot]) => fn(plot, ...key.split(',').map(Number)));
   }
 
+  // Is anything alive out there?
+  get isGrowing() { return Object.values(this.plots).some(({ crop }) => crop && !crop.dead); }
+
   // What using `item` ({ tool: 'hoe' | 'watering_can' } or { seeds: cropId }) on a tile
   // would do, or null for nothing. A ripe crop is picked and a dead one cleared whatever
   // is in hand. `tillable` says whether the tile, if it isn't tilled, could be.
-  actionFor(item, col, row, { time, tillable }) {
+  actionFor(item, col, row, { time, bag, tillable }) {
     const plot = this.plotAt(col, row);
     if (!plot) return item.tool === 'hoe' && tillable ? 'till' : null;
     if (plot.crop && plot.crop.dead) return 'clear';
     if (plot.crop && isRipe(plot.crop)) return 'pick';
     if (item.tool === 'watering_can' && !plot.wet) return 'water';
-    if (item.seeds && !plot.crop && seedsInSeason(time).includes(item.seeds)) return 'plant';
+    if (item.seeds && !plot.crop && seedsInSeason(time).includes(item.seeds)
+      && bag.seedsOf(item.seeds) > 0) return 'plant';
     return null;
   }
 
   // Do it. Returns the action that was done, or null.
-  use(item, col, row, { time, tillable }) {
-    const action = this.actionFor(item, col, row, { time, tillable });
+  use(item, col, row, { time, bag, tillable }) {
+    const action = this.actionFor(item, col, row, { time, bag, tillable });
     const plot = this.plotAt(col, row);
     if (action === 'till') {
       this.plots[keyOf(col, row)] = { wet: time.weather === 'rainy', bareNights: 0, crop: null };
@@ -67,6 +74,7 @@ export default class FarmState extends Section {
       plot.wet = true;
     } else if (action === 'plant') {
       const id = item.seeds;
+      bag.useSeed(id);
       plot.crop = { id, phase: 0, nights: CROPS[id].phases[0], dryNights: 0, dead: null };
     } else if (action === 'clear') {
       this.empty(plot);

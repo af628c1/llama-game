@@ -74,7 +74,8 @@ export default class Field {
 
   // What the rules need to know besides the farm itself.
   circumstances(col, row) {
-    return { time: this.state.time, tillable: this.isTillable(col, row) };
+    const { time, bag } = this.state;
+    return { time, bag, tillable: this.isTillable(col, row) };
   }
 
   actionFor(item, col, row) {

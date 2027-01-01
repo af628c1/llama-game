@@ -4,22 +4,27 @@
 // described by the JSON files in assets/. Those are fetched first, then every image and
 // font they list is queued — terrain and buildings under their ids, interior rooms and
 // furniture under their interior's id, crops and tools under FARM_TEX, the town's ground
-// and decor under TOWN_TEX, HUD pieces under HUD_TEX — so new art listed there needs no
-// code change here.
+// and decor under TOWN_TEX, its people under PEOPLE_TEX, HUD pieces under HUD_TEX — so new
+// art listed there needs no code change here.
 //
 // The rancher and the signposts aren't in the pack yet, so they are still drawn in code
 // (Graphics -> generateTexture) at a size that matches the pack's scale. When real
 // sprites arrive, swap a bake for this.load.image(<same TEX key>, ...).
 
 import {
-  ASSET_MANIFEST, INTERIORS, HUD_SPEC, FARM_SPEC, TOWN_SPEC, CROPS, COLORS, TEX,
+  ASSET_MANIFEST, INTERIORS, HUD_SPEC, FARM_SPEC, TOWN_SPEC, PEOPLE_SPEC, COIN_IMAGE, CROPS, COLORS, TEX,
 } from '../config.js';
 import { buildingList } from '../world/buildings.js';
 import { interiorKey, interiorTex, interiorStateTex } from '../world/interiors.js';
 import { FARM_TEX, cropColumns } from '../world/farmArt.js';
 import { TOWN_TEX } from '../world/townArt.js';
+import { PEOPLE_TEX } from '../world/peopleArt.js';
 import { HUD_TEX } from '../ui/TimePanel.js';
 import GameState from '../state/GameState.js';
+import { seedsInSeason } from '../state/FarmState.js';
+
+// How many of each of the season's seeds a game that starts on another day (?day) gets.
+const SEEDS_TO_TRY = 9;
 
 export default class BootScene extends Phaser.Scene {
   constructor() {
@@ -61,6 +66,17 @@ export default class BootScene extends Phaser.Scene {
       });
     });
 
+    this.load.json('people', PEOPLE_SPEC);
+    this.load.once('filecomplete-json-people', (key, type, { people }) => {
+      Object.entries(people).forEach(([id, { sprite, portrait }]) => {
+        [[PEOPLE_TEX.sprite(id), sprite], [PEOPLE_TEX.portrait(id), portrait]].forEach(([tex, art]) => {
+          const [frameWidth, frameHeight] = art.frameSize;
+          this.load.spritesheet(tex, art.file, { frameWidth, frameHeight });
+        });
+      });
+    });
+
+    this.load.image(HUD_TEX.coin, COIN_IMAGE);
     this.load.json('hud', HUD_SPEC);
     this.load.once('filecomplete-json-hud', (key, type, spec) => {
       this.load.image(HUD_TEX.panel, spec.panel.file);
@@ -115,18 +131,24 @@ export default class BootScene extends Phaser.Scene {
 
     // A new game: Spring 1 of Year 1, 6:00 am, with its own run of weather and nothing
     // planted. The whole of its state is kept in the registry, where every scene can reach
-    // it, and is what the menu saves and loads. Add ?day=31 to the URL to start on another
-    // day of the year (31 is Summer 1), to see what grows then.
+    // it, and is what the menu saves and loads.
     const url = new URLSearchParams(window.location.search);
+    const lookingAround = url.has('day');
     const startDay = Number(url.get('day')) || 1;
-    this.registry.set('state', new GameState({
+    const state = new GameState({
       events: this.cache.json.get('hud').events.list,
       firstDay: Math.max(0, Math.floor(startDay) - 1),
-    }));
+    });
+    this.registry.set('state', state);
 
-    // The HUD runs for the whole game, on top of whichever world scene is showing. A game
-    // started on another day is only for looking around: it leaves the autosave alone.
-    this.scene.launch('Hud', { lookingAround: url.has('day') });
+    // Add ?day=31 to the URL to start on another day of the year (31 is Summer 1) and see
+    // what grows then. There are seeds for it in the bag, and it leaves the autosave alone.
+    if (lookingAround) {
+      state.bag.seeds = Object.fromEntries(seedsInSeason(state.time).map((id) => [id, SEEDS_TO_TRY]));
+    }
+
+    // The HUD runs for the whole game, on top of whichever world scene is showing.
+    this.scene.launch('Hud', { lookingAround });
     this.scene.start('Ranch');
   }
 

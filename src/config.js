@@ -67,8 +67,12 @@ export const WEATHER = {
 export const HUD_SPEC = 'assets/time_weather_hud.json';
 export const HOME_INTERIOR = 'cabin';
 
-// The town's art: its ground, buildings and decor.
+// The town's art: its ground, buildings and decor; and its people.
 export const TOWN_SPEC = 'assets/town.json';
+export const PEOPLE_SPEC = 'assets/people.json';
+
+// A coin, for prices and for what the rancher has.
+export const COIN_IMAGE = 'assets/ui/hud/coin.png';
 
 // --- Farming ---------------------------------------------------------------------------
 
@@ -88,22 +92,33 @@ export const FARM = {
 // those nights each growing phase takes, first to last; then it is ripe. A crop with
 // `regrow` stays in the ground when picked and is ripe again that many nights later; one
 // without is gone once picked. Each phase is a column in the crop's sheet (FARM_SPEC).
+//
+// `seedCost` is what the general store asks for one seed, `price` what it pays for one
+// picked. The ones that regrow cost more and pay less a piece, but over a whole season they
+// come out ahead: they reward planting early, and not letting them go dry.
 export const CROPS = {
-  potato: { name: 'Potato', seasons: ['Spring'], phases: [1, 2, 2, 2] },
-  strawberry: { name: 'Strawberry', seasons: ['Spring'], phases: [1, 2, 3, 3], regrow: 3 },
-  choclo: { name: 'Choclo corn', seasons: ['Summer'], phases: [1, 2, 3, 3, 3] },
-  aji: { name: 'Ají pepper', seasons: ['Summer', 'Fall'], phases: [2, 3, 3, 3], regrow: 4 },
-  quinoa: { name: 'Quinoa', seasons: ['Fall'], phases: [1, 2, 3, 4] },
-  goldenberry: { name: 'Goldenberry', seasons: ['Fall'], phases: [2, 3, 3, 4], regrow: 3 },
-  maca: { name: 'Maca', seasons: ['Winter'], phases: [2, 3, 3] },
-  muna: { name: 'Muña mint', seasons: ['Winter'], phases: [1, 2, 2], regrow: 2 },
+  potato: { name: 'Potato', seasons: ['Spring'], phases: [1, 2, 2, 2], seedCost: 10, price: 25 },
+  strawberry: { name: 'Strawberry', seasons: ['Spring'], phases: [1, 2, 3, 3], regrow: 3, seedCost: 40, price: 20 },
+  choclo: { name: 'Choclo corn', seasons: ['Summer'], phases: [1, 2, 3, 3, 3], seedCost: 15, price: 45 },
+  aji: { name: 'Ají pepper', seasons: ['Summer', 'Fall'], phases: [2, 3, 3, 3], regrow: 4, seedCost: 50, price: 25 },
+  quinoa: { name: 'Quinoa', seasons: ['Fall'], phases: [1, 2, 3, 4], seedCost: 15, price: 42 },
+  goldenberry: { name: 'Goldenberry', seasons: ['Fall'], phases: [2, 3, 3, 4], regrow: 3, seedCost: 50, price: 24 },
+  maca: { name: 'Maca', seasons: ['Winter'], phases: [2, 3, 3], seedCost: 15, price: 38 },
+  muna: { name: 'Muña mint', seasons: ['Winter'], phases: [1, 2, 2], regrow: 2, seedCost: 45, price: 11 },
 };
+
+// What the rancher sets out with. (A save from before there were coins gets this too.)
+export const START = { coins: 50, seeds: { potato: 8 } };
+
+// With nothing left to plant, grow, sell or buy with, the store gives this many seeds away.
+export const GIFT_SEEDS = 5;
 
 // Interiors, by id, and the art pack file that describes each one. A spec's
 // `exteriorLink.building` says which building's door leads to it.
 export const INTERIORS = {
   cabin: 'assets/cabin_interior.json',
   shed: 'assets/shed_interior.json',
+  store: 'assets/store_interior.json',
 };
 
 // Saving. `slots` is how many save slots the menu offers, numbered from 1, and `auto` is
