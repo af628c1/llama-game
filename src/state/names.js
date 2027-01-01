@@ -7,18 +7,18 @@ import { ofAlpaca as coatOf } from '../genetics/color.js';
 
 export const NAMES = {
   // By coat...
-  pale: ['Nube', 'Nieve', 'Copo', 'Luna', 'Perla', 'Algodón', 'Riti', 'Yuraq', 'Garúa'],
-  golden: ['Canela', 'Miel', 'Lúcuma', 'Qori', 'Trigo', 'Panela', 'Choclo', 'Kiwicha', 'Sara'],
+  pale: ['Nube', 'Nieve', 'Copo', 'Algodón', 'Riti', 'Yuraq', 'Garúa', 'Merengue', 'Espuma'],
+  golden: ['Canela', 'Miel', 'Lúcuma', 'Qori', 'Trigo', 'Panela', 'Choclo', 'Kiwicha', 'Mazorca'],
   brown: ['Cacao', 'Café', 'Castaña', 'Nuez', 'Chancaca', 'Allpa', 'Chumpi', 'Canchita'],
   black: ['Tuta', 'Yana', 'Carbón', 'Mora', 'Noche', 'Sombra', 'Capulí'],
   grey: ['Uqi', 'Ceniza', 'Puyu', 'Niebla', 'Llovizna', 'Plata'],
   spotted: ['Pinto', 'Pecas', 'Allqa', 'Lunares', 'Mancha', 'Mosaico'],
   // ...by sex...
-  F: ['Killa', 'Sisa', 'Tika', 'Ñusta', 'Urpi', 'Chaska', 'Paloma', 'Flor', 'Violeta', 'Mayta', 'Amaya'],
-  M: ['Inti', 'Rumi', 'Apu', 'Amaru', 'Kuntur', 'Chaski', 'Ayar', 'Yaku', 'Illapa', 'Mallku', 'Wari', 'Lucero'],
+  F: ['Killa', 'Sisa', 'Tika', 'Ñusta', 'Urpi', 'Chaska', 'Paloma', 'Flor', 'Violeta', 'Amaya', 'Luna', 'Perla', 'Nina', 'Sara'],
+  M: ['Inti', 'Rumi', 'Apu', 'Amaru', 'Kuntur', 'Chaski', 'Ayar', 'Yaku', 'Illapa', 'Mallku', 'Wari', 'Lucero', 'Mayta'],
   // ...and for any of them.
   any: [
-    'Sumaq', 'Misky', 'Wayra', 'Kusi', 'Illa', 'Sami', 'Nina', 'Mayu', 'Pacha', 'Quinoa', 'Muña', 'Oca',
+    'Sumaq', 'Misky', 'Wayra', 'Kusi', 'Illa', 'Sami', 'Mayu', 'Pacha', 'Quinoa', 'Muña', 'Oca',
     'Maca', 'Ichu', 'Quena', 'Tarka', 'Charango', 'Poncho', 'Chullo', 'Pompón', 'Colca', 'Puno', 'Munay',
     'Ayni', 'Sonqo', 'Pisco',
   ],

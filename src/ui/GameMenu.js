@@ -52,7 +52,7 @@ const PROGRESS_LOST = 'Unsaved progress will be lost.';
 const CONTROLS = [
   ['Walk', '[W] [A] [S] [D] or arrows'],
   ['Jump', '[Space]'],
-  ['Work, talk, sleep', '[E] or click'],
+  ['Work, pet, talk', '[E] or click'],
   ['Switch tools', '[1] to [9] or click'],
   ['Menu, go back', '[Esc]'],
 ];

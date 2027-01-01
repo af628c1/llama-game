@@ -53,7 +53,8 @@ export default class RanchScene extends OutdoorScene {
   }
 
   dress() {
-    this.herd = new Herd(this, this.state, { size: 'outdoors', roam: this.map.penGround() });
+    const { penGround, isGrassAt } = this.map;
+    this.herd = new Herd(this, this.state, { size: 'outdoors', roam: penGround(), isGrassAt });
     this.herdIsIn = isHerdIn(this.state);
     if (!this.herdIsIn) this.herd.settle();
     this.gate = new Gate(this, this.map.PEN.gate, !this.herdIsIn);

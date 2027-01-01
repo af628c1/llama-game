@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "units": "pixels",
   "sheets": {
-    "notes": "One sheet outdoors and one, bigger, for the rooms and portraits. They hold no colours but codes: a pixel's grey level, divided by codeStep, says which part of an alpaca it is and how light. Counting from 1: each of `parts` has six shades, from its rim and darkest to its lightest, and after those comes each of `singles`. A coat, below, gives every part its colours. Feet at the bottom middle. 'side' faces right, and is flipped to face left. Each of `kinds` has the three rows, one kind under the other.",
+    "notes": "One sheet outdoors and one, bigger, for the rooms and portraits. They hold no colours but codes: a pixel's grey level, divided by codeStep, says which part of an alpaca it is and how light. Counting from 1: each of `parts` has six shades, from its rim and darkest to its lightest, and after those comes each of `singles`. A coat, below, gives every part its colours. Feet at the bottom middle. 'side' faces right, and is flipped to face left. Each of `kinds` has the three rows, one kind under the other. `faces` is where the 24x24 picture of a face for the lists starts, [left, top] in the bigger sheet's first 'down' frame.",
     "codeStep": 4,
     "parts": [
       "body",
@@ -74,6 +74,7 @@
         "criaHeight": 32
       }
     },
+    "faces": { "grown": [16, -1], "cria": [16, 13] },
     "idle": [0, 0, 0, 0, 0, 0, 3, 0, 3, 0, 3, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 4, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0],
     "idleMs": 160,
     "walk": [5, 6, 7, 8],

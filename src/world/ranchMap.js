@@ -80,6 +80,9 @@ export function penGround() {
   return { x, y, w: (right - 0.05) * TILE - x, h: (bottom + 0.4) * TILE - y };
 }
 
+// Is there grass to graze at a point?
+export const isGrassAt = (x, y) => 'gf'.includes(GRID[Math.floor(y / TILE)]?.[Math.floor(x / TILE)] || ' ');
+
 // Fences, as runs of tiles from `at` [col, row], `across` and `down`: see decor.js. `meets`
 // are the ends at which a run goes on to something else that closes the pen: the shelter's
 // walls, which are 9 pixels from the edge of its last tile, and the gate.

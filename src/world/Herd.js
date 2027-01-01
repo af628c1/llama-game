@@ -16,19 +16,22 @@ import { ALPACA_TEX, fleeceTexture, woolTints } from './alpacaArt.js';
 //   reach  how far from the rancher's feet one can be and still be petted...
 //   ahead  ...measured from this far in front of them
 //   body   how wide one is to click on
+//   nose   how far its nose is from its feet when it grazes, sideways
 const SIZES = {
-  outdoors: { speed: 24, room: 13, apart: 30, reach: 21, ahead: 11, body: 24 },
-  indoors: { speed: 44, room: 25, apart: 46, reach: 42, ahead: 22, body: 42 },
+  outdoors: { speed: 24, room: 13, apart: 30, reach: 21, ahead: 11, body: 24, nose: 15 },
+  indoors: { speed: 44, room: 25, apart: 46, reach: 42, ahead: 22, body: 42, nose: 22 },
 };
 
 // What they do once they have got somewhere: how often, and for how many seconds.
 const PASTIMES = {
-  grazing: { graze: [5, 5, 11], idle: [3, 2, 5], lie: [1.5, 9, 20] }, // on a good day, outside
+  grazing: { graze: [5, 5, 11], idle: [3, 2, 5], lie: [1.5, 9, 20] }, // on a good day, on the grass
   waiting: { idle: [4, 3, 7], lie: [2, 9, 20] }, // when there is nothing to graze
   sleeping: { sleep: [6, 15, 40], lie: [3, 8, 16], idle: [0.5, 3, 6] },
 };
 const EAT_MS = [9000, 16000];
 const DRINK_MS = [4000, 7000];
+
+const BARE = 0.25; // how often they'll settle where there is no grass, when they could graze
 
 const HAPPY = 3; // with this many hearts, they like to come and see the rancher
 const COMES = { chance: 0.4, from: 170 }; // how often, and from how far off at most
@@ -43,7 +46,7 @@ export default class Herd {
   // `place` says where they are, in the scene's pixels:
   //   size    'outdoors' or 'indoors'
   //   roam    the box they keep to, with nothing in the way in it
-  //   inside  true in the shed
+  //   isGrassAt(x, y)   is there something to graze? (optional)
   //   rest, eat, drink   spots for that: [{ x, y, facing }] (optional)
   //   wayIn   the spots to pass on the way in through a door, the first being outside it
   constructor(scene, state, place) {
@@ -71,7 +74,7 @@ export default class Herd {
     herdOf(this.state).forEach((id) => {
       const spot = spots.shift() || this.freeSpot() || this.randomSpot();
       const member = this.add(id, spot);
-      this.pass(member, spot.facing || this.aSide(), Math.random());
+      this.pass(member, spot.facing || (Math.random() < 0.5 ? 'left' : 'right'), Math.random());
     });
   }
 
@@ -170,17 +173,24 @@ export default class Herd {
 
   // Spend some time where it is. `done` is how much of it has gone by already.
   pass({ alpaca }, facing = alpaca.facing, done = 0) {
-    let pastimes = canGraze(this.state.time) && !this.place.inside ? PASTIMES.grazing : PASTIMES.waiting;
+    const grassy = this.sideToGraze(alpaca, facing);
+    let pastimes = grassy ? PASTIMES.grazing : PASTIMES.waiting;
     if (this.isNight) pastimes = PASTIMES.sleeping;
     const entries = Object.entries(pastimes);
     let roll = Math.random() * entries.reduce((sum, [, [weight]]) => sum + weight, 0);
     const [pose, [, from, to]] = entries.find(([, [weight]]) => { roll -= weight; return roll < 0; }) || entries[0];
-    const isSideways = facing === 'left' || facing === 'right';
-    alpaca.stay(pose, this.between([from, to]) * 1000 * (1 - done), pose === 'graze' && !isSideways ? this.aSide() : facing);
+    alpaca.stay(pose, this.between([from, to]) * 1000 * (1 - done), pose === 'graze' ? grassy : facing);
   }
 
-  // Grazing looks best from the side.
-  aSide() { return Math.random() < 0.5 ? 'left' : 'right'; }
+  // Which way one turns to graze where it is: rather the way it faces, and always sideways,
+  // which looks best. Null if there is nothing to graze.
+  sideToGraze({ x, y }, facing) {
+    const { isGrassAt } = this.place;
+    if (!isGrassAt || !canGraze(this.state.time)) return null;
+    const first = facing === 'left' || (facing !== 'right' && Math.random() < 0.5);
+    return (first ? ['left', 'right'] : ['right', 'left'])
+      .find((side) => isGrassAt(x + STEP[side][0] * this.size.nose, y)) || null;
+  }
 
   // Go and stand next to someone: on the side it is on already.
   visit({ alpaca }, { x, y }) {
@@ -220,14 +230,17 @@ export default class Herd {
     return { x: Math.round(x + Math.random() * w), y: Math.round(y + Math.random() * h) };
   }
 
-  // Somewhere to go to where nobody is or will be: not too far off, if it is for someone.
+  // Somewhere to go to where nobody is or will be: not too far off, if it is for someone, and
+  // mostly where there is grass, if they can graze.
   freeSpot(member = null) {
     const others = this.members.filter((other) => other !== member).map(({ alpaca }) => alpaca);
     for (let i = 0; i < 12; i++) {
       const spot = this.randomSpot();
       const isFree = others.every((alpaca) => apart(alpaca.goal, spot) > this.size.apart && apart(alpaca, spot) > this.size.apart);
       const far = member ? apart(member.alpaca, spot) : 0;
-      if (isFree && (!member || (far > this.size.apart && far < 5 * this.size.apart))) return spot;
+      const isNear = !member || (far > this.size.apart && far < 5 * this.size.apart);
+      const isGood = !this.place.isGrassAt || !canGraze(this.state.time) || this.sideToGraze(spot) || Math.random() < BARE;
+      if (isFree && isNear && isGood) return spot;
     }
     return null;
   }

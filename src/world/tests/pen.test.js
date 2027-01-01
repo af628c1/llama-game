@@ -95,3 +95,16 @@ test('a fence goes on for as many pixels as it takes to meet what closes it', ()
   const ends = fences.filter(({ crop, top }) => !crop && top === PEN.rows[0] * TILE).map(({ left }) => left);
   assert.ok(ends.includes(spans[0][0] - TILE) && ends.includes(spans[1][1]));
 });
+
+test('most of the pen is grass, to graze', () => {
+  let [all, grassy] = [0, 0];
+  for (let x = ground.x; x <= ground.x + ground.w; x += 8) {
+    for (let y = ground.y; y <= ground.y + ground.h; y += 8) {
+      all += 1;
+      if (ranchMap.isGrassAt(x, y)) grassy += 1;
+    }
+  }
+  assert.ok(grassy > all / 2, `${grassy} of ${all}`);
+  assert.equal(ranchMap.isGrassAt(22.5 * TILE, 9.5 * TILE), false); // in front of the shelter
+  assert.equal(ranchMap.isGrassAt(-5, -5), false);
+});

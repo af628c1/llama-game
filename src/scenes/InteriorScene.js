@@ -184,7 +184,6 @@ export default class InteriorScene extends Phaser.Scene {
     const spots = (list) => list.map(({ feet: [x, y], facing }) => ({ x, y, facing }));
     this.herd = new Herd(this, this.state, {
       size: 'indoors',
-      inside: true,
       roam: boxFromRect(roamRect),
       rest: spots(restSpots),
       eat: spots(eatSpots),

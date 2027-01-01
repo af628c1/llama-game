@@ -1,5 +1,5 @@
 // The picture of something the rancher can hold, buy or sell: a tool, a pouch of seeds or a
-// bale of hay (24px), or a picked crop or a fleece (16px); or of an alpaca (24px).
+// bale of hay (24px), or a picked crop or a fleece (16px); or the face of an alpaca (24px).
 
 import { alpacaSheet, fleeceTexture, kindOf } from '../world/alpacaArt.js';
 import { FARM_TEX } from '../world/farmArt.js';
@@ -22,11 +22,11 @@ export function addItemIcon(scene, parent, { tool, seeds, crop, wool, hay, alpac
   if (wool) return [add(fleeceTexture(scene, wool), middle, middle)];
   if (hay) return [add(FARM_TEX.icon('hay_bale'))];
   if (alpaca) {
-    // As it stands in the pen, looking at the player: what of its frame has it in it.
-    const { sizes: { outdoors: { frameSize: [w, h], height } }, rows, columns } = scene.cache.json.get('alpacas').sheets;
-    const [left, top] = [Math.floor((w - BIG) / 2), h - height];
-    const image = add(alpacaSheet(scene, 'outdoors', alpaca.color.colorKey, kindOf(alpaca)), -left, -top);
-    return [image.setFrame(rows.indexOf('down') * columns.length).setCrop(left, top, BIG, BIG)];
+    const { faces, rows, columns } = scene.cache.json.get('alpacas').sheets;
+    const [left, top] = faces[alpaca.isCria ? 'cria' : 'grown'];
+    const above = Math.max(0, -top); // how much of the picture is over its ears, where the sheet ends
+    const image = add(alpacaSheet(scene, 'indoors', alpaca.color.colorKey, kindOf(alpaca)), -left, -top);
+    return [image.setFrame(rows.indexOf('down') * columns.length).setCrop(left, top + above, BIG, BIG - above)];
   }
   if (tool) return [add(FARM_TEX.icon(tool))];
   const pouch = add(FARM_TEX.icon('seed_pouch'));
