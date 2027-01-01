@@ -15,7 +15,7 @@ export default class Notice {
 
   show(str) {
     const { root } = this.label;
-    if (this.fade) this.fade.remove();
+    this.hide();
     this.label.set(str);
     root.setVisible(true).setAlpha(1);
     this.fade = this.scene.tweens.add({
@@ -23,8 +23,14 @@ export default class Notice {
       alpha: 0,
       delay: STAY_MS,
       duration: FADE_MS,
-      onComplete: () => root.setVisible(false),
+      onComplete: () => this.hide(),
     });
+  }
+
+  hide() {
+    if (this.fade) this.fade.remove();
+    this.fade = null;
+    this.label.root.setVisible(false);
   }
 
   // Pin its top-left corner to (x, y), in screen pixels.

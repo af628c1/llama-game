@@ -3,20 +3,23 @@
 // means later entities (alpacas, NPCs) can follow the same shape, and player behaviour
 // grows here rather than bloating the scenes.
 
-import { PLAYER_SPEED, JUMP, TEX } from '../config.js';
+import { INTERIOR_CHARACTER, PLAYER_SPEED, JUMP } from '../config.js';
+import { RANCHER_TEX, chosenRancher } from '../world/rancherArt.js';
+import RancherSprite from './RancherSprite.js';
 
-// The hitbox is a small box at the feet (size at 1x), so movement feels grounded and the
+// The hitbox is a small box at the feet (size outdoors), so movement feels grounded and the
 // upper body can overlap walls, roofs and shorelines.
 const FEET = { w: 8, h: 4 };
 
 const FACINGS = ['up', 'down', 'left', 'right'];
 
 export default class Player {
-  // (x, y) is where the feet stand, in world pixels. `scale` sizes the whole rancher.
-  constructor(scene, x, y, { scale = 1, speed = PLAYER_SPEED, facing = 'down' } = {}) {
+  // (x, y) is where the feet stand, in world pixels. Indoors the rancher is bigger.
+  constructor(scene, x, y, { indoors = false, facing = 'down' } = {}) {
+    const { scale, speedScale } = indoors ? INTERIOR_CHARACTER : { scale: 1, speedScale: 1 };
     this.scene = scene;
     this.scale = scale;
-    this.speed = speed;
+    this.speed = PLAYER_SPEED * speedScale;
     this.facing = facing;
 
     // Physics only ever moves the feet. Their position is the rancher's place on the
@@ -25,9 +28,10 @@ export default class Player {
     scene.physics.add.existing(this.feet);
     this.feet.body.setCollideWorldBounds(true);
 
-    // The shadow stays on the ground; the art rises above it during a hop.
-    this.shadow = scene.add.image(x, y, TEX.shadow).setScale(scale).setAlpha(0.25);
-    this.art = scene.add.image(x, y, TEX.player).setOrigin(0.5, 1).setScale(scale);
+    // The shadow stays on the ground; the rancher rises above it during a hop.
+    const size = indoors ? 'indoors' : 'outdoors';
+    this.shadow = scene.add.image(x, y, RANCHER_TEX.shadow(size)).setOrigin(0.5, 1).setAlpha(0.25);
+    this.sprite = new RancherSprite(scene, x, y, chosenRancher(scene), size);
 
     // The ground velocity being asked for. Scenes read this for "walking up into a
     // door"; the body's own velocity is zeroed by whatever wall it is pressed against.
@@ -70,21 +74,15 @@ export default class Player {
       if (this.cursors.down.isDown || this.keys.down.isDown) dy += 1;
     }
 
-    if (dx !== 0 || dy !== 0) {
+    const walking = dx !== 0 || dy !== 0;
+    if (walking) {
       // A held direction always steers at full speed, on the ground or in the air.
       // Normalized so moving diagonally isn't faster than moving straight.
       const len = Math.hypot(dx, dy);
       this.vx = (dx / len) * this.speed;
       this.vy = (dy / len) * this.speed;
 
-      // Track facing for a simple visual cue (horizontal flip). Vertical facing is
-      // tracked too, ready for real directional frames later.
-      if (Math.abs(dx) > Math.abs(dy)) {
-        this.facing = dx < 0 ? 'left' : 'right';
-        this.art.setFlipX(dx < 0);
-      } else {
-        this.facing = dy < 0 ? 'up' : 'down';
-      }
+      this.facing = this.turnTo(dx, dy);
     } else if (!this.airborne || frozen) {
       this.vx = 0;
       this.vy = 0;
@@ -94,7 +92,17 @@ export default class Player {
     this.feet.body.setVelocity(this.vx, this.vy);
 
     this.updateHop(delta, frozen);
-    this.syncArt();
+    this.syncArt(delta, walking);
+  }
+
+  // Which way to face when going (dx, dy). On a diagonal that is one of two ways: the one
+  // they are facing already, if it is one of them, so that they don't turn for a moment's
+  // sidestep.
+  turnTo(dx, dy) {
+    const across = dx < 0 ? 'left' : 'right';
+    const along = dy < 0 ? 'up' : 'down';
+    if (dy === 0 || (dx !== 0 && this.facing === across)) return across;
+    return along;
   }
 
   // Taking off and landing are instant and never touch the ground velocity: no wind-up,
@@ -130,10 +138,11 @@ export default class Player {
 
   // Draw the rancher where physics has put the feet. Depth is the feet's y (not the
   // lifted art's), so a hop never changes what the rancher is in front of or behind.
-  syncArt() {
-    const { x, y } = this;
-    this.shadow.setPosition(x, y - this.scale).setDepth(y - 0.1);
-    this.art.setPosition(x, y - this.z).setDepth(y);
+  syncArt(delta = 0, walking = false) {
+    const { x, y, facing, airborne } = this;
+    this.sprite.update(delta, { facing, walking, airborne });
+    this.sprite.art.setPosition(x, y - this.z).setDepth(y);
+    this.shadow.setPosition(x, y + this.scale).setDepth(y - 0.1);
   }
 
   // Put the rancher somewhere else, standing still.
@@ -152,7 +161,6 @@ export default class Player {
       x: this.x,
       y: this.y,
       facing: this.facing,
-      flipX: this.art.flipX,
       airborne: this.airborne,
       airTime: this.airTime,
     };
@@ -162,11 +170,10 @@ export default class Player {
   // that block the way: if the world has changed since the save was made and the spot is
   // now inside one of them, or off the map, the rancher stays where they are instead.
   // Returns whether they were moved.
-  load({ x, y, facing, flipX, airborne, airTime }, solids) {
+  load({ x, y, facing, airborne, airTime }, solids) {
     if (!this.canStandAt(x, y, solids)) return false;
     this.placeAt(x, y);
     if (FACINGS.includes(facing)) this.facing = facing;
-    this.art.setFlipX(flipX === true);
     if (airborne === true && airTime >= 0 && airTime < JUMP.durationMs) {
       this.airborne = true;
       this.airTime = airTime;

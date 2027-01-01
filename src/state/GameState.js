@@ -58,8 +58,7 @@ function upToDate(Section, saved) {
 
 export default class GameState {
   // A new game. `content` is what sections need to know about the game itself: { events },
-  // the HUD pack's list of festivals and birthdays, and perhaps { firstDay }, the day to
-  // start on (TimeState).
+  // the HUD pack's list of festivals and birthdays.
   constructor(content) {
     this.content = content;
     this.adopt(this.build({}));
@@ -75,12 +74,13 @@ export default class GameState {
   }
 
   // Make a full set of sections from saved data, without touching the game in play: a
-  // section the save doesn't have comes out as in a new game. Throws a SaveError if any
-  // of it can't be used, so a load is all or nothing.
-  build(saved) {
+  // section the save doesn't have comes out as in a new game, and build({}) makes a whole
+  // new game. Throws a SaveError if any of it can't be used, so a load is all or nothing.
+  // `content` may also hold a { firstDay } for a new game to start on (TimeState).
+  build(saved, content = this.content) {
     const sections = {};
     Object.entries(SECTIONS).forEach(([name, Section]) => {
-      const section = new Section(this.content);
+      const section = new Section(content);
       if (Object.hasOwn(saved, name)) {
         try {
           section.load(upToDate(Section, saved[name]));

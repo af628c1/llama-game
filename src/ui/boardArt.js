@@ -27,6 +27,7 @@ const TAG_EDGE = { left: 4, right: 5, top: 4, bottom: 4 };
 export const PANEL = { width: SRC.width, top: SRC.top.h, bottom: SRC.bottom.h };
 export const TAG = { w: SRC.tag.w, h: SRC.tag.h };
 export const ARROW = { w: 4, h: 7 };
+export const LOOSE_ARROW = { w: 6, h: 11 };
 export const INK = '#4a2e18';
 
 const board = (scene) => scene.textures.get(HUD_TEX.panel).getSourceImage();
@@ -142,11 +143,11 @@ export function looseTagTexture(scene, w, h) {
   return key;
 }
 
-// Nested squares on a canvas, from the outside in: one colour per ring, the last fills.
-function rings(ctx, x, y, size, colors) {
+// Nested boxes on a canvas, from the outside in: one colour per ring, the last fills.
+function rings(ctx, x, y, w, colors, h = w) {
   colors.forEach((color, i) => {
     ctx.fillStyle = color;
-    ctx.fillRect(x + i, y + i, size - 2 * i, size - 2 * i);
+    ctx.fillRect(x + i, y + i, w - 2 * i, h - 2 * i);
   });
 }
 
@@ -181,17 +182,25 @@ export function goodsTexture(scene, w, h) {
   return key;
 }
 
-// A wooden frame for a square picture `inside` pixels wide, 2 pixels all around.
-export function pictureFrameTexture(scene, inside) {
-  const key = `ui:frame:${inside}`;
+// A frame for something w x h pixels inside, 2 pixels all around: 'wood' for a picture, or
+// 'lit' for what is in focus.
+const FRAME_COLORS = { wood: ['#3d2412', '#b98a52'], lit: ['#7a4d28', '#e8b84a'] };
+
+export function frameTexture(scene, w, h = w, look = 'wood') {
+  const key = `ui:frame:${look}:${w}x${h}`;
   if (scene.textures.exists(key)) return key;
-  const size = inside + 4;
-  const canvas = scene.textures.createCanvas(key, size, size);
+  const canvas = scene.textures.createCanvas(key, w + 4, h + 4);
   const ctx = canvas.getContext();
-  rings(ctx, 0, 0, size, ['#3d2412', '#b98a52']);
-  ctx.clearRect(2, 2, inside, inside);
+  rings(ctx, 0, 0, w + 4, FRAME_COLORS[look], h + 4);
+  ctx.clearRect(2, 2, w, h);
   canvas.refresh();
   return key;
+}
+
+// A triangle that points to the right, its left edge at (left, top) and h pixels high.
+function triangle(ctx, color, left, top, h) {
+  ctx.fillStyle = color;
+  for (let x = 0; 2 * x < h; x++) ctx.fillRect(left + x, top + x, 1, h - 2 * x);
 }
 
 // A small arrow that points at the focused button.
@@ -199,9 +208,19 @@ export function arrowTexture(scene) {
   const key = 'ui:arrow';
   if (scene.textures.exists(key)) return key;
   const arrow = scene.textures.createCanvas(key, ARROW.w, ARROW.h);
-  const ctx = arrow.getContext();
-  ctx.fillStyle = INK;
-  for (let x = 0; x < ARROW.w; x++) ctx.fillRect(x, x, 1, ARROW.h - 2 * x);
+  triangle(arrow.getContext(), INK, 0, 0, ARROW.h);
+  arrow.refresh();
+  return key;
+}
+
+// The same for a button that stands on the world instead of on a panel: light, with a dark
+// edge.
+export function looseArrowTexture(scene) {
+  const key = 'ui:looseArrow';
+  if (scene.textures.exists(key)) return key;
+  const arrow = scene.textures.createCanvas(key, LOOSE_ARROW.w, LOOSE_ARROW.h);
+  triangle(arrow.getContext(), '#3d2412', 0, 0, LOOSE_ARROW.h);
+  triangle(arrow.getContext(), '#fbf0d8', 1, 2, ARROW.h);
   arrow.refresh();
   return key;
 }
