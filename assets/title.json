@@ -34,7 +34,7 @@
     "list": [
       { "cloud": "big", "at": [-235, 262], "speed": 2.2 },
       { "cloud": "middle", "at": [180, 276], "speed": 2.8 },
-      { "cloud": "small", "at": [-28, 236], "speed": 1.7 },
+      { "cloud": "small", "at": [104, 234], "speed": 1.7 },
       { "cloud": "wisp", "at": [285, 226], "speed": 1.3 },
       { "cloud": "middle", "at": [440, 250], "speed": 2.0 },
       { "cloud": "small", "at": [-395, 244], "speed": 1.7 }
