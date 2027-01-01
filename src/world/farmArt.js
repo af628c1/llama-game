@@ -8,7 +8,7 @@ export const FARM_TEX = {
   cursor: 'farm:cursor',
   crop: (id) => `farm:crop:${id}`,
   produce: (id) => `farm:produce:${id}`,
-  icon: (id) => `farm:icon:${id}`, // 'hoe', 'watering_can' or 'seed_pouch'
+  icon: (id) => `farm:icon:${id}`, // 'hoe', 'hay_bale', 'seed_pouch'...: see farm.json
 };
 
 const SOIL_COLUMNS = 16;

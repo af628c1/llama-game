@@ -6,19 +6,23 @@ import { INK, fieldTexture } from './boardArt.js';
 import { ShadowText, hexColor, textWidth } from './pixelText.js';
 
 const FONT = 'kantu';
+const SMALL_FONT = 'kantu_small';
 const SHADOW = '#d6bb8c';
 const FIELD = { w: 134, h: 19, textTop: 1 };
 const CARET = { top: 4, h: 11, blinkMs: 530 };
 const MARK = { color: 0xf0cf86, top: 3, h: 13 };
 
+// How wide a name can be in the small font: its tag goes under the alpaca's picture.
+export const NAME_WIDTH = 64;
+
 // Could this letter be in a name? Only if it can be written in both of the game's fonts.
-const canWrite = (scene, letter) => ['kantu', 'kantu_small']
+const canWrite = (scene, letter) => [FONT, SMALL_FONT]
   .every((font) => scene.cache.bitmapFont.get(font).data.chars[letter.codePointAt(0)]);
 
 export default class NameField {
-  // `name` is { text, max }: what there is to start with, and how many letters there can be.
-  // What the player makes of it is put into it. The parts go into the container `parent`, at
-  // `top` on a page `width` wide; `bottom` is where they end.
+  // `name` is { text, max }: what there is to start with, and how many letters there can be (or
+  // fewer, if they are wide ones). What the player makes of it is put into it. The parts go into
+  // the container `parent`, at `top` on a page `width` wide; `bottom` is where they end.
   constructor(scene, parent, name, top, width) {
     this.scene = scene;
     this.name = name;
@@ -60,6 +64,7 @@ export default class NameField {
     } else {
       const isLetter = [...key].length === 1 && !metaKey && ctrlKey === altKey; // both are AltGr
       if (!isLetter || !canWrite(this.scene, key) || [...before].length >= name.max) return;
+      if (textWidth(this.scene, SMALL_FONT, before + key) > NAME_WIDTH) return;
       name.text = before + key;
     }
     this.isMarked = false;

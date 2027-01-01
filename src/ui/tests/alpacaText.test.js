@@ -14,6 +14,7 @@ import GameState from '../../state/GameState.js';
 import { textRoom } from '../AlpacaCard.js';
 import { TALK_WIDTH } from '../ChoicePanel.js';
 import { MAX_NAME } from '../HerdBook.js';
+import { NAME_WIDTH } from '../NameField.js';
 import {
   ageText, breedingText, coatText, flawText, fleeceText, listText, natureText, needsText, studText, woolText,
 } from '../alpacaText.js';
@@ -91,7 +92,10 @@ test('so can the ones with the longest words for everything', () => {
   ];
   const lines = facts.reduce((sum, fact) => sum + linesOf(fact), 0);
   assert.ok(lines <= 9, `${lines} lines`);
-  Object.values(NAMES).flat().forEach((one) => assert.ok([...one].length <= MAX_NAME, one));
+  Object.values(NAMES).flat().forEach((one) => {
+    assert.ok([...one].length <= MAX_NAME, one);
+    fits(one, NAME_WIDTH);
+  });
 });
 
 test('how things stand fits on a line', () => {

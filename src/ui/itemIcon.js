@@ -1,7 +1,7 @@
 // The picture of something the rancher can hold, buy or sell: a tool, a pouch of seeds or a
 // bale of hay (24px), or a picked crop or a fleece (16px); or of an alpaca (24px).
 
-import { ALPACA_TEX, alpacaSheet, fleeceTexture, kindOf } from '../world/alpacaArt.js';
+import { alpacaSheet, fleeceTexture, kindOf } from '../world/alpacaArt.js';
 import { FARM_TEX } from '../world/farmArt.js';
 
 const BIG = 24;
@@ -20,7 +20,7 @@ export function addItemIcon(scene, parent, { tool, seeds, crop, wool, hay, alpac
   const middle = Math.floor((room - SMALL) / 2);
   if (crop) return [add(FARM_TEX.produce(crop), middle, middle)];
   if (wool) return [add(fleeceTexture(scene, wool), middle, middle)];
-  if (hay) return [add(ALPACA_TEX.hay, -1, 4)];
+  if (hay) return [add(FARM_TEX.icon('hay_bale'))];
   if (alpaca) {
     // As it stands in the pen, looking at the player: what of its frame has it in it.
     const { sizes: { outdoors: { frameSize: [w, h], height } }, rows, columns } = scene.cache.json.get('alpacas').sheets;

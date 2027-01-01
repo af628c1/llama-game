@@ -59,7 +59,7 @@
     "sizes": {
       "outdoors": {
         "file": "assets/alpacas/outdoors.png",
-        "frameSize": [36, 28],
+        "frameSize": [44, 28],
         "shadow": [18, 5],
         "criaShadow": [13, 4],
         "height": 25,

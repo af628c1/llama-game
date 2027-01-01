@@ -35,7 +35,7 @@ const COMES = { chance: 0.4, from: 170 }; // how often, and from how far off at 
 const HURRY = 1.7; // on their way in, or to the hay
 const ONE_BY_ONE_MS = 650; // between one setting off and the next
 const FADE_MS = 350;
-const EFFECT_DEPTH = 8e5; // over everything in the scene but the name tags
+const EFFECT_DEPTH = 9.5e5; // over everything in the scene, name tags and all
 
 const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
@@ -71,7 +71,7 @@ export default class Herd {
     herdOf(this.state).forEach((id) => {
       const spot = spots.shift() || this.freeSpot() || this.randomSpot();
       const member = this.add(id, spot);
-      this.pass(member, spot.facing || (Math.random() < 0.5 ? 'left' : 'right'), Math.random());
+      this.pass(member, spot.facing || this.aSide(), Math.random());
     });
   }
 
@@ -175,8 +175,12 @@ export default class Herd {
     const entries = Object.entries(pastimes);
     let roll = Math.random() * entries.reduce((sum, [, [weight]]) => sum + weight, 0);
     const [pose, [, from, to]] = entries.find(([, [weight]]) => { roll -= weight; return roll < 0; }) || entries[0];
-    alpaca.stay(pose, this.between([from, to]) * 1000 * (1 - done), facing);
+    const isSideways = facing === 'left' || facing === 'right';
+    alpaca.stay(pose, this.between([from, to]) * 1000 * (1 - done), pose === 'graze' && !isSideways ? this.aSide() : facing);
   }
+
+  // Grazing looks best from the side.
+  aSide() { return Math.random() < 0.5 ? 'left' : 'right'; }
 
   // Go and stand next to someone: on the side it is on already.
   visit({ alpaca }, { x, y }) {
