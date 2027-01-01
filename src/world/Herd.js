@@ -8,6 +8,7 @@ import { canGraze, herdOf, lookAt, pet, shear } from '../state/alpacas.js';
 import Alpaca, { apart } from '../entities/Alpaca.js';
 import AlpacaSprite from '../entities/AlpacaSprite.js';
 import { ALPACA_TEX, fleeceTexture, woolTints } from './alpacaArt.js';
+import { TAG_TOP } from './AlpacaTag.js';
 
 // By the size they are drawn in, in pixels:
 //   speed  per second, at a stroll
@@ -155,16 +156,18 @@ export default class Herd {
   goOn(member, rancher) {
     const { alpaca, look } = member;
     const mother = this.members.find(({ id }) => look.isCria && id === look.parents.damId);
-    if (mother && apart(alpaca, mother.alpaca.goal) > this.size.apart * 1.6) {
-      this.visit(member, mother.alpaca.goal);
-      return;
-    }
-    const isNear = apart(alpaca, rancher) < (COMES.from * this.size.speed) / SIZES.outdoors.speed;
+    const isStray = mother && apart(alpaca, mother.alpaca.goal) > this.size.apart * 1.6;
+    if (isStray && this.visit(member, mother.alpaca.goal)) return;
+
+    const far = apart(alpaca, rancher);
+    const isNear = far < (COMES.from * this.size.speed) / SIZES.outdoors.speed;
     if (look.hearts >= HAPPY && !this.isNight && isNear && Math.random() < COMES.chance) {
-      if (apart(alpaca, rancher) > this.size.reach) this.visit(member, rancher);
-      else alpaca.stay('idle', this.between([2000, 5000]));
-      alpaca.turnTo(alpaca.isWalking ? alpaca.goal : rancher);
-      return;
+      if (far <= this.size.reach) {
+        alpaca.stay('idle', this.between([2000, 5000]));
+        alpaca.turnTo(rancher);
+        return;
+      }
+      if (this.visit(member, rancher)) return;
     }
     const spot = Math.random() < (this.isNight ? 0.15 : 0.7) && this.freeSpot(member);
     if (spot) alpaca.walk([spot], () => this.pass(member));
@@ -192,16 +195,21 @@ export default class Herd {
       .find((side) => isGrassAt(x + STEP[side][0] * this.size.nose, y)) || null;
   }
 
-  // Go and stand next to someone: on the side it is on already.
-  visit({ alpaca }, { x, y }) {
+  // Go and stand by someone, where there is room for it: next to them, or else a row nearer or
+  // further off, or behind the one that is there; rather on the side it is on already. Returns
+  // whether it goes.
+  visit(member, { x, y }) {
+    const { alpaca } = member;
+    const { place: { roam }, size: { reach, apart: room } } = this;
     const side = alpaca.x < x ? -1 : 1;
-    const { roam } = this.place;
-    const clamp = (value, min, size) => Math.min(min + size, Math.max(min, value));
-    const to = {
-      x: clamp(x + side * this.size.reach * 0.9, roam.x, roam.w),
-      y: clamp(y + this.between([-5, 5]), roam.y, roam.h),
-    };
-    alpaca.walk([to], () => alpaca.stay('idle', this.between([2500, 6000]), side < 0 ? 'right' : 'left'));
+    const [next, row, behind] = [reach * 0.9, room * 0.7, reach * 0.9 + room];
+    const spot = [[next, 0], [-next, 0], [next, row], [next, -row], [-next, row], [-next, -row], [behind, 0], [-behind, 0]]
+      .map(([dx, dy]) => ({ x: x + side * dx, y: y + dy + this.between([-2, 2]) }))
+      .find((to) => to.x >= roam.x && to.x <= roam.x + roam.w && to.y >= roam.y && to.y <= roam.y + roam.h
+        && this.members.every((other) => other === member || apart(other.alpaca.goal, to) > room * 0.8));
+    if (!spot) return false;
+    alpaca.walk([spot], () => alpaca.stay('idle', this.between([2500, 6000]), spot.x < x ? 'right' : 'left'));
+    return true;
   }
 
   // There is hay in the trough, or fresh water: those who aren't too far gone come for it.
@@ -284,7 +292,7 @@ export default class Herd {
   // At all of them.
   lookAgain() { this.members.forEach((member) => this.refresh(member)); }
 
-  // Pet one: hearts rise from it, more of them the happier it is.
+  // Pet one: hearts rise from it, over its name, and more of them the happier it is.
   pet(member, rancher) {
     if (!pet(this.state, member.id)) return false;
     this.refresh(member);
@@ -295,7 +303,7 @@ export default class Herd {
     const count = 1 + Math.floor(look.hearts / 2);
     for (let i = 0; i < count; i++) {
       this.scene.time.delayedCall(i * 170, () => {
-        this.rise(ALPACA_TEX.hearts, 2, alpaca.x + (i % 2 ? 7 : -5) * (i ? 1 : 0), alpaca.y - art.height - 2);
+        this.rise(ALPACA_TEX.hearts, 2, alpaca.x + (i % 2 ? 7 : -5) * (i ? 1 : 0), alpaca.y - art.height - TAG_TOP - 3);
       });
     }
     return true;

@@ -121,7 +121,8 @@ one in fourteen with an unrelated stud. A male's page says what he is to her.
 - **Alpacas**, as above, in 26 coats from white to black, greys and spotted ones among them,
   and two kinds of fleece: fluffy huacaya and silky suri. Each walks, grazes, lies down and
   looks about in the pen, makes way for the rancher, and looks shorn, half grown or woolly as
-  its fleece grows. Crias are small. At dusk they all walk home into the shelter.
+  its fleece grows. Happy ones come to see you. Crias are small, and stay near their mothers.
+  At dusk they all walk home into the shelter.
 - **The shed's chores.** Fetch a bale from the stack and carry it to the trough, fill the
   basin, sweep the dung away: the herd comes over to eat and drink.
 - **The herd book**, in the menu and wherever you turn to an alpaca: its picture, hearts,
