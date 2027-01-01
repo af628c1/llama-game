@@ -5,7 +5,7 @@
 import { TILE, CROPS } from '../config.js';
 import * as townMap from '../world/townMap.js';
 import { groundTexture, groundSolids } from '../world/softGround.js';
-import { decorPieces, fencePieces } from '../world/decor.js';
+import { decorPieces } from '../world/decor.js';
 import { TOWN_TEX } from '../world/townArt.js';
 import { FARM_TEX, cropFrame } from '../world/farmArt.js';
 import { bodyOverlaps } from '../world/rects.js';
@@ -42,11 +42,6 @@ export default class TownScene extends OutdoorScene {
 
   dress() {
     decorPieces(this.map, this.art).forEach((piece) => this.addDecor(piece));
-    fencePieces(this.map, this.art).forEach(({ kind, frame, left, top, depth, solids }) => {
-      this.add.image(left, top, TOWN_TEX.fence(kind), frame).setOrigin(0, 0).setDepth(depth);
-      this.block(solids);
-    });
-
     this.map.CROP_ROWS.forEach(([x0, x1, y, which]) => this.plantRow(x0 * TILE, x1 * TILE, y * TILE, which));
 
     this.buildPlaces();
@@ -66,10 +61,6 @@ export default class TownScene extends OutdoorScene {
   tilesOf(ch) {
     const { GRID } = this.map;
     return GRID.flatMap((line, row) => [...line].flatMap((c, col) => (c.toLowerCase() === ch ? [[col, row]] : [])));
-  }
-
-  block(boxes) {
-    boxes.forEach(({ x, y, w, h }) => this.addSolid(x, y, w, h));
   }
 
   addDecor({ id, spec, left, top, flip, depth, solids }) {

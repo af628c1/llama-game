@@ -1,17 +1,23 @@
-// The ranch: its ground straight from the tile grid, and the farm, which the rancher can
-// work here. Buildings, doors, roads and the camera are OutdoorScene's. This is where
-// future ranch systems (alpacas, chores) will plug in.
+// The ranch: its ground straight from the tile grid, the farm, which the rancher can work
+// here, and the pen, where the alpacas are by day. Buildings, doors, roads, fences and the
+// camera are OutdoorScene's.
 
 import { TILE } from '../config.js';
 import * as ranchMap from '../world/ranchMap.js';
 import Field from '../world/Field.js';
 import FieldCursor from '../world/FieldCursor.js';
+import Gate from '../world/Gate.js';
+import Herd from '../world/Herd.js';
+import AlpacaTag from '../world/AlpacaTag.js';
+import { isHerdIn } from '../state/alpacas.js';
 import OutdoorScene from './OutdoorScene.js';
+
+const HERD_HOME = 'run_in_shelter';
 
 export default class RanchScene extends OutdoorScene {
   constructor() {
     super('Ranch', ranchMap);
-    this.howTo = '1-9 to switch tools · Click or E to hoe, plant, water'; // for the controls hint
+    this.howTo = '1-9 to switch tools · Click or E to farm and to pet'; // for the controls hint
   }
 
   // Stamp the whole ground into one texture (the tiles are seamless, so they simply
@@ -47,25 +53,58 @@ export default class RanchScene extends OutdoorScene {
   }
 
   dress() {
+    this.herd = new Herd(this, this.state, { size: 'outdoors', roam: this.map.penGround() });
+    this.herdIsIn = isHerdIn(this.state);
+    if (!this.herdIsIn) this.herd.settle();
+    this.gate = new Gate(this, this.map.PEN.gate, !this.herdIsIn);
+    this.tag = new AlpacaTag(this);
+
     this.field = new Field(this, this.state, this.coveredTiles());
-    this.fieldCursor = new FieldCursor(this, this.field, this.player);
+    this.fieldCursor = new FieldCursor(this, this.field, this.player, this.herd);
   }
 
-  // The tiles something stands on, as 'col,row': they can't be dug up.
+  // The tiles that can't be dug up, as 'col,row': those something stands on, and the pen's.
   coveredTiles() {
     const covered = new Set(this.map.SIGNS.map(({ tile: [col, row] }) => `${col},${row}`));
-    Object.values(this.placed).forEach(({ left, top, width, height }) => {
-      for (let row = Math.floor(top / TILE); row * TILE < top + height; row++) {
-        for (let col = Math.floor(left / TILE); col * TILE < left + width; col++) covered.add(`${col},${row}`);
+    const cover = ([firstCol, lastCol], [firstRow, lastRow]) => {
+      for (let row = firstRow; row <= lastRow; row++) {
+        for (let col = firstCol; col <= lastCol; col++) covered.add(`${col},${row}`);
       }
-    });
+    };
+    const tiles = (from, size) => [Math.floor(from / TILE), Math.ceil((from + size) / TILE) - 1];
+    Object.values(this.placed).forEach(({ left, top, width, height }) => cover(tiles(left, width), tiles(top, height)));
+    cover(this.map.PEN.cols, this.map.PEN.rows);
     return covered;
   }
 
   tend(delta, hud) {
-    this.fieldCursor.update(delta, hud.tray, hud.busy);
+    this.tendHerd(delta);
+    this.gate.update(delta, this.player, this.herd.members.length > 0);
+    const animal = this.fieldCursor.update(delta, hud.tray, hud.busy, (member) => this.handle(member, hud));
+    this.tag.update(delta, hud.busy ? null : animal);
     if (hud.busy) return;
     const { worldView, zoom } = this.cameras.main;
     hud.tray.makeWayFor((this.player.x - worldView.x) * zoom, (this.player.y - worldView.y) * zoom);
+  }
+
+  // The herd's day, and at dusk its way home into the shelter.
+  tendHerd(delta) {
+    this.herd.update(delta, this.player);
+    if (this.herdIsIn || !isHerdIn(this.state)) return;
+    this.herdIsIn = true;
+    const { trigger, exit } = this.doors.find(({ building }) => building === HERD_HOME);
+    this.herd.goIn([{ x: exit.x, y: exit.y - 4 }, { x: exit.x, y: trigger.y + trigger.h - 2 }]);
+  }
+
+  // The rancher has turned to an alpaca: shear it, pet it, or else have a look at it.
+  handle(member, hud) {
+    const { player, herd } = this;
+    if (herd.canTouch(player, member)) {
+      player.turnTowards(member.alpaca);
+      const fleece = this.state.player.held.tool === 'shears' && herd.shear(member, player);
+      if (fleece) hud.notice.show(`${fleece.grade} fleece · ${fleece.kg} kg`);
+      if (fleece || herd.pet(member, player)) return;
+    }
+    hud.showAlpaca(member.id);
   }
 }

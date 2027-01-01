@@ -15,7 +15,7 @@ export const PEOPLE = {
 
     // The first time they meet, on her birthday (the calendar has it: Spring 9), and as a
     // season ends.
-    hello: "You're the new rancher! I'm Rosa. I sell seeds, and I buy whatever you grow.",
+    hello: "The new rancher! I'm Rosa. I sell seeds and hay, and buy your crops and wool.",
     birthday: "It's my birthday! There's cake behind the blankets, if the cat left any.",
     lastDays: (season) => `${season} is nearly over. Mind what you plant now.`,
     lastDay: (season) => `It's the last day of ${season}. Pick what's ripe before tonight!`,
@@ -29,6 +29,9 @@ export const PEOPLE = {
         "The cat doesn't work here. The cat owns the place.",
         'Everything on these shelves came up the mountain on a llama.',
         "Plant what you can water. A big field is no use if it's dry.",
+        'Pet your alpacas every day. A happy one grows better wool.',
+        "Alpacas won't graze in the rain. Keep some hay in the shed!",
+        'Two alpacas from one family? Best not. Borrow a male from elsewhere.',
       ],
       Spring: [
         'Potatoes are quick money. Strawberries keep giving all Spring.',
@@ -45,6 +48,7 @@ export const PEOPLE = {
       Winter: [
         "Maca doesn't mind the frost. I do.",
         'A little muña in hot water, and Winter is not so bad.',
+        "No grass till Spring. You'll want a bale of hay every night.",
       ],
       rainy: [
         "Good rain! That's your watering done for today.",
@@ -59,7 +63,7 @@ export const PEOPLE = {
     // At her counter (ui/ShopMenu.js).
     trade: {
       gift: (count, crop) => `Nothing left to plant? Take ${count} ${crop.toLowerCase()} seeds, on the house!`,
-      buy: 'What will you plant?',
+      buy: 'What do you need?',
       bought: 'Good choice. Anything else?',
       noCoins: 'Short on coins? Bring me something to sell!',
       sell: "Let's see what you've picked.",
@@ -67,6 +71,9 @@ export const PEOPLE = {
       soldLast: "And that's the last of it. A pleasure!",
       soldAll: (coins) => `${coins} coins for the lot. A pleasure!`,
       nothing: "Nothing to sell? Come back when something's ripe.",
+      wool: 'Oh, let me feel that wool!',
+      soldWool: 'Like a cloud. What else have you got?',
+      noWool: "No wool? Take your shears to an alpaca when its coat is full.",
       back: 'Anything else I can do for you?',
     },
   },

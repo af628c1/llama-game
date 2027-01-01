@@ -48,6 +48,7 @@
     "files": {
       "hoe": "assets/farm/icons/hoe.png",
       "watering_can": "assets/farm/icons/watering_can.png",
+      "shears": "assets/farm/icons/shears.png",
       "seed_pouch": "assets/farm/icons/seed_pouch.png"
     },
     "produceOnPouch": [4, 7]

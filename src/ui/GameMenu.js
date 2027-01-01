@@ -12,7 +12,8 @@
 //
 // During play:
 //
-//   Menu ─ Save ─ pick a slot ─ (Overwrite? if it holds a save) ─ saved, back at the slots
+//   Menu ─ Alpacas ─ the herd book: see ui/HerdBook.js
+//        ├ Save ─ pick a slot ─ (Overwrite? if it holds a save) ─ saved, back at the slots
 //        ├ Load ─ pick a slot ─ Load? ─ the screen fades over to the loaded game
 //        └ Main menu ─ (Leave without saving? if it can't be autosaved) ─ and over to the title
 //
@@ -80,11 +81,12 @@ export default class GameMenu {
   //   start(rancher)      a new game
   //   autosave()          returns whether it could
   //   leave()             for the title screen
-  constructor(panel, store, ranchers, { save, load, start, autosave, leave }) {
+  //   showHerd(back)      the herd book; `back` brings this menu up again
+  constructor(panel, store, ranchers, { save, load, start, autosave, leave, showHerd }) {
     this.panel = panel;
     this.store = store;
     this.ranchers = ranchers;
-    this.actions = { save, load, start, autosave, leave };
+    this.actions = { save, load, start, autosave, leave, showHerd };
     this.atTitle = false;
   }
 
@@ -170,6 +172,7 @@ export default class GameMenu {
 
   showMenu(focus) {
     const buttons = [
+      { label: 'Alpacas', onPick: () => this.actions.showHerd(() => this.showMenu('Alpacas')) },
       { label: 'Save', onPick: () => this.showSlots('save') },
       { label: 'Load', onPick: () => this.showSlots('load') },
       { label: 'Main menu', onPick: () => this.leave() },

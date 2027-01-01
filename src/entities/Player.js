@@ -13,6 +13,9 @@ const FEET = { w: 8, h: 4 };
 
 const FACINGS = ['up', 'down', 'left', 'right'];
 
+// Where to look for a free spot: in this many directions, every `step` pixels up to `most`.
+const NEARBY = { step: 4, most: 160, turns: 16 };
+
 export default class Player {
   // (x, y) is where the feet stand, in world pixels. Indoors the rancher is bigger.
   constructor(scene, x, y, { indoors = false, facing = 'down' } = {}) {
@@ -105,6 +108,13 @@ export default class Player {
     return along;
   }
 
+  // Look at something that is at (x, y).
+  turnTowards({ x, y }) {
+    const [dx, dy] = [x - this.x, y - this.y];
+    if (Math.abs(dx) >= Math.abs(dy)) this.facing = dx < 0 ? 'left' : 'right';
+    else this.facing = dy < 0 ? 'up' : 'down';
+  }
+
   // Taking off and landing are instant and never touch the ground velocity: no wind-up,
   // no slow-down in the air, no pause on landing.
   updateHop(delta, frozen) {
@@ -167,12 +177,13 @@ export default class Player {
   }
 
   // Put the rancher back as save() found them. `solids` is the scene's group of things
-  // that block the way: if the world has changed since the save was made and the spot is
-  // now inside one of them, or off the map, the rancher stays where they are instead.
-  // Returns whether they were moved.
+  // that block the way: if the world has changed since the save was made and something
+  // stands there now, they go to the nearest spot that is free. Without one nearby they stay
+  // where they are. Returns whether they were moved.
   load({ x, y, facing, airborne, airTime }, solids) {
-    if (!this.canStandAt(x, y, solids)) return false;
-    this.placeAt(x, y);
+    const spot = this.freeSpotNear(x, y, solids);
+    if (!spot) return false;
+    this.placeAt(...spot);
     if (FACINGS.includes(facing)) this.facing = facing;
     if (airborne === true && airTime >= 0 && airTime < JUMP.durationMs) {
       this.airborne = true;
@@ -181,6 +192,19 @@ export default class Player {
     }
     this.syncArt();
     return true;
+  }
+
+  // The spot nearest to (x, y) to stand at, or null if there is none near it.
+  freeSpotNear(x, y, solids) {
+    if (this.canStandAt(x, y, solids)) return [x, y];
+    for (let far = NEARBY.step; far <= NEARBY.most; far += NEARBY.step) {
+      for (let turn = 0; turn < NEARBY.turns; turn++) {
+        const angle = Math.PI * (0.5 + (2 * turn) / NEARBY.turns); // below it first
+        const spot = [Math.round(x + Math.cos(angle) * far), Math.round(y + Math.sin(angle) * far)];
+        if (this.canStandAt(...spot, solids)) return spot;
+      }
+    }
+    return null;
   }
 
   // Would the feet, standing at (x, y), be on the map and clear of everything solid?

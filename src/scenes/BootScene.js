@@ -1,24 +1,25 @@
 // BootScene gets every texture ready, then opens the title screen.
 //
-// Terrain, buildings, interiors, the farm, the town, the title screen and the HUD are real
-// pixel art, described by the JSON files in assets/. Those are fetched first, then every
-// image and font they list is queued — terrain and buildings under their ids, interior rooms
-// and furniture under their interior's id, crops and tools under FARM_TEX, the town's ground
-// and decor under TOWN_TEX, its people under PEOPLE_TEX, the ranchers under RANCHER_TEX, the
-// title screen under TITLE_TEX, HUD pieces under HUD_TEX — so new art listed there needs no
-// code change here.
+// Terrain, buildings, interiors, the farm, the alpacas, the town, the title screen and the HUD
+// are real pixel art, described by the JSON files in assets/. Those are fetched first, then
+// every image and font they list is queued — terrain and buildings under their ids, interior
+// rooms and furniture under their interior's id, crops and tools under FARM_TEX, the alpacas
+// under ALPACA_TEX, the town's ground and decor under TOWN_TEX, its people under PEOPLE_TEX, the
+// ranchers under RANCHER_TEX, the title screen under TITLE_TEX, HUD pieces under HUD_TEX — so
+// new art listed there needs no code change here.
 //
 // The signposts aren't in the pack yet, so they are still drawn in code (Graphics ->
 // generateTexture) at a size that matches the pack's scale. When real sprites arrive, swap a
 // bake for this.load.image(<same TEX key>, ...).
 
 import {
-  ASSET_MANIFEST, INTERIORS, HUD_SPEC, FARM_SPEC, TOWN_SPEC, PEOPLE_SPEC, RANCHERS_SPEC, TITLE_SPEC,
-  COIN_IMAGE, CROPS, COLORS, TEX,
+  ASSET_MANIFEST, INTERIORS, HUD_SPEC, FARM_SPEC, ALPACAS_SPEC, TOWN_SPEC, PEOPLE_SPEC, RANCHERS_SPEC,
+  TITLE_SPEC, COIN_IMAGE, CROPS, COLORS, TEX,
 } from '../config.js';
 import { buildingList } from '../world/buildings.js';
 import { interiorKey, interiorTex, interiorStateTex } from '../world/interiors.js';
 import { FARM_TEX, cropColumns } from '../world/farmArt.js';
+import { ALPACA_TEX } from '../world/alpacaArt.js';
 import { TOWN_TEX } from '../world/townArt.js';
 import { PEOPLE_TEX } from '../world/peopleArt.js';
 import { RANCHER_TEX } from '../world/rancherArt.js';
@@ -26,6 +27,7 @@ import { TITLE_TEX } from '../world/titleArt.js';
 import { HUD_TEX } from '../ui/TimePanel.js';
 import GameState from '../state/GameState.js';
 import { seedsInSeason } from '../state/FarmState.js';
+import { genetics } from '../state/GeneticsState.js';
 
 // How many of each of the season's seeds a game that starts on another day (?day) gets.
 const SEEDS_TO_TRY = 9;
@@ -131,6 +133,17 @@ export default class BootScene extends Phaser.Scene {
       this.load.image(FARM_TEX.cursor, cursor.file);
     });
 
+    this.load.json('alpacas', ALPACAS_SPEC);
+    this.load.once('filecomplete-json-alpacas', (key, type, { sheets, fleece, hearts, hay, gate }) => {
+      Object.entries(sheets.sizes).forEach(([size, { file }]) => this.load.image(ALPACA_TEX.sheet(size), file));
+      this.load.image(ALPACA_TEX.fleece, fleece.file);
+      this.load.image(ALPACA_TEX.hay, hay.file);
+      [[ALPACA_TEX.hearts, hearts], [ALPACA_TEX.gate, gate]].forEach(([tex, { file, frameSize }]) => {
+        const [frameWidth, frameHeight] = frameSize;
+        this.load.spritesheet(tex, file, { frameWidth, frameHeight });
+      });
+    });
+
     this.load.on('loaderror', (file) => {
       console.error(`Could not load ${file.url} — is the game being served over HTTP?`);
     });
@@ -165,6 +178,8 @@ export default class BootScene extends Phaser.Scene {
     const content = { events: this.cache.json.get('hud').events.list };
     const state = new GameState(content);
     this.registry.set('state', state);
+    // How well the alpacas eat counts when they are to have a cria.
+    genetics.hooks.getNutritionScore = (id) => state.herd.nutritionOf(id);
 
     // Add ?day=31 to the URL to go straight to the ranch on another day of the year (31 is
     // Summer 1) and see what grows then. There are seeds for it in the bag, and it leaves the
@@ -223,8 +238,8 @@ export default class BootScene extends Phaser.Scene {
   }
 
   // The ovals under everyone's feet: a rancher's, for each of their sizes, which stays on the
-  // ground during a hop (that is what makes the hop read as height), and the title screen's
-  // alpacas'.
+  // ground during a hop (that is what makes the hop read as height), and the alpacas', those on
+  // the title screen too.
   makeShadows() {
     const makeOval = (key, [w, h]) => this.bake(key, w, h, (g) => {
       g.fillStyle(0x000000, 1);
@@ -235,6 +250,10 @@ export default class BootScene extends Phaser.Scene {
     });
     Object.entries(this.cache.json.get('ranchers').sheets.sizes)
       .forEach(([size, { shadow }]) => makeOval(RANCHER_TEX.shadow(size), shadow));
+    Object.entries(this.cache.json.get('alpacas').sheets.sizes).forEach(([size, { shadow, criaShadow }]) => {
+      makeOval(ALPACA_TEX.shadow(size, false), shadow);
+      makeOval(ALPACA_TEX.shadow(size, true), criaShadow);
+    });
     makeOval(TITLE_TEX.alpacaShadow, this.cache.json.get('title').alpacas.shadow);
   }
 

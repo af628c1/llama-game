@@ -117,6 +117,66 @@ export const START = { coins: 50, seeds: { potato: 8 } };
 // With nothing left to plant, grow, sell or buy with, the store gives this many seeds away.
 export const GIFT_SEEDS = 5;
 
+// --- Alpacas ---------------------------------------------------------------------------
+// How the herd lives from day to day (state/HerdState.js, state/alpacas.js). What the
+// animals are like and how they breed is the genetics' business: genetics/config.js.
+
+// The alpacas' art: their sheets, every coat, and the things that go with them.
+export const ALPACAS_SPEC = 'assets/alpacas.json';
+
+// Moods run from 0 to 100, and are shown as five hearts.
+export const HERD = {
+  startMood: 30,
+  // The first time each day that one is petted it is this much happier, and more or less so
+  // for each point its docility is away from the average of 50.
+  petting: { mood: 6, perDocility: 0.1, min: 3, max: 10 },
+  // What a night does to their mood: hay in the trough, nothing to eat at all, no water, a
+  // shed nobody has swept, and a day on which nobody came to see them.
+  night: { hay: 2, hungry: -10, thirsty: -5, dung: -3, alone: -1 },
+
+  // They graze by day, out in the pen, unless it rains or is one of these seasons. Hay in the
+  // trough feeds the whole herd for a night, and makes the difference between getting by and
+  // being well fed: each night brings them this share of the way from how they were.
+  noGrazing: ['Winter'],
+  nightsToShow: 0.25,
+  startHay: 10,
+  hayCost: 5,
+  basinNights: 2, // how long a full basin lasts
+  dungAtMost: 2, // it piles up night by night, until someone clears it
+
+  // A fleece grows every night that they haven't gone hungry. The herd a game starts with has
+  // these many nights of it already, so that there is one to shear on the first day.
+  fleeceNights: 10,
+  halfFleeceNights: 4, // from here on it looks half grown
+  startFleeces: [10, 7, 4, 1],
+  grownAtDays: 90, // a cria until then, and not shorn
+};
+
+// What a fleece is worth. It weighs `kg` for an animal of average density, staple and size,
+// and a kilo of it brings `perKg` when it is as fine as `microns`: twice that for each
+// `halving` microns finer, half for each coarser. An unhappy herd's wool is poorer.
+export const WOOL = {
+  kg: 2.5,
+  average: { density: 50, stapleLength: 10, size: 65 },
+  perKg: 80,
+  microns: 25,
+  halving: 4,
+  mood: { worst: 0.8, best: 1.2 },
+  suri: 1.5,
+  // What wool is called, finest first: the first grade it is finer than `below` for.
+  grades: [
+    { name: 'Royal', below: 19.5 },
+    { name: 'Baby', below: 22.5 },
+    { name: 'Superfine', below: 26 },
+    { name: 'Medium', below: 30 },
+    { name: 'Coarse' },
+  ],
+};
+
+// The other families lend their studs. What they ask goes by what his own fleece is worth:
+// this share of it, in steps of 5 coins, and never less than the least.
+export const STUD_FEE = { share: 0.5, step: 5, least: 20 };
+
 // Interiors, by id, and the art pack file that describes each one. A spec's
 // `exteriorLink.building` says which building's door leads to it.
 export const INTERIORS = {

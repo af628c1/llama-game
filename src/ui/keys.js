@@ -18,6 +18,19 @@ export function onPress(scene, names, act) {
   });
 }
 
+// Runs `act` with the event of every key that goes down, and for as long as it is held down
+// over and over: for typing. The browser doesn't get to do anything of its own with those that
+// it would (looking for something on the page, or going back one).
+export function onType(scene, act) {
+  const handled = new WeakSet();
+  scene.input.keyboard.addCapture('BACKSPACE,QUOTES,FORWARD_SLASH');
+  scene.input.keyboard.on('keydown', (event) => {
+    if (handled.has(event)) return;
+    handled.add(event);
+    act(event);
+  });
+}
+
 // Follow whether keys are being held down: returns a function that says so for each name.
 export function watchKeys(scene, names) {
   const keys = scene.input.keyboard.addKeys(names.join(','), false);

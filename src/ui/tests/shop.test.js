@@ -4,8 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CALENDAR, CROPS, GIFT_SEEDS, START } from '../../config.js';
+import { CALENDAR, CROPS, GIFT_SEEDS, HERD, START } from '../../config.js';
 import GameState from '../../state/GameState.js';
+import { herdOf, shear } from '../../state/alpacas.js';
 import { PEOPLE } from '../../world/people.js';
 import ShopMenu from '../ShopMenu.js';
 
@@ -42,7 +43,7 @@ test('the shopkeeper introduces herself once', () => {
   const { state, shop, panel, names, words, press } = setUp({ met: false });
   shop.open('rosa');
   assert.equal(words(), hello);
-  assert.deepEqual(names(), ['Buy seeds', 'Sell crops', 'Goodbye']);
+  assert.deepEqual(names(), ['Buy', 'Sell crops', 'Sell wool', 'Goodbye']);
   assert.ok(state.people.hasMet('rosa'));
   press('Goodbye');
   assert.equal(panel.page, null, 'goodbye leaves nothing on the panel');
@@ -53,35 +54,38 @@ test('the shopkeeper introduces herself once', () => {
 test('buying takes the coins, gives the seed and stays on it', () => {
   const { state: { bag }, shop, panel, names, words, press, focused } = setUp({ coins: 85 });
   shop.open('rosa');
-  press('Buy seeds');
-  assert.deepEqual([names(), words(), panel.page.coins], [['Potato', 'Strawberry', 'Back'], trade.buy, 85]);
+  press('Buy');
+  assert.deepEqual([names(), words(), panel.page.coins], [['Potato', 'Strawberry', 'Hay bale', 'Back'], trade.buy, 85]);
   press('Strawberry');
   assert.deepEqual([bag.coins, bag.seedsOf('strawberry')], [45, 1]);
   assert.deepEqual([focused(), words(), panel.page.coins], ['Strawberry', trade.bought, 45]);
   assert.equal(panel.page.buttons[1].goods.count, 1);
 
-  // With too little for another strawberry the focus is on the way back, not on potatoes.
+  // With too little for another strawberry the focus is on the way back, not on something else.
   press();
-  assert.deepEqual([bag.coins, names()], [5, ['Potato x', 'Strawberry x', 'Back']]);
+  assert.deepEqual([bag.coins, names()], [5, ['Potato x', 'Strawberry x', 'Hay bale', 'Back']]);
+  assert.deepEqual([focused(), words()], ['Back', trade.bought]);
+  press('Hay bale');
+  assert.deepEqual([bag.coins, names()], [0, ['Potato x', 'Strawberry x', 'Hay bale x', 'Back']]);
   assert.deepEqual([focused(), words()], ['Back', trade.noCoins]);
   press();
-  assert.deepEqual([names()[0], words(), focused()], ['Buy seeds', trade.back, 'Buy seeds']);
+  assert.deepEqual([names()[0], words(), focused()], ['Buy', trade.back, 'Buy']);
 });
 
 test('what is left over does not go to something else by itself', () => {
   const { shop, press, focused, names, words } = setUp({ coins: 50 });
   shop.open('rosa');
-  press('Buy seeds');
+  press('Buy');
   press('Strawberry');
-  assert.deepEqual([names(), focused(), words()], [['Potato', 'Strawberry x', 'Back'], 'Back', trade.bought]);
+  assert.deepEqual([names(), focused(), words()], [['Potato', 'Strawberry x', 'Hay bale', 'Back'], 'Back', trade.bought]);
 });
 
 test('a seed that would not ripen in time says so', () => {
   const about = (day) => {
     const { shop, panel, press } = setUp({ firstDay: day - 1 });
     shop.open('rosa');
-    press('Buy seeds');
-    return panel.page.buttons.filter((b) => b.goods).map((b) => b.goods.about);
+    press('Buy');
+    return panel.page.buttons.filter((b) => b.goods && b.goods.item.seeds).map((b) => b.goods.about);
   };
   assert.deepEqual(about(1), ['ripe in 7 days', 'ripe in 9 days, then every 3']);
   const last = about(CALENDAR.daysPerSeason);
@@ -127,9 +131,9 @@ test('a button can be held down, but only for one kind of thing', () => {
   const { shop, panel, press } = setUp({ picked: { potato: 1, maca: 1 } });
   const held = () => panel.page.buttons.map(({ repeats }) => repeats);
   shop.open('rosa');
-  assert.deepEqual(held(), [undefined, undefined, undefined]);
-  press('Buy seeds');
-  assert.deepEqual(held(), ['buy potato', 'buy strawberry', undefined]);
+  assert.deepEqual(held(), [undefined, undefined, undefined, undefined]);
+  press('Buy');
+  assert.deepEqual(held(), ['buy potato', 'buy strawberry', 'buy hay', undefined]);
   press('Back');
   press('Sell crops');
   assert.deepEqual(held(), ['sell potato', 'sell maca', undefined, undefined]);
@@ -139,15 +143,57 @@ test('Esc goes back a page, and from the first one it is goodbye', () => {
   const { shop, panel, press, names, focused } = setUp();
   shop.open('rosa');
   assert.equal(panel.page.onCancel, undefined);
-  ['Buy seeds', 'Sell crops'].forEach((name) => {
+  ['Buy', 'Sell crops', 'Sell wool'].forEach((name) => {
     press(name);
     panel.page.onCancel();
-    assert.deepEqual([names()[0], focused()], ['Buy seeds', name]);
+    assert.deepEqual([names()[0], focused()], ['Buy', name]);
   });
 });
 
+test('hay goes to the shed', () => {
+  const { state: { bag, herd }, shop, panel, press, focused } = setUp({ coins: 3 * HERD.hayCost });
+  const had = herd.hay;
+  shop.open('rosa');
+  press('Buy');
+  press('Hay bale');
+  press();
+  assert.deepEqual([bag.coins, herd.hay, focused()], [HERD.hayCost, had + 2, 'Hay bale']);
+  assert.equal(panel.page.buttons.find(({ goods }) => goods && goods.item.hay).goods.count, had + 2);
+});
+
+test('fleeces sell one at a time, the dearest first, or all at once', () => {
+  const { state: { bag, herd }, shop, panel, names, words, press, focused } = setUp({ coins: 0 });
+  shop.open('rosa');
+  press('Sell wool');
+  assert.deepEqual([words(), names()], [trade.noWool, ['Back']]);
+  press();
+
+  const fleece = (from, grade, coins) => ({ from, colorKey: 'white', grade, kg: 2.5, coins });
+  herd.wool = [fleece('Nube', 'Coarse', 30), fleece('Inti', 'Royal', 200), fleece('Luna', 'Fine', 90)];
+  press('Sell wool');
+  const all = (coins) => `Sell everything: ${coins} coins`;
+  assert.deepEqual([names(), words()], [['Royal fleece', 'Fine fleece', 'Coarse fleece', all(320), 'Back'], trade.wool]);
+  assert.equal(panel.page.buttons[0].goods.about, '2.5 kg, from Inti');
+  press();
+  assert.deepEqual([bag.coins, focused(), words()], [200, 'Fine fleece', trade.soldWool]);
+  press(all(120));
+  assert.deepEqual([bag.coins, herd.wool, words(), names()], [320, [], trade.soldAll(120), ['Back']]);
+  press();
+  assert.equal(focused(), 'Sell wool');
+
+  // With many, the cheaper ones move up as the dearer are sold.
+  herd.wool = Array.from({ length: 7 }, (_, i) => fleece('Nube', `No ${i}`, 10 * i));
+  press();
+  assert.deepEqual(names().slice(0, -2), ['No 6 fleece', 'No 5 fleece', 'No 4 fleece', 'No 3 fleece', 'No 2 fleece']);
+  press();
+  assert.deepEqual(names().slice(0, -2).at(-1), 'No 1 fleece');
+});
+
 test('a rancher with nothing left is given seeds, once', () => {
-  const { state: { bag }, shop, words, panel } = setUp({ coins: 9, seeds: {} });
+  const { state, shop, words, panel } = setUp({ coins: 9, seeds: {} });
+  const { bag, herd } = state;
+  herdOf(state).forEach((id) => shear(state, id)); // the one that is ready at first
+  herd.wool = [];
   shop.open('rosa');
   assert.equal(words(), trade.gift(GIFT_SEEDS, 'Potato'));
   assert.deepEqual([bag.seedsOf('potato'), bag.coins, panel.page.speaker.mood], [GIFT_SEEDS, 9, 'happy']);

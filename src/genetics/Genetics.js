@@ -36,10 +36,10 @@ export const DEFAULT_HOOKS = {
 };
 
 export default class Genetics {
-  // An empty world. `seed` fixes everything random that will ever happen in it. `events`,
-  // `hooks` and `modifiers` can be handed in, to be shared with the game and to outlive
-  // this world when a saved one is loaded in its place.
-  constructor({ seed = 1, events = new Emitter(), hooks = {}, modifiers = new Modifiers() } = {}) {
+  // An empty world. `seed` fixes everything random that will ever happen in it, and `day` is
+  // the day it starts on. `events`, `hooks` and `modifiers` can be handed in, to be shared
+  // with the game and to outlive this world when a saved one is loaded in its place.
+  constructor({ seed = 1, day = 0, events = new Emitter(), hooks = {}, modifiers = new Modifiers() } = {}) {
     this.rng = new Rng(seed);
     this.events = events;
     this.modifiers = modifiers;
@@ -48,7 +48,7 @@ export default class Genetics {
       if (typeof hooks[name] !== 'function') hooks[name] = neutral;
     });
 
-    this.day = 0;
+    this.day = day;
     this.pedigree = new Pedigree();
     this.quipu = new Quipu(this);
     this.breeding = new Breeding(this);

@@ -1,8 +1,8 @@
-// The tool tray at the bottom of the screen: the hoe, the watering can and a pouch for each
-// crop in season with the seeds the rancher has of it, then any seeds left over from another
-// season, followed by what has been picked and not yet sold. Pick one up with the number
-// keys or a click. The wooden label on top says what is in hand or, when the rancher is
-// about to work on a crop, how that crop is doing.
+// The tool tray at the bottom of the screen: the hoe, the watering can, the shears and a pouch
+// for each crop in season with the seeds the rancher has of it, then any seeds left over from
+// another season, followed by what has been picked or shorn and not yet sold. Pick one up with
+// the number keys or a click. The wooden label on top says what is in hand or, when the rancher
+// is about to work on a crop or is with an alpaca, how that one is doing.
 //
 // Laid out in its own pixels inside a container, like the time and weather board it is cut
 // from; the HUD scene scales it by a whole number and pins it to the bottom of the screen.
@@ -13,6 +13,7 @@ import { cropsToSell } from '../state/trade.js';
 import { PANEL, panelHeight, panelTexture, panelWidthFor, slotTexture } from './boardArt.js';
 import { addItemIcon } from './itemIcon.js';
 import { days, ripeIn } from './cropText.js';
+import { woolText } from './alpacaText.js';
 import { ShadowText, hexColor, textWidth } from './pixelText.js';
 import TagLabel, { LABEL_H } from './TagLabel.js';
 
@@ -20,7 +21,7 @@ const SLOT = 26; // a 24px icon and its frame
 const GAP = 1;
 const ROWS = 28; // room for the slots, and a count that suits the frame (see panelRowsFor)
 const HEIGHT = panelHeight(ROWS);
-const PICKED = { left: 5, step: 19, countTop: 15 }; // the picked crops, after the slots
+const PICKED = { left: 5, step: 19, countTop: 15 }; // what there is to sell, after the slots
 const LABEL_TOP = 1 - LABEL_H; // the label overlaps the top log a little
 const MARGIN = 6; // from the bottom of the screen, as the time board is from the top
 const SEE_THROUGH = 0.3;
@@ -34,6 +35,7 @@ const COUNT = { color: '#4a2e18', outline: '#fbf0d8', right: 2, top: 14 }; // th
 const TOOLS = [
   { tool: 'hoe', about: 'Hoe · turns grass into soil' },
   { tool: 'watering_can', about: 'Watering can · every crop, every day' },
+  { tool: 'shears', about: 'Shears · for an alpaca with a full fleece' },
 ];
 
 function aboutItem({ about, seeds, count, inSeason }) {
@@ -67,7 +69,7 @@ export default class ToolTray {
     this.state = state;
     this.items = [];
     this.index = 0;
-    this.subject = null; // the crop the rancher is about to work on, if any
+    this.subject = ''; // what the label says of a crop or an alpaca, if there is one at hand
     this.view = { width: 0, height: 0, scale: 1 };
 
     this.root = scene.add.container(0, 0);
@@ -88,19 +90,24 @@ export default class ToolTray {
     this.state.player.held = tool ? { tool } : { seeds };
   }
 
-  // The plot the rancher is about to work on, or null.
-  lookAt(plot) {
-    this.subject = plot && plot.crop ? plot : null;
+  // What the rancher is about to turn to: an alpaca (as lookAt() in state/alpacas.js gives it)
+  // or a plot of soil, or null for either.
+  lookAt({ plot, alpaca }) {
+    if (alpaca) this.subject = `${alpaca.name} · ${woolText(alpaca)}`;
+    else this.subject = plot && plot.crop ? aboutCrop(plot) : '';
   }
 
   // Called every frame while the tray is up: redraw only what has changed.
   refresh() {
     const seeds = pouches(this.state);
-    const picked = cropsToSell(this.state);
-    const contents = JSON.stringify([seeds, picked]);
+    const toSell = [
+      ...cropsToSell(this.state).map(({ id, count }) => ({ item: { crop: id }, count })),
+      ...this.wool(),
+    ];
+    const contents = JSON.stringify([seeds, toSell]);
     if (contents !== this.contents) {
       this.contents = contents;
-      this.build(seeds, picked);
+      this.build(seeds, toSell);
     }
 
     // Seeds that no longer have a pouch are swapped for the hoe.
@@ -114,19 +121,25 @@ export default class ToolTray {
       this.slots.forEach((slot, i) => slot.setTexture(slotTexture(this.scene, SLOT, i === index ? 'held' : 'plain')));
     }
 
-    const label = this.subject ? aboutCrop(this.subject) : aboutItem(this.items[index]);
+    const label = this.subject || aboutItem(this.items[index]);
     if (label !== this.labelText) {
       this.labelText = label;
       this.showLabel(label);
     }
   }
 
-  build(seeds, picked) {
+  // The fleeces, in the colours of the last one shorn.
+  wool() {
+    const { wool } = this.state.herd;
+    return wool.length > 0 ? [{ item: { wool: wool.at(-1).colorKey }, count: wool.length }] : [];
+  }
+
+  build(seeds, toSell) {
     this.items = [...TOOLS, ...seeds];
     const { scene, root } = this;
     root.removeAll(true);
     const slotsWidth = this.items.length * (SLOT + GAP) - GAP;
-    const pickedWidth = picked.length ? PICKED.left + picked.length * PICKED.step : 0;
+    const pickedWidth = toSell.length ? PICKED.left + toSell.length * PICKED.step : 0;
     this.width = panelWidthFor(slotsWidth + pickedWidth + 16);
     let x = Math.floor((this.width - slotsWidth - pickedWidth) / 2);
 
@@ -154,8 +167,8 @@ export default class ToolTray {
     });
 
     x += PICKED.left - GAP;
-    picked.forEach(({ id, count }) => {
-      addItemIcon(scene, root, { crop: id }, x + 1, PANEL.top);
+    toSell.forEach(({ item, count }) => {
+      addItemIcon(scene, root, item, x + 1, PANEL.top);
       new ShadowText(scene, root, FONT)
         .setCentered(String(count), [x, x + PICKED.step - 2], PANEL.top + PICKED.countTop, INK.color, INK.shadow);
       x += PICKED.step;

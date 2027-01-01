@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { CALENDAR, CROPS, GIFT_SEEDS, START } from '../../config.js';
 import GameState from '../GameState.js';
 import { nightsToGrow } from '../FarmState.js';
+import { herdOf, shear } from '../alpacas.js';
 import {
   buySeed, canBuy, cropsToSell, cropsWorth, giveSeeds, goodsToday, isStuck, ripensInTime, sellAll, sellCrop,
 } from '../trade.js';
@@ -115,14 +116,16 @@ test('a crop is said to be ripe in time exactly when it would be', () => {
 test('a rancher with no way to go on is given seeds, and nobody else is', () => {
   CALENDAR.seasons.forEach((season) => {
     const state = newGame(FIRST_DAY[season]);
-    const { bag, farm, time } = state;
+    const { bag, farm, herd, time } = state;
     const [cheapest] = goodsToday(time);
     const broke = () => {
       bag.coins = CROPS[cheapest].seedCost - 1;
       bag.seeds = {};
       farm.picked = {};
       farm.plots = {};
+      herd.wool = [];
     };
+    herdOf(state).forEach((id) => shear(state, id)); // no wool for days to come
     broke();
     assert.ok(isStuck(state), season);
     const outOfSeason = Object.keys(CROPS).find((id) => !goodsToday(time).includes(id));
