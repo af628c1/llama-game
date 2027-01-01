@@ -3,20 +3,21 @@
 A 2D ranching game inspired by Stardew Valley, Harvest Moon, and Story of Seasons —
 except you're not a farmer, you're an **alpaca rancher**.
 
-This is **v0.12: the general store is open**. Hoe a patch of an open highland ranch, plant
-what the season allows, water it every day and pick it when it's ripe — or let it go dry and
-lose it — then sell it in town and buy seeds for more. Around the field are a cross-shaped
-dirt road, a **log-cabin farmhouse** you can walk into and sleep in, an open **run-in
-shelter** (the barn) with its alpaca shed inside, and a pond with a gravel bank. The road
-south leads to **town**: terraces, a plaza, shops, houses and a fairground around a stream,
-with **Rosa** behind the counter of the general store. A clock, a calendar and daily weather
-run in the top-right corner. The game saves itself as you play, and the menu in the top-left
-saves and loads it in two slots of your own. Behind the scenes the herd already exists —
-every alpaca with its genes, its pedigree and its pregnancies — though nothing of it is on
-screen yet. The ground, buildings, rooms and HUD come from the Andes-inspired art pack in
-`assets/`, and the crops, the tools, the town, the store and Rosa were drawn to match it.
-Alpacas you can see, the pen, chores and the rest of the town's people are coming next (see
-the roadmap below).
+This is **v0.13: choose your rancher**. The game opens on a main menu, where you start a new
+game as one of two ranchers or carry on with an old one. Hoe a patch of an open highland
+ranch, plant what the season allows, water it every day and pick it when it's ripe — or let
+it go dry and lose it — then sell it in town and buy seeds for more. Around the field are a
+cross-shaped dirt road, a **log-cabin farmhouse** you can walk into and sleep in, an open
+**run-in shelter** (the barn) with its alpaca shed inside, and a pond with a gravel bank.
+The road south leads to **town**: terraces, a plaza, shops, houses and a fairground around a
+stream, with **Rosa** behind the counter of the general store. A clock, a calendar and daily
+weather run in the top-right corner. The game saves itself as you play, and the menu in the
+top-left saves and loads it in two slots of your own. Behind the scenes the herd already
+exists — every alpaca with its genes, its pedigree and its pregnancies — though nothing of
+it is on screen yet. The ground, buildings, rooms and HUD come from the Andes-inspired art
+pack in `assets/`, and the ranchers, the crops, the tools, the town, the store, Rosa and the
+title screen were drawn to match it. Alpacas you can see, the pen, chores and the rest of
+the town's people are coming next (see the roadmap below).
 
 ## Play it
 
@@ -43,11 +44,12 @@ Then open **http://localhost:8000** in your browser.
 | Go to town and back | Walk off the south end of the ranch's road, or the north end of the town's |
 | Sleep        | Click the bed, or `E` beside it, then **Yes** |
 | Buy seeds, sell crops | Click Rosa, or `E` at her counter |
-| Answer, pick from a list | Click, or `W` `S` / Up Down and `E` / `Enter`. Hold to keep buying or selling. `Esc` goes back |
+| Answer, pick from a list | Click, or `WASD` / Arrows and `E` / `Enter`. Hold to keep buying or selling. `Esc` goes back |
 | Switch tool or seeds | The number keys, or click it in the tray |
 | Hoe, plant, water, pick, clear | Click a tile next to you, or `E` for the tile you're facing. Hold to keep going |
 | Menu         | The button in the top-left corner, or `Esc` |
 | Save / load  | Menu → **Save** or **Load** → pick a slot |
+| Back to the main menu | Menu → **Main menu**. The game is autosaved on the way |
 
 ## Farming
 
@@ -71,12 +73,20 @@ The first morning of a season it doesn't grow in kills a crop, ripe or not. Seed
 
 In brackets: what a seed costs, and what a picked crop sells for.
 
-To see another season without playing up to it, add **`?day=31`** to the URL: that starts
-a new game on Summer 1 (61 is Fall 1, 91 is Winter 1), with a few seeds for it. It isn't
-autosaved, so it leaves your own game alone.
+To see another season without playing up to it, add **`?day=31`** to the URL: that skips the
+main menu and starts on Summer 1 (61 is Fall 1, 91 is Winter 1), with a few seeds for it. It
+isn't autosaved, so it leaves your own game alone.
 
-## What's here (v0.12)
+## What's here (v0.13)
 
+- **The main menu.** The game opens on a title screen: the ranch below the snow peaks, with
+  smoke from the chimney, drifting clouds, a condor, and the ranchers out with two alpacas.
+  From there you **Continue** where you left off, start a **New game**, **Load** a slot, or
+  look up the **Controls**. It works with the mouse or the keys alone.
+- **Two ranchers to choose from**, the woman in the straw hat and the man in the chullo. Each
+  walks, hops, breathes and blinks in every direction, drawn once for outdoors and once,
+  bigger, for indoors. Your choice is saved with the game. A save from before there was one
+  asks when you load it.
 - **The general store.** Walk in at its door and up to the counter, where **Rosa** sells the
   season's seeds and buys what you've picked, one at a time or all at once. Each seed says
   how long it takes, and whether it's too late in the season for it to ripen. She has
@@ -136,13 +146,12 @@ autosaved, so it leaves your own game alone.
   picked, what's in hand, and the state of everything in the rooms — and loading puts all of
   it back. The game stands still while the menu is up. Saving over a slot and loading both
   ask first. Saves are kept by the browser, for the address the game is served from: another
-  browser, or another port, has its own slots. Saves from before there was farming, or a
-  store, still load.
+  browser, or another port, has its own slots. Saves from older versions still load.
 - **Autosave.** The game saves itself, in a slot of its own: at every door, every new
   morning, every hour on its clock, and when the page is closed, refreshed or left for
   another tab. So a crash costs about an hour of the rancher's day at most: 42 seconds.
-  When the page is opened again it asks whether to continue, load a slot or start a new
-  game, which then replaces the autosave. The autosave is also in the menu's **Load** list.
+  **Continue** on the main menu picks it up again; starting a new game replaces it. The
+  autosave is also in the menu's **Load** list.
 - **The herd's genetics (no screens yet).** Every alpaca has hidden genes: Mendelian coat
   colour and fleece type, eight heritable traits from fibre fineness to hardiness, and
   recessive defects that carriers pass on unseen. Crias are born of real meiosis, relatives
@@ -185,6 +194,11 @@ autosaved, so it leaves your own game alone.
   where they can be talked to; `assets/people.json` lists their art (a sprite, and a portrait
   in a few moods); and `src/world/people.js` has their names and every word they say. For
   another shopkeeper, add one to each and give them `"action": "trade"`.
+- **So are the ranchers.** `assets/ranchers.json` has their sheets: a row for each way they
+  face, a column for each step, breath and blink, and the same again at indoor size.
+  `RancherSprite` picks the frame, for the player and for the ones in the menus.
+- **The title screen is six layers** in `assets/title.json`, each 960 pixels wide and made to
+  repeat, so they fill a window of any shape. The nearer ones follow the mouse a little.
 - **Prices are data as well**: `seedCost` and `price` of each crop in `CROPS`, and what a new
   game starts with in `START`, both in `src/config.js`. A test checks that every crop pays,
   and that the ones that keep growing back pay more over a season.
@@ -209,7 +223,7 @@ autosaved, so it leaves your own game alone.
   may read animals only through `quipu.getPlayerView()`. Every number is in
   `src/genetics/config.js`, and everything random comes from one seeded generator, so a
   seed — or a saved game — fixes all that follows.
-- **Tests.** `npm test` runs the farming, trading, saving, genetics and map tests on Node's
+- **Tests.** `npm test` runs the farming, trading, menu, saving, genetics and map tests on Node's
   built-in test runner (Node 20 or newer; nothing to install). The town's check that the
   rancher can walk to every door, also with any one bridge closed, and that nothing blocks a
   path; the rooms', that every door leads in and out again and that everything and everyone
@@ -225,10 +239,9 @@ autosaved, so it leaves your own game alone.
 - **The ranch's layout is a text grid** in `src/world/ranchMap.js` — one letter per tile
   (`g` grass, `f` flowers, `d` dirt path, `b` bare ground, `v` gravel, `w` water). Edit the
   grid to reshape the ranch; buildings are placed by an anchor tile.
-- The rancher and signposts aren't in the art pack yet, so they are still drawn in code
-  (`BootScene`) as placeholders. Indoors the rancher is drawn at 2×, the size the
-  furniture was made for. The farm's art (`assets/farm/`), the store's room and the people
-  aren't from the pack either: they were drawn to match it.
+- The signposts aren't in the art pack yet, so they are still drawn in code (`BootScene`) as
+  placeholders. The farm's art (`assets/farm/`), the store's room, the people, the ranchers
+  and the title screen aren't from the pack either: they were drawn to match it.
 - Add **`?debug`** to the URL to see the collision boxes and door triggers (green).
 
 ### Making new things saveable
@@ -275,6 +288,8 @@ assets/
   shed_interior.json  # the shed's room, same format, plus per-state images
   store_interior.json # the general store's room, same format, plus who is in it
   people.json         # the people's sprites and portraits
+  ranchers.json       # the ranchers to choose from: how their sheets are laid out
+  title.json          # the title screen: its layers, and what moves on them
   time_weather_hud.json # the HUD board: art, fonts, text layout, events list
   farm.json           # soil, crops, produce and tools: files and how the sheets are laid out
   town.json           # the town's ground, buildings, decor and fences: sizes, solid parts
@@ -284,6 +299,8 @@ assets/
   interiors/shed/     # room, props, trough/basin/dung states, lantern, night tint
   interiors/store/    # room, counter, shelves, seed stand, sacks, the cat
   people/             # a sprite strip and a portrait strip each
+  ranchers/           # a sheet for outdoors, one for indoors and the portraits, each
+  title/              # the landscape's layers, clouds, condor, alpacas, logo, wooden buttons
   farm/               # soil, a sheet per crop, picked produce, tool icons, tile cursor
   town/               # ground/ (soft edges, walls, stairs), buildings/, decor/
   ui/hud/             # the board, weather icons, event icons, the coin
@@ -293,17 +310,18 @@ src/
   main.js             # Phaser config + scene registration
   config.js           # sizes, speeds, jump, fade, zoom rules, calendar, clock, weather, crops, prices, saves
   scenes/
-    BootScene.js      # loads the art pack; starts the clock; draws the placeholder rancher
+    BootScene.js      # loads the art and makes the game state; draws the signposts
+    TitleScene.js     # the picture behind the main menu
     OutdoorScene.js   # what the outdoor maps share: buildings, doors, roads, signs, camera
     RanchScene.js     # the ranch: its ground and the field
     TownScene.js      # the town: soft ground, decor, seasonal beds, names over the doors
     InteriorScene.js  # a room built from an interior spec; its people; what E and clicks do
-    HudScene.js       # the board, coins, tool tray, menu, questions, talk, fade and clock; save + load
+    HudScene.js       # the board, coins, tool tray, menu, questions, talk, fade and clock; new game, save + load
   state/
     GameState.js      # the whole state of a playthrough: the list of sections; nextDay()
     Section.js        # the short way to write a section; versions and migrations
     TimeState.js      # the day, the clock and the weather
-    PlayerState.js    # where the rancher is, and what is in their hand
+    PlayerState.js    # which rancher the player is, where they are, and what is in their hand
     WorldState.js     # the state of objects in rooms (trough full or empty...)
     FarmState.js      # tilled soil, crops, what's been picked, and the rules of farming
     BagState.js       # coins and seeds
@@ -322,15 +340,16 @@ src/
   save/
     SaveStore.js      # the save slots: the save file, written to and read from the browser
     SaveError.js      # what can go wrong saving or loading
-    tests/            # npm test
   ui/
     TimePanel.js      # the time and weather board
     CoinTag.js        # a number of coins on a wooden tag
     ToolTray.js       # tools, seeds and picked crops along the bottom
     ChoicePanel.js    # the panel that asks questions, shows the menu's pages and people talking
-    panelButtons.js   # its buttons: a label, a save slot's card, a row in a shop
+    panelButtons.js   # its buttons: a label, a plank, a save slot's card, a rancher, a row in a shop
+    nextButton.js     # which button the arrow keys go to next
+    keyRows.js        # the rows of the controls page: what it does, and the keys
     Speaker.js        # someone talking: portrait, name and words
-    SaveMenu.js       # the menu and the start page: the slots, "Overwrite?", "New game"
+    GameMenu.js       # the main menu and the menu during play: new game, slots, "Overwrite?"
     ShopMenu.js       # the pages at a shop's counter: buy seeds, sell crops
     MenuButton.js     # the menu button in the top-left corner
     Notice.js         # a few words that go away by themselves: "Autosaved"
@@ -342,7 +361,8 @@ src/
     pixelText.js      # shadowed, measured, wrapped text in the pack's bitmap fonts
     tests/            # npm test
   entities/
-    Player.js         # the rancher: movement, hop, feet hitbox, y-sort depth
+    Player.js         # the rancher the player controls: movement, hop, feet hitbox, y-sort depth
+    RancherSprite.js  # a rancher as drawn: which frame for what they're doing
     Person.js         # someone from the town, standing in their place
   world/
     ranchMap.js       # the ranch layout: tile grid, building + sign placements, roads, spawn
@@ -352,8 +372,12 @@ src/
     decor.js          # where decor and fences go, and which parts of them are solid
     people.js         # the town's people: their names and what they say, and when
     peopleArt.js      # texture keys for their art
+    rancherArt.js     # texture keys for the ranchers' art; which one the player has chosen
+    titleArt.js       # texture keys for the title screen's art
     PlaceTag.js       # the name that comes up over a door or a person
     TownLife.js       # smoke, glints, butterflies, the town hall's clock
+    smoke.js          # smoke from a chimney
+    Butterfly.js      # a butterfly on its rounds
     townArt.js        # texture keys for the town's art
     interiors.js      # cache/texture key naming for interior art; what's solid in a room
     Field.js          # draws the soil and crops, and the flourish when they're worked
@@ -382,6 +406,8 @@ src/
 - [x] 🌱 Farming: seasonal and regrowing crops, watering, picking
 - [ ] 🌧️ Weather you can see (rain, overcast light) — rain already waters the crops
 - [ ] 🗓️ Use the wall calendar
-- [ ] 🎨 Pixel-art rancher, alpacas and fences, with animations
+- [x] 🤠 Two ranchers to choose from
+- [x] 🏔️ A main menu
+- [ ] 🎨 Pixel-art alpacas and fences on the ranch, with animations
 - [ ] 🔊 Sound & music
 - [x] 💾 Save / load (two slots, and an autosave)

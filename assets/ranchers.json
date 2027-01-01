@@ -1,0 +1,59 @@
+{
+  "name": "ranchers",
+  "description": "The ranchers the player can choose from: how they look. Not from the art pack: drawn to match it. Same rules as manifest.json. src/entities/RancherSprite.js draws them.",
+  "version": "1.0.0",
+  "units": "pixels",
+  "sheets": {
+    "notes": "Every rancher has the same sheet twice, drawn for its size rather than scaled: 'outdoors' for the maps, 'indoors' for the rooms. Feet at the bottom middle. 'side' faces right, and is flipped to face left.",
+    "rows": [
+      "down",
+      "side",
+      "up"
+    ],
+    "columns": [
+      "standing",
+      "breathing in",
+      "eyes shut",
+      "left foot forward",
+      "feet passing",
+      "right foot forward",
+      "feet passing",
+      "in the air"
+    ],
+    "sizes": {
+      "outdoors": {
+        "frameSize": [20, 26],
+        "shadow": [12, 4]
+      },
+      "indoors": {
+        "frameSize": [32, 48],
+        "shadow": [22, 7]
+      }
+    },
+    "idle": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 2, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1],
+    "idleMs": 150,
+    "walk": [3, 4, 5, 6],
+    "walkMs": 110,
+    "hop": 7
+  },
+  "portraits": {
+    "frameSize": [54, 54],
+    "moods": {
+      "calm": 0,
+      "happy": 1,
+      "blink": 2
+    }
+  },
+  "ranchers": {
+    "female": {
+      "outdoors": "assets/ranchers/female_outdoors.png",
+      "indoors": "assets/ranchers/female_indoors.png",
+      "portrait": "assets/ranchers/female_portrait.png"
+    },
+    "male": {
+      "outdoors": "assets/ranchers/male_outdoors.png",
+      "indoors": "assets/ranchers/male_indoors.png",
+      "portrait": "assets/ranchers/male_portrait.png"
+    }
+  }
+}

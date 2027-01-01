@@ -2,7 +2,7 @@
 // under it, what they say next to it and, in a shop, how many coins the rancher has.
 
 import { PEOPLE_TEX } from '../world/peopleArt.js';
-import { INK, PANEL, pictureFrameTexture } from './boardArt.js';
+import { INK, PANEL, frameTexture } from './boardArt.js';
 import { ShadowText, wrapText } from './pixelText.js';
 import CoinTag from './CoinTag.js';
 import TagLabel, { LABEL_H } from './TagLabel.js';
@@ -30,7 +30,7 @@ export default class Speaker {
     this.sinceBlink = 0;
 
     this.portrait = scene.add.image(SIDE + FRAME, TOP + FRAME, PEOPLE_TEX.portrait(id), moods[mood]).setOrigin(0, 0);
-    const frame = scene.add.image(SIDE, TOP, pictureFrameTexture(scene, size)).setOrigin(0, 0);
+    const frame = scene.add.image(SIDE, TOP, frameTexture(scene, size)).setOrigin(0, 0);
     parent.add([this.portrait, frame]);
 
     const label = new TagLabel(scene);

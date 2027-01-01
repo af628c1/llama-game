@@ -10,7 +10,7 @@
 //
 // Room pixels are world pixels here: the room's top-left is the world's origin.
 
-import { INTERIORS, INTERIOR_CHARACTER, HOME_INTERIOR, PLAYER_SPEED, FADE } from '../config.js';
+import { INTERIORS, HOME_INTERIOR, FADE } from '../config.js';
 import { interiorKey, interiorTex, interiorStateTex, roomSolids } from '../world/interiors.js';
 import { boxFromRect, bodyOverlaps } from '../world/rects.js';
 import { PEOPLE } from '../world/people.js';
@@ -67,11 +67,7 @@ export default class InteriorScene extends Phaser.Scene {
 
     // Arrive just inside the way in — or, waking up, beside the bed.
     const { feet: [x, y], facing } = wake ? this.bedside() : spec.spawns.fromFarm;
-    this.player = new Player(this, x, y, {
-      scale: INTERIOR_CHARACTER.scale,
-      speed: PLAYER_SPEED * INTERIOR_CHARACTER.speedScale,
-      facing,
-    });
+    this.player = new Player(this, x, y, { indoors: true, facing });
     if (rancher) this.player.load(rancher, this.solids);
     this.physics.add.collider(this.player.feet, this.solids);
 

@@ -1,4 +1,4 @@
-// What the buttons on a ChoicePanel page look like. There are three kinds:
+// What the buttons on a ChoicePanel page look like. The kinds there are:
 //
 //   { label }                       a small wooden button with a word or two on it
 //   { card: { caption, lines } }    a wide one with one or two lines of text on it and a
@@ -7,10 +7,19 @@
 //                                   a row in a shop: an item (see ui/itemIcon.js) in a slot,
 //                                   its name, how many the rancher has, a small line about it
 //                                   (optional), and its price
+//   { sign: { name, about } }       a wide one that stands on the world instead of on a panel,
+//                                   with a small line under the name (optional): the title
+//                                   screen's
+//   { look: id }                    a rancher to choose: their portrait over the rancher
+//                                   themself, who smiles and sets off when in focus. The ones
+//                                   on a page stand next to each other
 //
 // drawButton() draws whichever kind it is given.
 
-import { INK, TAG, goodsTexture, tagTexture } from './boardArt.js';
+import { RANCHER_TEX } from '../world/rancherArt.js';
+import { TITLE_TEX } from '../world/titleArt.js';
+import RancherSprite from '../entities/RancherSprite.js';
+import { INK, TAG, frameTexture, goodsTexture, tagTexture } from './boardArt.js';
 import { ShadowText, fitText, textWidth } from './pixelText.js';
 import { HUD_TEX } from './TimePanel.js';
 import { addItemIcon } from './itemIcon.js';
@@ -18,8 +27,9 @@ import { addItemIcon } from './itemIcon.js';
 const FONT = 'kantu';
 const SMALL_FONT = 'kantu_small';
 export const ON_PANEL = { color: INK, shadow: '#d6bb8c' };
-const ON_WOOD = { color: '#fbf0d8', shadow: '#3d2412' };
+export const ON_WOOD = { color: '#fbf0d8', shadow: '#3d2412' };
 const FAINT_ON_WOOD = { color: '#dcb988', shadow: '#3d2412' };
+const ON_GREY = { color: '#cfc6bb', shadow: '#5d534a' };
 
 const LABEL_ROOM = 9; // how much wider a button is than the widest text that fits on it
 
@@ -40,13 +50,29 @@ const GOODS = {
   coin: { w: 9, right: 6, gap: 3 },
 };
 
+const SIGN = { low: { nameTop: 2 }, tall: { nameTop: 1, aboutTop: 13 } };
+
+const LOOK = {
+  w: 76,
+  gap: 6, // between one and the next
+  top: 7,
+  frame: 2, // of wood, around the portrait and the meadow under it
+  between: 3,
+  bottom: 8,
+  feet: 4, // from the meadow's lower edge
+  blink: { everyMs: 3600, forMs: 140 },
+};
+
+const DISABLED_ALPHA = 0.45;
+
 // The width small buttons need so that all of `labels` fit: at least the clock tag's.
 export const labelWidth = (scene, labels) => Math.max(
   TAG.w,
   ...labels.map((label) => textWidth(scene, FONT, label) + LABEL_ROOM),
 );
 
-function addWood(scene, parent, texture, x, top) {
+// An image with its top-left corner at (x, top).
+function addImage(scene, parent, texture, x, top) {
   const image = scene.add.image(x, top, texture).setOrigin(0, 0);
   parent.add(image);
   return image;
@@ -54,15 +80,14 @@ function addWood(scene, parent, texture, x, top) {
 
 // A line of text centered on wood that is w wide at x, exactly as the clock sits in its tag
 // on the board.
-function centeredLine(scene, parent, font, str, x, w, top) {
+function centeredLine(scene, parent, font, str, x, w, top, ink = ON_WOOD) {
   const fitted = fitText(scene, font, str, w - LABEL_ROOM);
-  return new ShadowText(scene, parent, font)
-    .setCentered(fitted, [x + 1, x + w - 3], top, ON_WOOD.color, ON_WOOD.shadow);
+  return new ShadowText(scene, parent, font).setCentered(fitted, [x + 1, x + w - 3], top, ink.color, ink.shadow);
 }
 
 function drawLabel(scene, parent, { label }, { pageW, top, labelW: w }) {
   const x = Math.floor((pageW - w) / 2);
-  const wood = addWood(scene, parent, tagTexture(scene, w, TAG.h), x, top);
+  const wood = addImage(scene, parent, tagTexture(scene, w, TAG.h), x, top);
   return { wood, parts: [centeredLine(scene, parent, FONT, label, x, w, top - 1)], x, top, w, h: TAG.h };
 }
 
@@ -71,7 +96,7 @@ function drawCard(scene, parent, { card: { caption, lines } }, { pageW, top: cap
   const x = Math.floor((pageW - w) / 2);
   const top = captionTop + captionH;
   const parts = [new ShadowText(scene, parent, SMALL_FONT).set(caption, x + 1, captionTop, ON_PANEL.color, ON_PANEL.shadow)];
-  const wood = addWood(scene, parent, tagTexture(scene, w, h), x, top);
+  const wood = addImage(scene, parent, tagTexture(scene, w, h), x, top);
   if (lines.length === 1) {
     parts.push(centeredLine(scene, parent, FONT, lines[0], x, w, top + oneLineTop));
   } else {
@@ -86,7 +111,7 @@ function drawGoods(scene, parent, { goods: { item, name, count, about, price } }
   const { side, textLeft, coin } = GOODS;
   const w = pageW - 2 * side;
   const x = side;
-  const wood = addWood(scene, parent, goodsTexture(scene, w, h), x, top);
+  const wood = addImage(scene, parent, goodsTexture(scene, w, h), x, top);
 
   const parts = addItemIcon(scene, parent, item, x + 1, top + 1);
   const write = (font) => new ShadowText(scene, parent, font);
@@ -101,17 +126,73 @@ function drawGoods(scene, parent, { goods: { item, name, count, about, price } }
 
   const coinX = x + w - coin.right - coin.w;
   const priceTop = top + Math.floor((h - GOODS.oneLine.h) / 2) + GOODS.oneLine.nameTop;
-  parts.push(addWood(scene, parent, HUD_TEX.coin, coinX, top + Math.floor((h - 1 - coin.w) / 2)));
+  parts.push(addImage(scene, parent, HUD_TEX.coin, coinX, top + Math.floor((h - 1 - coin.w) / 2)));
   parts.push(write(FONT).setRight(String(price), coinX - coin.gap, priceTop, ON_WOOD.color, ON_WOOD.shadow));
   return { wood, parts, x, top, w, h };
 }
 
+// One that can't be picked is on weathered wood: it has the sky behind it, not a panel, so
+// it can't just be made faint.
+function drawSign(scene, parent, { sign: { name, about }, disabled }, { pageW, top, i }) {
+  const height = about ? 'tall' : 'low';
+  const { nameTop, aboutTop } = SIGN[height];
+  const { frameSize: [w, h], grains } = scene.cache.json.get('title').planks[height];
+  const x = Math.floor((pageW - w) / 2);
+  const wood = addImage(scene, parent, TITLE_TEX.plank(height), x, top);
+  wood.setFrame((i % grains) + (disabled ? grains : 0));
+  const ink = disabled ? ON_GREY : ON_WOOD;
+  centeredLine(scene, parent, FONT, name, x, w, top + nameTop, ink);
+  if (about) centeredLine(scene, parent, SMALL_FONT, about, x, w, top + aboutTop, ink);
+  return { wood, x, top, w, h };
+}
+
+function drawLook(scene, parent, { look: id }, { pageW, top, inRow: [nth, of] }) {
+  const { w, gap, frame, between, feet, blink } = LOOK;
+  const { frameSize: [size], moods } = scene.cache.json.get('ranchers').portraits;
+  const { size: [, meadowH] } = scene.cache.json.get('title').backdrop; // as wide as the portrait
+  const h = LOOK.top + size + between + meadowH + 4 * frame + LOOK.bottom;
+  const x = Math.floor((pageW - of * w - (of - 1) * gap) / 2) + nth * (w + gap);
+  const wood = addImage(scene, parent, tagTexture(scene, w, h), x, top);
+
+  const left = x + Math.floor((w - 1 - size) / 2);
+  const portraitTop = top + LOOK.top + frame;
+  const portrait = addImage(scene, parent, RANCHER_TEX.portrait(id), left, portraitTop);
+  const meadowTop = portraitTop + size + 2 * frame + between;
+  const meadow = addImage(scene, parent, TITLE_TEX.backdrop, left, meadowTop);
+  const [footX, footY] = [left + size / 2, meadowTop + meadowH - feet];
+  const shadow = scene.add.image(footX, footY + 2, RANCHER_TEX.shadow('indoors')).setOrigin(0.5, 1).setAlpha(0.25);
+  const rancher = new RancherSprite(scene, footX, footY, id, 'indoors');
+  parent.add([shadow, rancher.art]);
+  const frames = [[size, portraitTop], [meadowH, meadowTop]].map(([height, y]) => (
+    addImage(scene, parent, frameTexture(scene, size, height), left - frame, y - frame)
+  ));
+  const light = addImage(scene, parent, frameTexture(scene, w - 1, h - 1, 'lit'), x - 2, top - 2);
+
+  let elapsed = 0;
+  const update = (delta, inFocus) => {
+    elapsed = (elapsed + delta) % blink.everyMs;
+    const calm = elapsed > blink.everyMs - blink.forMs ? 'blink' : 'calm';
+    portrait.setFrame(moods[inFocus ? 'happy' : calm]);
+    rancher.update(delta, { walking: inFocus });
+    light.setVisible(inFocus);
+  };
+  return { wood, parts: [portrait, meadow, rancher.art, ...frames], x, top, w, h, update, lit: true };
+}
+
 // Draw a button into the container `parent`, on a page `pageW` wide, with its upper edge
-// (caption included) at `top`; `labelW` is how wide the small ones are. Returns the `wood`
-// to click on, the `parts` that lie on it, and where the wood is: { x, top, w, h }.
-export function drawButton(scene, parent, button, { pageW, top, labelW }) {
+// (caption included) at `top`. It is the page's `i`th; `labelW` is how wide the small ones
+// are, and `inRow` [which, of how many] for the ones that stand next to each other. Returns
+//   wood            to click on
+//   x, top, w, h    where the wood is
+//   update          for a button that moves: call it every frame with (delta, inFocus)
+//   lit             true if it shows by itself that it is in focus, with no arrow next to it
+export function drawButton(scene, parent, button, place) {
   let draw = drawLabel;
   if (button.card) draw = drawCard;
   else if (button.goods) draw = drawGoods;
-  return draw(scene, parent, button, { pageW, top, labelW });
+  else if (button.sign) draw = drawSign;
+  else if (button.look) draw = drawLook;
+  const drawn = draw(scene, parent, button, place);
+  if (button.disabled && drawn.parts) [drawn.wood, ...drawn.parts].forEach((part) => part.setAlpha(DISABLED_ALPHA));
+  return drawn;
 }

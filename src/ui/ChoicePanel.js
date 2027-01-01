@@ -14,8 +14,12 @@
 //   title     the line of text at the top
 //   speaker   someone talking there instead, on a wider panel: see ui/Speaker.js
 //   coins     how many coins the rancher has, shown next to the speaker (optional)
-//   buttons   top to bottom. How one looks is up to its `label`, `card` or `goods`: see
-//             ui/panelButtons.js. What it does:
+//   logo      a picture there instead, by its texture key, and no panel behind the page: the
+//             title screen's
+//   rows      what the keys do, under the title, on a wider panel: see ui/keyRows.js (optional)
+//   buttons   top to bottom, but for the ranchers, who stand next to each other. How one looks
+//             is up to its `label`, `card`, `goods`, `sign` or `look`: see ui/panelButtons.js.
+//             What it does:
 //               onPick     runs when it is picked (optional)
 //               disabled   true if it can't be
 //               repeats    a name, for a button that is picked over and over while it is held
@@ -25,31 +29,37 @@
 //   onCancel  what Esc does instead of just closing the panel (optional)
 //   stay      true for a page that must be answered: it can't be closed, only picked from
 //
-// Pick with the mouse, or with Up/Down and Enter or E. A click that misses the panel closes
-// it. Everything is laid out in panel pixels inside a container that the HUD scene scales by
-// a whole number and centers; the panel is made as tall as the page needs.
+// Pick with the mouse, or with the arrow keys or WASD and Enter or E. A click that misses the
+// panel closes it. Everything is laid out in panel pixels inside a container that the HUD
+// scene scales by a whole number and centers; the panel is made as tall as the page needs.
 
 import {
-  PANEL, ARROW, panelRowsFor, panelHeight, panelTexture, panelWidthFor, arrowTexture,
+  PANEL, ARROW, LOOSE_ARROW, panelRowsFor, panelHeight, panelTexture, panelWidthFor, arrowTexture,
+  looseArrowTexture,
 } from './boardArt.js';
 import { ShadowText, fitText } from './pixelText.js';
 import { ON_PANEL, drawButton, labelWidth } from './panelButtons.js';
+import { drawKeyRows } from './keyRows.js';
 import { onPress, watchKeys } from './keys.js';
+import { nextButton } from './nextButton.js';
 import Speaker from './Speaker.js';
+import TagLabel, { LABEL_H } from './TagLabel.js';
 
-export const TALK_WIDTH = panelWidthFor(250); // of a page with someone talking
+export const TALK_WIDTH = panelWidthFor(250); // of a page with someone talking, or with keys
 const SIDE = 8; // the title and the note stay this far from the edges
 const TITLE_TOP = 19;
 const BUTTONS_TOP = 36; // under a title...
-const SPEAKER_GAP = 6; // ...or this far under a speaker
+const SPEAKER_GAP = 6; // ...or this far under a speaker...
+const LOGO_GAP = 9; // ...or under a logo
+const ROWS_GAP = 4; // over and under the rows
 const BUTTON_GAP = 3;
 const ARROW_GAP = 3;
 const NOTE = { gap: 2, h: 10 };
+const HIGH = 0.2; // how much of the room around a page with a logo is above it: half is centered
 
 const FONT = 'kantu';
 const SMALL_FONT = 'kantu_small';
 const UNFOCUSED_TINT = 0xd9d2c6;
-const DISABLED_ALPHA = 0.45;
 
 const PICK_KEYS = ['ENTER', 'E'];
 const HOLD = { afterMs: 400, everyMs: 90 }; // a held button repeats after a moment, then this often
@@ -83,8 +93,9 @@ export default class ChoicePanel {
     this.arrow = scene.add.image(0, 0, arrowTexture(scene)).setOrigin(0, 0);
     this.root.add([this.frame, this.contents, this.arrow]);
 
-    onPress(scene, ['UP', 'W'], () => this.isOpen && this.moveFocus(-1));
-    onPress(scene, ['DOWN', 'S'], () => this.isOpen && this.moveFocus(1));
+    [
+      [['UP', 'W'], 'up'], [['DOWN', 'S'], 'down'], [['LEFT', 'A'], 'left'], [['RIGHT', 'D'], 'right'],
+    ].forEach(([keys, way]) => onPress(scene, keys, () => this.isOpen && this.moveFocus(way)));
     const isDown = watchKeys(scene, PICK_KEYS);
     onPress(scene, PICK_KEYS, (key) => this.isOpen && this.press(this.focus, () => isDown(key)));
     // A key let go while another window has the keyboard is never reported, so nothing stays
@@ -97,7 +108,7 @@ export default class ChoicePanel {
     this.page = page;
     this.isOpen = true;
     this.contents.removeAll(true);
-    this.width = page.speaker ? TALK_WIDTH : PANEL.width;
+    this.width = page.speaker || page.rows ? TALK_WIDTH : PANEL.width;
 
     const { scene, contents, width } = this;
     const box = [SIDE, width - SIDE - 1]; // where the title and the note are centered
@@ -106,19 +117,24 @@ export default class ChoicePanel {
     if (page.speaker) {
       this.speaker = new Speaker(scene, contents, page.speaker, page.coins, width);
       y = this.speaker.bottom + SPEAKER_GAP;
+    } else if (page.logo) {
+      const logo = scene.add.image(0, 0, page.logo).setOrigin(0, 0);
+      contents.add(logo.setX(Math.floor((width - logo.width) / 2)));
+      y = logo.height + LOGO_GAP;
     } else {
       new ShadowText(scene, contents, FONT)
         .setCentered(page.title, box, TITLE_TOP, ON_PANEL.color, ON_PANEL.shadow);
     }
+    if (page.rows) y = drawKeyRows(scene, contents, page.rows, y + ROWS_GAP) + ROWS_GAP;
 
     const labelW = labelWidth(scene, page.buttons.filter(({ label }) => label).map(({ label }) => label));
+    const looks = page.buttons.filter(({ look }) => look);
     this.buttons = page.buttons.map((button, i) => {
-      const drawn = drawButton(scene, contents, button, { pageW: width, top: y, labelW });
-      y = drawn.top + drawn.h + BUTTON_GAP;
-      const { wood, parts } = drawn;
-      if (button.disabled) {
-        [wood, ...parts].forEach((part) => part.setAlpha(DISABLED_ALPHA));
-      } else {
+      const inRow = button.look ? [looks.indexOf(button), looks.length] : [0, 1];
+      const drawn = drawButton(scene, contents, button, { pageW: width, top: y, i, labelW, inRow });
+      if (inRow[0] === inRow[1] - 1) y = drawn.top + drawn.h + BUTTON_GAP;
+      const { wood } = drawn;
+      if (!button.disabled) {
         wood.setInteractive({ useHandCursor: true });
         wood.on('pointerover', () => this.setFocus(i));
         wood.on('pointerdown', (pointer, px, py, event) => {
@@ -132,16 +148,30 @@ export default class ChoicePanel {
     let bottom = y - BUTTON_GAP;
     if (page.note) {
       const note = fitText(scene, SMALL_FONT, page.note, box[1] - box[0] + 1);
-      new ShadowText(scene, contents, SMALL_FONT)
-        .setCentered(note, box, bottom + NOTE.gap, ON_PANEL.color, ON_PANEL.shadow);
-      bottom += NOTE.gap + NOTE.h;
+      if (page.logo) {
+        const label = new TagLabel(scene);
+        label.set(note);
+        label.root.setPosition(Math.floor((width - label.width) / 2), y);
+        contents.add(label.root);
+        bottom = y + LABEL_H;
+      } else {
+        new ShadowText(scene, contents, SMALL_FONT)
+          .setCentered(note, box, bottom + NOTE.gap, ON_PANEL.color, ON_PANEL.shadow);
+        bottom += NOTE.gap + NOTE.h;
+      }
     }
 
-    // As tall as the page needs.
-    const rows = panelRowsFor(bottom);
-    this.height = panelHeight(rows);
-    this.frame.setTexture(panelTexture(scene, rows, width));
-    this.frame.input.hitArea.setSize(width, this.height);
+    // The panel, as tall as the page needs.
+    this.frame.setVisible(!page.logo);
+    if (page.logo) {
+      this.height = bottom;
+    } else {
+      const rows = panelRowsFor(bottom);
+      this.height = panelHeight(rows);
+      this.frame.setTexture(panelTexture(scene, rows, width));
+      this.frame.input.hitArea.setSize(width, this.height);
+    }
+    this.arrow.setTexture(page.logo ? looseArrowTexture(scene) : arrowTexture(scene));
 
     const firstEnabled = page.buttons.findIndex((button) => !button.disabled);
     this.setFocus(this.canFocus(page.focus) ? page.focus : firstEnabled);
@@ -153,14 +183,18 @@ export default class ChoicePanel {
     if (this.isOnFocus(scene.input.activePointer)) scene.input.manager.setCursor(this.buttons[this.focus].wood.input);
   }
 
-  // Called every frame: the speaker blinks, and a button held down is picked again.
+  // Called every frame: whoever is on the page moves, and a button held down is picked again.
   update(delta) {
+    if (!this.isOpen) {
+      this.held = null;
+      return;
+    }
     if (this.speaker) this.speaker.update(delta);
+    this.buttons.forEach((button, i) => button.update && button.update(delta, i === this.focus));
 
     const { held } = this;
     if (!held) return;
-    const same = this.isOpen && this.canFocus(this.focus)
-      && this.page.buttons[this.focus].repeats === held.name;
+    const same = this.canFocus(this.focus) && this.page.buttons[this.focus].repeats === held.name;
     if (!same || !held.isDown()) {
       this.held = null;
       return;
@@ -178,24 +212,21 @@ export default class ChoicePanel {
   setFocus(i) {
     this.focus = i;
     const focused = this.buttons[i];
-    this.arrow.setVisible(Boolean(focused));
+    this.arrow.setVisible(Boolean(focused) && !focused.lit);
     if (focused) {
+      const { w, h } = this.page.logo ? LOOSE_ARROW : ARROW;
       this.arrow.setPosition(
-        focused.x - ARROW_GAP - ARROW.w,
-        focused.top + Math.floor((focused.h - 1 - ARROW.h) / 2),
+        focused.x - ARROW_GAP - w,
+        focused.top + Math.floor((focused.h - 1 - h) / 2),
       );
     }
     this.buttons.forEach(({ wood }, b) => wood.setTint(b === i ? 0xffffff : UNFOCUSED_TINT));
   }
 
-  // Up or down to the next button that can be picked, stopping at the ends.
-  moveFocus(step) {
-    for (let i = this.focus + step; i >= 0 && i < this.buttons.length; i += step) {
-      if (this.canFocus(i)) {
-        this.setFocus(i);
-        return;
-      }
-    }
+  // To the next button that way ('up', 'down', 'left' or 'right'), if there is one.
+  moveFocus(way) {
+    const i = nextButton(this.buttons, this.focus, way, (b) => this.canFocus(b));
+    if (i >= 0) this.setFocus(i);
   }
 
   // Is the pointer on the focused button?
@@ -244,15 +275,16 @@ export default class ChoicePanel {
     this.scene.input.setDefaultCursor('default');
   }
 
-  // Center in a view of the given size, in screen pixels. Called with nothing, it centers
-  // again in the same view (the panel's size changes from page to page).
+  // Center in a view of the given size, in screen pixels; a page with a logo goes higher up.
+  // Called with nothing, it centers again in the same view (the panel's size changes from
+  // page to page).
   place(viewWidth = this.view.width, viewHeight = this.view.height, scale = this.view.scale) {
     this.view = { width: viewWidth, height: viewHeight, scale };
     this.backdrop.setSize(viewWidth, viewHeight);
     this.root.setScale(scale);
     this.root.setPosition(
       Math.round((viewWidth - this.width * scale) / 2),
-      Math.round((viewHeight - this.height * scale) / 2),
+      Math.round((viewHeight - this.height * scale) * (this.page && this.page.logo ? HIGH : 0.5)),
     );
   }
 }

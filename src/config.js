@@ -22,8 +22,8 @@ export const PLAYER_SPEED = 90;
 export const JUMP = { height: 10, durationMs: 380, bufferMs: 120 };
 
 // Going through a door: fade to black, hold a beat, fade back in (milliseconds).
-// A night's sleep stays black a little longer.
-export const FADE = { outMs: 220, holdMs: 160, inMs: 260, sleepHoldMs: 700 };
+// A night's sleep stays black a little longer, and the title screen comes up more slowly.
+export const FADE = { outMs: 220, holdMs: 160, inMs: 260, sleepHoldMs: 700, openMs: 700 };
 
 // --- Time and weather ------------------------------------------------------------------
 // These are the game's rules. The HUD pack (assets/time_weather_hud.json) ships its own
@@ -70,6 +70,10 @@ export const HOME_INTERIOR = 'cabin';
 // The town's art: its ground, buildings and decor; and its people.
 export const TOWN_SPEC = 'assets/town.json';
 export const PEOPLE_SPEC = 'assets/people.json';
+
+// The ranchers the player can choose from, and the picture behind the main menu.
+export const RANCHERS_SPEC = 'assets/ranchers.json';
+export const TITLE_SPEC = 'assets/title.json';
 
 // A coin, for prices and for what the rancher has.
 export const COIN_IMAGE = 'assets/ui/hud/coin.png';
@@ -134,9 +138,9 @@ export const SAVE = {
   format: 1,
 };
 
-// Interior art is drawn for a rancher about one tile wide and 1.4 tall — twice the size
-// of the outdoor placeholder — so indoors the rancher is drawn at 2x. Walking speed is
-// raised with them, a little less than in proportion so small rooms don't feel frantic.
+// Interior art is drawn for a rancher about one tile wide and 1.4 tall: twice the size they
+// are outdoors, so indoors they have a bigger sheet. Walking speed is raised with them, a
+// little less than in proportion so small rooms don't feel frantic.
 export const INTERIOR_CHARACTER = { scale: 2, speedScale: 1.5 };
 
 // Pixel art must be scaled by whole numbers only. Pick the largest integer zoom (within
@@ -154,30 +158,18 @@ export function pickUiScale(viewW, viewH) {
   return Math.min(4, Math.max(1, Math.floor(Math.min(viewW / 480, viewH / 320))));
 }
 
-// Palette for the few things still drawn in code (the rancher and the signposts). Woods
-// are taken from the art pack's palette so they sit naturally next to the buildings.
+// Palette for the signposts, which are still drawn in code. The woods are taken from the
+// art pack's palette so they sit naturally next to the buildings.
 export const COLORS = {
   wood: 0xb07a3e,
   woodLight: 0xc48f52,
   woodDark: 0x8a5d2c,
   woodSeam: 0x5a3619,
-
-  skin: 0xf0c9a0,
-  skinShade: 0xd9ad84,
-  shirt: 0x2e6f9e,
-  shirtDark: 0x245a81,
-  pants: 0x3a3f4b,
-  pantsDark: 0x2c303a,
-  hat: 0x8b5a2b,
-  hatDark: 0x6d451f,
-  outline: 0x23314a,
 };
 
 // Texture keys for the code-drawn sprites. Terrain and building textures are keyed by
 // their manifest ids ('grass', 'water', 'cabin', 'run_in_shelter', ...).
 export const TEX = {
   sign: 'sign',
-  player: 'player',
-  shadow: 'shadow',
   speck: 'speck',
 };

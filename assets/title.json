@@ -1,0 +1,68 @@
+{
+  "name": "title",
+  "version": "1.0.0",
+  "units": "pixels",
+  "description": "The picture behind the main menu. Not from the art pack: drawn to match it, with the pack's cabin and the town's trees and flowers in it. src/scenes/TitleScene.js puts it together.",
+  "notes": "Everything is placed from the middle of the bottom edge of the window: 'up' is how far a layer's bottom edge is above it, and 'at' is [across, up], of someone's feet, a cloud's foot or the middle of anything else.",
+  "logo": { "file": "assets/title/logo.png", "size": [189, 87] },
+  "planks": {
+    "notes": "The main menu's buttons: low ones for a name, in a few grains, and a tall one with room for a small line under it. The second row is for one that can't be picked.",
+    "low": { "file": "assets/title/planks.png", "frameSize": [152, 20], "grains": 3 },
+    "tall": { "file": "assets/title/planks_tall.png", "frameSize": [152, 29], "grains": 1 }
+  },
+  "backdrop": { "file": "assets/title/backdrop.png", "size": [54, 52], "notes": "A piece of the meadow for the ranchers to stand in while the player chooses one." },
+  "skyColor": "#4797c7",
+  "layers": {
+    "notes": "Back to front. Each repeats across every `size[0]` pixels, with its middle in the middle of the window. 'sway' is how far it moves, at most, as the mouse goes from side to side. The clouds and the condor are in front of the sky.",
+    "list": [
+      { "id": "sky", "file": "assets/title/sky.png", "size": [960, 250], "up": 80, "sway": 0 },
+      { "id": "peaks", "file": "assets/title/peaks.png", "size": [960, 190], "up": 105, "sway": 1 },
+      { "id": "foothills", "file": "assets/title/foothills.png", "size": [960, 144], "up": 92, "sway": 2 },
+      { "id": "terraces", "file": "assets/title/terraces.png", "size": [960, 130], "up": 62, "sway": 3 },
+      { "id": "ranch", "file": "assets/title/ranch.png", "size": [960, 196], "up": 0, "sway": 4 },
+      { "id": "meadow", "file": "assets/title/meadow.png", "size": [960, 100], "up": 0, "sway": 7 }
+    ]
+  },
+  "clouds": {
+    "notes": "'at' is where a cloud is at first, 'speed' its pixels a second to the right.",
+    "files": {
+      "big": "assets/title/cloud_big.png",
+      "middle": "assets/title/cloud_middle.png",
+      "small": "assets/title/cloud_small.png",
+      "wisp": "assets/title/cloud_wisp.png"
+    },
+    "list": [
+      { "cloud": "big", "at": [-235, 262], "speed": 2.2 },
+      { "cloud": "middle", "at": [180, 276], "speed": 2.8 },
+      { "cloud": "small", "at": [104, 234], "speed": 1.7 },
+      { "cloud": "wisp", "at": [285, 226], "speed": 1.3 },
+      { "cloud": "middle", "at": [440, 250], "speed": 2.0 },
+      { "cloud": "small", "at": [-395, 244], "speed": 1.7 }
+    ]
+  },
+  "condor": { "file": "assets/title/condor.png", "frameSize": [23, 7], "frames": [ "gliding", "wings down" ], "at": [-420, 296], "speed": 19 },
+  "smoke": {
+    "at": [227, 171],
+    "layer": "ranch",
+    "notes": "From the cabin's chimney. The puffs are the town's."
+  },
+  "butterflies": {
+    "at": [
+      [-264, 44],
+      [272, 42]
+    ],
+    "layer": "meadow",
+    "notes": "The flowers they fly around. They are the town's too."
+  },
+  "alpacas": { "file": "assets/title/alpacas.png", "frameSize": [54, 54], "shadow": [36, 8], "rows": [ "white", "caramel" ], "columns": [ "at rest", "breathing in", "eyes shut", "chewing", "an ear flicks" ], "idle": [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 3, 3, 0, 0, 3, 3, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 4, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0], "idleMs": 130, "notes": "Facing right, looking at the player; feet at the bottom middle." },
+  "cast": {
+    "layer": "meadow",
+    "notes": "Who stands there. 'flip' turns an alpaca to the left.",
+    "list": [
+      { "alpaca": "white", "at": [-176, 30] },
+      { "rancher": "female", "at": [-134, 24] },
+      { "rancher": "male", "at": [120, 24] },
+      { "alpaca": "caramel", "at": [166, 28], "flip": true }
+    ]
+  }
+}
