@@ -6,11 +6,11 @@
 import { CALENDAR, CLOCK, WEATHER } from '../config.js';
 import { isCount } from './Section.js';
 
-const DAYS_PER_YEAR = CALENDAR.seasons.length * CALENDAR.daysPerSeason;
+export const DAYS_PER_YEAR = CALENDAR.seasons.length * CALENDAR.daysPerSeason;
 
 // A small seeded random number generator (mulberry32): the same seed always gives the
 // same number in [0, 1).
-function seededRandom(seed) {
+export function seededRandom(seed) {
   let t = (seed + 0x6d2b79f5) >>> 0;
   t = Math.imul(t ^ (t >>> 15), t | 1);
   t ^= t + Math.imul(t ^ (t >>> 7), t | 61);

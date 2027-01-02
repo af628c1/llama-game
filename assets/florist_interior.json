@@ -1,0 +1,201 @@
+{
+  "name": "florist_interior",
+  "placeName": "Flower shop",
+  "description": "Inside of the flower shop (assets/town/buildings/flower_shop.png). Not from the art pack: drawn to match it. Same palette, 32px grid and rules as cabin_interior.json.",
+  "version": "1.0.0",
+  "units": "pixels",
+  "tileSize": 32,
+  "coords": "ROOM pixel coords: origin = top-left of room_base.png. Rects are [x0, y0, x1, y1] inclusive. Sprites are drawn with their top-left at 'pos'.",
+  "art": {
+    "scaleMode": "nearest",
+    "comment": "Smoothing off, integer zoom only (same as manifest.json). Sprites are transparent RGBA; contact shadows are baked in as semi-transparent pixels.",
+    "sceneClearColor": "#1b1714",
+    "intendedCharacterScale": "Same as the cabin: a person is ~1 tile wide, ~1.4 tiles tall."
+  },
+  "room": {
+    "file": "assets/interiors/florist/room_base.png",
+    "size": [288, 256],
+    "sizeTiles": [9, 8],
+    "floorRect": [32, 64, 255, 223],
+    "floorTiles": {
+      "originTile": [1, 2],
+      "sizeTiles": [7, 5]
+    },
+    "notes": "White plaster over green boards, pale flagstones with moss in the joints, window and glasshouse wall (day view), doorway with stone step. Transparent outside the walls."
+  },
+  "drawOrder": ["base", "nightOverlay", "floorDecal", "wallDecor", "lantern", "ySorted"],
+  "drawOrderNotes": "ySorted = furniture + the player + the people of the room, sorted by ySortLineY (furniture) vs feet Y (characters).",
+  "objects": [
+    {
+      "id": "doormat",
+      "layer": "floorDecal",
+      "file": "assets/interiors/cabin/doormat.png",
+      "size": [30, 12],
+      "pos": [65, 209],
+      "notes": "The cabin's totora reed mat. Walkable."
+    },
+    {
+      "id": "plant_shelf",
+      "layer": "ySorted",
+      "file": "assets/interiors/florist/plant_shelf.png",
+      "size": [44, 49],
+      "pos": [34, 50],
+      "ySortLineY": 96,
+      "collision": [34, 64, 75, 96]
+    },
+    {
+      "id": "flower_steps",
+      "layer": "ySorted",
+      "file": "assets/interiors/florist/flower_steps.png",
+      "size": [90, 79],
+      "pos": [78, 30],
+      "ySortLineY": 106,
+      "collision": [78, 64, 165, 106],
+      "notes": "Cut flowers in tin buckets."
+    },
+    {
+      "id": "basket_pink",
+      "layer": "wallDecor",
+      "file": "assets/interiors/florist/basket_pink.png",
+      "size": [28, 31],
+      "pos": [71, 10]
+    },
+    {
+      "id": "basket_gold",
+      "layer": "wallDecor",
+      "file": "assets/interiors/florist/basket_gold.png",
+      "size": [28, 30],
+      "pos": [119, 10]
+    },
+    {
+      "id": "bed",
+      "layer": "ySorted",
+      "file": "assets/interiors/florist/bed.png",
+      "size": [88, 56],
+      "pos": [170, 46],
+      "ySortLineY": 99,
+      "collision": [170, 64, 255, 99],
+      "notes": "Under the glass: flowers of all four seasons at once."
+    },
+    {
+      "id": "side_bed",
+      "layer": "ySorted",
+      "file": "assets/interiors/florist/side_bed.png",
+      "size": [41, 83],
+      "pos": [216, 109],
+      "ySortLineY": 189,
+      "collision": [216, 112, 255, 189]
+    },
+    {
+      "id": "table",
+      "layer": "ySorted",
+      "file": "assets/interiors/florist/table.png",
+      "size": [92, 43],
+      "pos": [104, 124],
+      "ySortLineY": 164,
+      "collision": [106, 141, 193, 164],
+      "notes": "Paper, ribbons, twine; Marisol stands behind it."
+    },
+    {
+      "id": "soil",
+      "layer": "ySorted",
+      "file": "assets/interiors/florist/soil.png",
+      "size": [62, 41],
+      "pos": [192, 182],
+      "ySortLineY": 221,
+      "collision": [193, 208, 252, 221],
+      "notes": "Potting soil and a stack of pots."
+    },
+    {
+      "id": "watering_can",
+      "layer": "ySorted",
+      "file": "assets/interiors/florist/watering_can.png",
+      "size": [19, 18],
+      "pos": [40, 122],
+      "ySortLineY": 138,
+      "collision": [45, 132, 56, 138]
+    },
+    {
+      "id": "butterflies",
+      "layer": "ySorted",
+      "file": "assets/interiors/florist/butterflies.png",
+      "size": [588, 29],
+      "pos": [178, 90],
+      "frameSize": [49, 29],
+      "frames": 12,
+      "frameMs": 130,
+      "loop": true,
+      "ySortLineY": 205,
+      "notes": "They have come in from the garden."
+    },
+    {
+      "id": "window_night",
+      "layer": "nightOverlay",
+      "file": "assets/interiors/cabin/window_night.png",
+      "size": [24, 20],
+      "pos": [41, 20],
+      "when": "night",
+      "notes": "The cabin's, over the same window."
+    },
+    {
+      "id": "glass_night",
+      "layer": "nightOverlay",
+      "file": "assets/interiors/florist/glass_night.png",
+      "size": [100, 41],
+      "pos": [156, 13],
+      "when": "night",
+      "notes": "The glasshouse wall after dark."
+    }
+  ],
+  "people": [
+    {
+      "id": "marisol",
+      "feet": [149, 147],
+      "interact": {
+        "action": "trade",
+        "zones": [[108, 165, 192, 187]]
+      },
+      "notes": "Behind her table. Art: people.json; words: src/world/people.js."
+    }
+  ],
+  "collision": {
+    "walls": [
+      [0, 0, 287, 65],
+      [0, 0, 31, 255],
+      [256, 0, 287, 255],
+      [0, 224, 63, 255],
+      [96, 224, 287, 255],
+      [64, 232, 95, 255]
+    ],
+    "people": [[137, 134, 161, 147]],
+    "notes": "Solid = walls + each object's 'collision' + where the people stand. Leave the doorway gap [64..95] open down to the exit trigger."
+  },
+  "spawns": {
+    "fromFarm": {
+      "feet": [80, 214],
+      "facing": "up"
+    }
+  },
+  "exits": [
+    {
+      "id": "front_door",
+      "trigger": [64, 222, 95, 231],
+      "fireWhen": "player feet hitbox overlaps trigger while moving down",
+      "to": {
+        "scene": "town",
+        "building": "flower_shop",
+        "spawn": "exteriorLink.exitSpawnFeet",
+        "facing": "down"
+      }
+    }
+  ],
+  "exteriorLink": {
+    "building": "flower_shop",
+    "comment": "Coords are in flower_shop.png pixels (92x82). World = the building's placed top-left + these values.",
+    "doorRect": [25, 47, 36, 70],
+    "entryTrigger": [24, 70, 37, 77],
+    "enterWhen": "player feet hitbox overlaps entryTrigger while moving up",
+    "exitSpawnFeet": [31, 84],
+    "exitFacing": "down"
+  }
+}

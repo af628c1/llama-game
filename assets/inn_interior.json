@@ -1,0 +1,251 @@
+{
+  "name": "inn_interior",
+  "description": "Inside of the inn (assets/town/buildings/inn.png). Not from the art pack: drawn to match it. Same palette, 32px grid and rules as cabin_interior.json.",
+  "version": "1.0.0",
+  "units": "pixels",
+  "tileSize": 32,
+  "coords": "ROOM pixel coords: origin = top-left of room_base.png. Rects are [x0, y0, x1, y1] inclusive. Sprites are drawn with their top-left at 'pos'.",
+  "art": {
+    "scaleMode": "nearest",
+    "comment": "Smoothing off, integer zoom only (same as manifest.json). Sprites are transparent RGBA; contact shadows are baked in as semi-transparent pixels.",
+    "sceneClearColor": "#1b1714",
+    "intendedCharacterScale": "Same as the cabin: a person is ~1 tile wide, ~1.4 tiles tall."
+  },
+  "room": {
+    "file": "assets/interiors/inn/room_base.png",
+    "size": [320, 256],
+    "sizeTiles": [10, 8],
+    "floorRect": [32, 64, 287, 223],
+    "floorTiles": {
+      "originTile": [1, 2],
+      "sizeTiles": [8, 5]
+    },
+    "notes": "Timbered plaster over dark panels, a plank floor, doorway with stone step. Transparent outside the walls."
+  },
+  "drawOrder": ["base", "nightOverlay", "floorDecal", "wallDecor", "lantern", "ySorted"],
+  "drawOrderNotes": "ySorted = furniture + the player + the people of the room, sorted by ySortLineY (furniture) vs feet Y (characters).",
+  "objects": [
+    {
+      "id": "firelight",
+      "layer": "floorDecal",
+      "file": "assets/interiors/inn/firelight.png",
+      "size": [364, 36],
+      "pos": [75, 94],
+      "frameSize": [91, 36],
+      "frames": 4,
+      "frameMs": 150,
+      "loop": true
+    },
+    {
+      "id": "runner",
+      "layer": "floorDecal",
+      "file": "assets/interiors/inn/runner.png",
+      "size": [40, 78],
+      "pos": [140, 130],
+      "notes": "From the door to the bar. Walkable."
+    },
+    {
+      "id": "doormat",
+      "layer": "floorDecal",
+      "file": "assets/interiors/cabin/doormat.png",
+      "size": [30, 12],
+      "pos": [145, 209],
+      "notes": "The cabin's totora reed mat. Walkable."
+    },
+    {
+      "id": "menu_board",
+      "layer": "wallDecor",
+      "file": "assets/interiors/inn/menu_board.png",
+      "size": [29, 38],
+      "pos": [153, 16],
+      "notes": "Decor: what there is to eat is MEALS in src/config.js."
+    },
+    {
+      "id": "kegs",
+      "layer": "wallDecor",
+      "file": "assets/interiors/inn/kegs.png",
+      "size": [64, 54],
+      "pos": [190, 14],
+      "notes": "Chicha and cider, and mugs on hooks. Behind the bar."
+    },
+    {
+      "id": "bottles",
+      "layer": "wallDecor",
+      "file": "assets/interiors/inn/bottles.png",
+      "size": [34, 56],
+      "pos": [255, 14]
+    },
+    {
+      "id": "stairs",
+      "layer": "ySorted",
+      "file": "assets/interiors/inn/stairs.png",
+      "size": [49, 80],
+      "pos": [33, 13],
+      "ySortLineY": 90,
+      "collision": [33, 64, 79, 90],
+      "notes": "Up to the rooms. Nobody is staying yet."
+    },
+    {
+      "id": "hearth",
+      "layer": "ySorted",
+      "file": "assets/interiors/inn/hearth.png",
+      "size": [77, 87],
+      "pos": [82, 8],
+      "ySortLineY": 92,
+      "collision": [82, 64, 156, 92],
+      "notes": "The fire and the steam are strips of their own."
+    },
+    {
+      "id": "fire",
+      "layer": "ySorted",
+      "file": "assets/interiors/inn/fire.png",
+      "size": [144, 16],
+      "pos": [102, 68],
+      "frameSize": [36, 16],
+      "frames": 4,
+      "frameMs": 140,
+      "loop": true,
+      "ySortLineY": 92
+    },
+    {
+      "id": "steam",
+      "layer": "ySorted",
+      "file": "assets/interiors/inn/steam.png",
+      "size": [60, 18],
+      "pos": [113, 32],
+      "frameSize": [15, 18],
+      "frames": 4,
+      "frameMs": 260,
+      "loop": true,
+      "ySortLineY": 92
+    },
+    {
+      "id": "bar",
+      "layer": "ySorted",
+      "file": "assets/interiors/inn/bar.png",
+      "size": [113, 65],
+      "pos": [176, 64],
+      "ySortLineY": 126,
+      "collision": [176, 64, 287, 126],
+      "notes": "Runs from the right-hand wall and turns back to the wall. The collision covers the floor behind it too."
+    },
+    {
+      "id": "dog",
+      "layer": "ySorted",
+      "file": "assets/interiors/inn/dog.png",
+      "size": [56, 12],
+      "pos": [100, 99],
+      "frameSize": [28, 12],
+      "frames": 2,
+      "frameMs": 1000,
+      "loop": true,
+      "ySortLineY": 109,
+      "collision": [102, 103, 126, 108],
+      "notes": "Asleep by the fire."
+    },
+    {
+      "id": "table_soup",
+      "layer": "ySorted",
+      "file": "assets/interiors/inn/table_soup.png",
+      "size": [55, 44],
+      "pos": [48, 136],
+      "ySortLineY": 178,
+      "collision": [49, 156, 101, 178]
+    },
+    {
+      "id": "table_bread",
+      "layer": "ySorted",
+      "file": "assets/interiors/inn/table_bread.png",
+      "size": [55, 44],
+      "pos": [210, 148],
+      "ySortLineY": 190,
+      "collision": [211, 168, 263, 190]
+    },
+    {
+      "id": "stool_1",
+      "layer": "ySorted",
+      "file": "assets/interiors/inn/stool_1.png",
+      "size": [19, 22],
+      "pos": [36, 169],
+      "ySortLineY": 189,
+      "collision": [38, 180, 52, 189]
+    },
+    {
+      "id": "stool_2",
+      "layer": "ySorted",
+      "file": "assets/interiors/inn/stool_2.png",
+      "size": [19, 22],
+      "pos": [92, 171],
+      "ySortLineY": 191,
+      "collision": [94, 182, 108, 191]
+    },
+    {
+      "id": "stool_3",
+      "layer": "ySorted",
+      "file": "assets/interiors/inn/stool_3.png",
+      "size": [19, 22],
+      "pos": [198, 183],
+      "ySortLineY": 203,
+      "collision": [200, 194, 214, 203]
+    },
+    {
+      "id": "stool_4",
+      "layer": "ySorted",
+      "file": "assets/interiors/inn/stool_4.png",
+      "size": [19, 22],
+      "pos": [258, 183],
+      "ySortLineY": 203,
+      "collision": [260, 194, 274, 203]
+    }
+  ],
+  "people": [
+    {
+      "id": "pilar",
+      "feet": [231, 105],
+      "interact": {
+        "action": "trade",
+        "zones": [[180, 127, 286, 148]]
+      },
+      "notes": "Behind the bar. Art: people.json; words: src/world/people.js."
+    }
+  ],
+  "collision": {
+    "walls": [
+      [0, 0, 319, 65],
+      [0, 0, 31, 255],
+      [288, 0, 319, 255],
+      [0, 224, 143, 255],
+      [176, 224, 319, 255],
+      [144, 232, 175, 255]
+    ],
+    "notes": "Solid = walls + each object's 'collision'. Leave the doorway gap [144..175] open down to the exit trigger."
+  },
+  "spawns": {
+    "fromFarm": {
+      "feet": [160, 214],
+      "facing": "up"
+    }
+  },
+  "exits": [
+    {
+      "id": "front_door",
+      "trigger": [144, 222, 175, 231],
+      "fireWhen": "player feet hitbox overlaps trigger while moving down",
+      "to": {
+        "scene": "town",
+        "building": "inn",
+        "spawn": "exteriorLink.exitSpawnFeet",
+        "facing": "down"
+      }
+    }
+  ],
+  "exteriorLink": {
+    "building": "inn",
+    "comment": "Coords are in inn.png pixels (104x112). World = the building's placed top-left + these values.",
+    "doorRect": [41, 80, 56, 104],
+    "entryTrigger": [40, 103, 57, 110],
+    "enterWhen": "player feet hitbox overlaps entryTrigger while moving up",
+    "exitSpawnFeet": [49, 117],
+    "exitFacing": "down"
+  }
+}

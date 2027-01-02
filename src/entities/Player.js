@@ -4,7 +4,8 @@
 // grows here rather than bloating the scenes.
 
 import { INTERIOR_CHARACTER, PLAYER_SPEED, JUMP } from '../config.js';
-import { RANCHER_TEX, chosenRancher } from '../world/rancherArt.js';
+import { RANCHER_TEX, chosenRancher, wornOutfit } from '../world/rancherArt.js';
+import { paceToday } from '../state/meals.js';
 import RancherSprite from './RancherSprite.js';
 
 // The hitbox is a small box at the feet (size outdoors), so movement feels grounded and the
@@ -82,8 +83,9 @@ export default class Player {
       // A held direction always steers at full speed, on the ground or in the air.
       // Normalized so moving diagonally isn't faster than moving straight.
       const len = Math.hypot(dx, dy);
-      this.vx = (dx / len) * this.speed;
-      this.vy = (dy / len) * this.speed;
+      const speed = this.speed * paceToday(this.scene.registry.get('state'));
+      this.vx = (dx / len) * speed;
+      this.vy = (dy / len) * speed;
 
       this.facing = this.turnTo(dx, dy);
     } else if (!this.airborne || frozen) {
@@ -150,6 +152,7 @@ export default class Player {
   // lifted art's), so a hop never changes what the rancher is in front of or behind.
   syncArt(delta = 0, walking = false) {
     const { x, y, facing, airborne } = this;
+    this.sprite.outfit = wornOutfit(this.scene); // a new poncho is put on right there in the shop
     this.sprite.update(delta, { facing, walking, airborne });
     this.sprite.art.setPosition(x, y - this.z).setDepth(y);
     this.shadow.setPosition(x, y + this.scale).setDepth(y - 0.1);

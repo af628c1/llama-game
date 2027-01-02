@@ -1,0 +1,212 @@
+{
+  "name": "weaver_interior",
+  "description": "Inside of the weaver's house (assets/town/buildings/weaver.png). Not from the art pack: drawn to match it. Same palette, 32px grid and rules as cabin_interior.json.",
+  "version": "1.0.0",
+  "units": "pixels",
+  "tileSize": 32,
+  "coords": "ROOM pixel coords: origin = top-left of room_base.png. Rects are [x0, y0, x1, y1] inclusive. Sprites are drawn with their top-left at 'pos'.",
+  "art": {
+    "scaleMode": "nearest",
+    "comment": "Smoothing off, integer zoom only (same as manifest.json). Sprites are transparent RGBA; contact shadows are baked in as semi-transparent pixels.",
+    "sceneClearColor": "#1b1714",
+    "intendedCharacterScale": "Same as the cabin: a person is ~1 tile wide, ~1.4 tiles tall."
+  },
+  "room": {
+    "file": "assets/interiors/weaver/room_base.png",
+    "size": [288, 256],
+    "sizeTiles": [9, 8],
+    "floorRect": [32, 64, 255, 223],
+    "floorTiles": {
+      "originTile": [1, 2],
+      "sizeTiles": [7, 5]
+    },
+    "notes": "Ochre adobe with a woven band painted on it, a floor of packed clay, window (day view), doorway with stone step. Transparent outside the walls."
+  },
+  "drawOrder": ["base", "nightOverlay", "floorDecal", "wallDecor", "lantern", "ySorted"],
+  "drawOrderNotes": "ySorted = furniture + the player + the people of the room, sorted by ySortLineY (furniture) vs feet Y (characters).",
+  "objects": [
+    {
+      "id": "rug",
+      "layer": "floorDecal",
+      "file": "assets/interiors/weaver/rug.png",
+      "size": [104, 62],
+      "pos": [79, 148],
+      "notes": "A wool blanket with a star and two condors. Walkable."
+    },
+    {
+      "id": "doormat",
+      "layer": "floorDecal",
+      "file": "assets/interiors/cabin/doormat.png",
+      "size": [30, 12],
+      "pos": [129, 209],
+      "notes": "The cabin's totora reed mat. Walkable."
+    },
+    {
+      "id": "shelf",
+      "layer": "ySorted",
+      "file": "assets/interiors/weaver/shelf.png",
+      "size": [60, 63],
+      "pos": [36, 13],
+      "ySortLineY": 74,
+      "collision": [36, 64, 93, 74],
+      "notes": "Yarn and blankets, like those in the store."
+    },
+    {
+      "id": "hanks",
+      "layer": "wallDecor",
+      "file": "assets/interiors/weaver/hanks.png",
+      "size": [48, 35],
+      "pos": [133, 17],
+      "notes": "Dyed yarn, hung up to dry."
+    },
+    {
+      "id": "loom",
+      "layer": "ySorted",
+      "file": "assets/interiors/weaver/loom.png",
+      "size": [75, 94],
+      "pos": [181, 32],
+      "ySortLineY": 124,
+      "collision": [181, 106, 253, 124],
+      "notes": "Half a blanket on it."
+    },
+    {
+      "id": "poncho_rail",
+      "layer": "ySorted",
+      "file": "assets/interiors/weaver/poncho_rail.png",
+      "size": [96, 58],
+      "pos": [35, 83],
+      "ySortLineY": 138,
+      "collision": [35, 126, 126, 138],
+      "notes": "Ponchos like those she sells."
+    },
+    {
+      "id": "basket_white",
+      "layer": "ySorted",
+      "file": "assets/interiors/weaver/basket_white.png",
+      "size": [31, 30],
+      "pos": [37, 151],
+      "ySortLineY": 178,
+      "collision": [38, 164, 67, 178],
+      "notes": "Fleece in its own colours."
+    },
+    {
+      "id": "basket_brown",
+      "layer": "ySorted",
+      "file": "assets/interiors/weaver/basket_brown.png",
+      "size": [31, 29],
+      "pos": [43, 180],
+      "ySortLineY": 206,
+      "collision": [44, 192, 73, 206]
+    },
+    {
+      "id": "dye_pots",
+      "layer": "ySorted",
+      "file": "assets/interiors/weaver/dye_pots.png",
+      "size": [67, 31],
+      "pos": [186, 178],
+      "ySortLineY": 207,
+      "collision": [186, 194, 252, 207],
+      "notes": "Wool steeping in cochineal, chilca and indigo."
+    },
+    {
+      "id": "stool",
+      "layer": "ySorted",
+      "file": "assets/interiors/weaver/stool.png",
+      "size": [24, 21],
+      "pos": [200, 128],
+      "ySortLineY": 146,
+      "collision": [202, 138, 221, 146]
+    },
+    {
+      "id": "cuy",
+      "layer": "ySorted",
+      "file": "assets/interiors/weaver/cuy.png",
+      "size": [32, 9],
+      "pos": [84, 191],
+      "frameSize": [16, 9],
+      "frames": 2,
+      "frameMs": 520,
+      "loop": true,
+      "ySortLineY": 200,
+      "collision": [84, 196, 97, 199],
+      "notes": "A guinea pig. It nibbles."
+    },
+    {
+      "id": "cuy_dark",
+      "layer": "ySorted",
+      "file": "assets/interiors/weaver/cuy_dark.png",
+      "size": [32, 9],
+      "pos": [102, 198],
+      "frameSize": [16, 9],
+      "frames": 2,
+      "frameMs": 640,
+      "loop": true,
+      "ySortLineY": 207,
+      "collision": [103, 203, 116, 206]
+    },
+    {
+      "id": "window_night",
+      "layer": "nightOverlay",
+      "file": "assets/interiors/cabin/window_night.png",
+      "size": [24, 20],
+      "pos": [103, 17],
+      "when": "night",
+      "notes": "The cabin's, over the same window."
+    }
+  ],
+  "people": [
+    {
+      "id": "jacinta",
+      "feet": [158, 134],
+      "interact": {
+        "action": "trade",
+        "zones": [
+          [138, 135, 178, 156],
+          [134, 120, 146, 140],
+          [170, 120, 182, 140]
+        ]
+      },
+      "notes": "Spinning, in front of her loom. Art: people.json; words: src/world/people.js."
+    }
+  ],
+  "collision": {
+    "walls": [
+      [0, 0, 287, 65],
+      [0, 0, 31, 255],
+      [256, 0, 287, 255],
+      [0, 224, 127, 255],
+      [160, 224, 287, 255],
+      [128, 232, 159, 255]
+    ],
+    "people": [[148, 126, 168, 134]],
+    "notes": "Solid = walls + each object's 'collision' + where the people stand. Leave the doorway gap [128..159] open down to the exit trigger."
+  },
+  "spawns": {
+    "fromFarm": {
+      "feet": [144, 214],
+      "facing": "up"
+    }
+  },
+  "exits": [
+    {
+      "id": "front_door",
+      "trigger": [128, 222, 159, 231],
+      "fireWhen": "player feet hitbox overlaps trigger while moving down",
+      "to": {
+        "scene": "town",
+        "building": "weaver",
+        "spawn": "exteriorLink.exitSpawnFeet",
+        "facing": "down"
+      }
+    }
+  ],
+  "exteriorLink": {
+    "building": "weaver",
+    "comment": "Coords are in weaver.png pixels (96x82). World = the building's placed top-left + these values.",
+    "doorRect": [41, 50, 54, 75],
+    "entryTrigger": [40, 72, 55, 79],
+    "enterWhen": "player feet hitbox overlaps entryTrigger while moving up",
+    "exitSpawnFeet": [48, 86],
+    "exitFacing": "down"
+  }
+}

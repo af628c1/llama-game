@@ -4,8 +4,10 @@
 import { RANCHER_TEX } from '../world/rancherArt.js';
 
 export default class RancherSprite {
-  // `id` is which rancher, `size` 'outdoors' or 'indoors'. (x, y) is where the feet stand.
-  constructor(scene, x, y, id, size) {
+  // `id` is which rancher, `size` 'outdoors' or 'indoors', and `outfit` what they have on: see
+  // world/rancherArt.js. (x, y) is where the feet stand.
+  constructor(scene, x, y, id, size, outfit = 0) {
+    this.outfit = outfit;
     this.sheets = scene.cache.json.get('ranchers').sheets;
     this.art = scene.add.image(x, y, RANCHER_TEX.sheet(id, size)).setOrigin(0.5, 1);
     this.walking = false;
@@ -20,7 +22,7 @@ export default class RancherSprite {
     const { rows, columns, idle, idleMs, walk, walkMs, hop } = this.sheets;
     const turn = (frames, ms) => frames[Math.floor(this.sinceMs / ms) % frames.length];
     const standing = walking ? turn(walk, walkMs) : turn(idle, idleMs);
-    const row = rows.indexOf(facing === 'left' || facing === 'right' ? 'side' : facing);
+    const row = this.outfit * rows.length + rows.indexOf(facing === 'left' || facing === 'right' ? 'side' : facing);
     this.art.setFrame(row * columns.length + (airborne ? hop : standing)).setFlipX(facing === 'left');
   }
 }

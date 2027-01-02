@@ -4,8 +4,8 @@
 //
 // Click (or hold and sweep) to work the tile under the mouse, if it is within reach; with
 // the mouse elsewhere, or with E, it is the tile the rancher is facing. The cursor shows
-// only where the held item would do something. An alpaca that is clicked on, or that the
-// rancher is facing and can touch, comes first.
+// only where the held item would do something, which with a better tool is several tiles at
+// once. An alpaca that is clicked on, or that the rancher is facing and can touch, comes first.
 
 import { TILE, FARM } from '../config.js';
 import { FARM_TEX } from './farmArt.js';
@@ -20,7 +20,7 @@ export default class FieldCursor {
     this.field = field;
     this.player = player;
     this.herd = herd;
-    this.mark = scene.add.image(0, 0, FARM_TEX.cursor).setOrigin(0, 0).setDepth(9e4).setVisible(false);
+    this.marks = []; // the cursor: one image for each tile, as many as have been needed so far
 
     this.pointing = false; // was the mouse used more recently than E?
     this.pressed = false; // a click or a tap of E since the last frame, however short
@@ -50,16 +50,21 @@ export default class FieldCursor {
     return this.scene.cameras.main.getWorldPoint(x, y);
   }
 
-  // The [col, row] to work on, and whether it is the one under the mouse.
+  // The [col, row] to work on, whether it is the one under the mouse, and which way it is from
+  // the rancher, as a step: the way they are facing, if it isn't straight ahead of them or to
+  // one side.
   target() {
     const [col, row] = tileAt(this.player.x, this.player.y - 1);
+    const facing = STEP[this.player.facing];
     if (this.pointing) {
       const { x, y } = this.mouse;
       const [c, r] = tileAt(x, y);
-      if (Math.max(Math.abs(c - col), Math.abs(r - row)) <= FARM.reachTiles) return { tile: [c, r], isPointedAt: true };
+      const [dc, dr] = [c - col, r - row];
+      if (Math.max(Math.abs(dc), Math.abs(dr)) <= FARM.reachTiles) {
+        return { tile: [c, r], isPointedAt: true, ahead: (dc === 0) === (dr === 0) ? facing : [dc, dr] };
+      }
     }
-    const [dc, dr] = STEP[this.player.facing];
-    return { tile: [col + dc, row + dr], isPointedAt: false };
+    return { tile: [col + facing[0], row + facing[1]], isPointedAt: false, ahead: facing };
   }
 
   // The alpaca to turn to, or null: one under the mouse, however far off, or the one in front
@@ -83,12 +88,13 @@ export default class FieldCursor {
     this.keyHeld = this.keyHeld && !stopped && this.useKey.isDown;
     this.wait = Math.max(0, this.wait - delta);
     if (busy) {
-      this.mark.setVisible(false);
+      this.showMarks([]);
       return null;
     }
 
-    const { tile: [col, row], isPointedAt } = this.target();
-    const canWork = Boolean(this.field.actionFor(tray.held, col, row));
+    const { tile, isPointedAt, ahead } = this.target();
+    const tiles = this.field.tilesFor(tray.held, tile, ahead);
+    const canWork = tiles.length > 0;
     const animal = this.animal(isPointedAt && canWork);
     this.pointOut(this.pointing && animal !== null && animal === this.herd.under(this.mouse));
     if (animal && pressed) {
@@ -101,13 +107,23 @@ export default class FieldCursor {
     const holding = this.mouseHeld || this.keyHeld;
     if (!animal && (pressed || (holding && this.wait === 0))) {
       if (canWork) this.wait = FARM.repeatMs;
-      this.field.use(tray.held, col, row);
+      tiles.forEach((one) => this.field.use(tray.held, one));
     }
 
-    this.mark.setPosition(col * TILE, row * TILE);
-    this.mark.setVisible(!animal && Boolean(this.field.actionFor(tray.held, col, row)));
-    tray.lookAt({ plot: this.field.farm.plotAt(col, row), alpaca: animal && animal.look });
+    this.showMarks(animal ? [] : this.field.tilesFor(tray.held, tile, ahead));
+    tray.lookAt({ plot: this.field.farm.plotAt(...tile), alpaca: animal && animal.look });
     return animal;
+  }
+
+  // Put the cursor on these tiles.
+  showMarks(tiles) {
+    while (this.marks.length < tiles.length) {
+      this.marks.push(this.scene.add.image(0, 0, FARM_TEX.cursor).setOrigin(0, 0).setDepth(9e4));
+    }
+    this.marks.forEach((mark, i) => {
+      mark.setVisible(i < tiles.length);
+      if (i < tiles.length) mark.setPosition(tiles[i][0] * TILE, tiles[i][1] * TILE);
+    });
   }
 
   // The mouse becomes a hand over an alpaca.

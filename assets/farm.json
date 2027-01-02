@@ -25,7 +25,11 @@
       "quinoa": "assets/farm/crops/quinoa.png",
       "goldenberry": "assets/farm/crops/goldenberry.png",
       "maca": "assets/farm/crops/maca.png",
-      "muna": "assets/farm/crops/muna.png"
+      "muna": "assets/farm/crops/muna.png",
+      "lily": "assets/farm/crops/lily.png",
+      "sunflower": "assets/farm/crops/sunflower.png",
+      "lupine": "assets/farm/crops/lupine.png",
+      "kantuta": "assets/farm/crops/kantuta.png"
     }
   },
 
@@ -39,7 +43,11 @@
       "quinoa": "assets/farm/produce/quinoa.png",
       "goldenberry": "assets/farm/produce/goldenberry.png",
       "maca": "assets/farm/produce/maca.png",
-      "muna": "assets/farm/produce/muna.png"
+      "muna": "assets/farm/produce/muna.png",
+      "lily": "assets/farm/produce/lily.png",
+      "sunflower": "assets/farm/produce/sunflower.png",
+      "lupine": "assets/farm/produce/lupine.png",
+      "kantuta": "assets/farm/produce/kantuta.png"
     }
   },
 
@@ -50,7 +58,21 @@
       "watering_can": "assets/farm/icons/watering_can.png",
       "shears": "assets/farm/icons/shears.png",
       "hay_bale": "assets/farm/icons/hay_bale.png",
-      "seed_pouch": "assets/farm/icons/seed_pouch.png"
+      "seed_pouch": "assets/farm/icons/seed_pouch.png",
+      "hoe_bronze": "assets/farm/icons/hoe_bronze.png",
+      "hoe_silver": "assets/farm/icons/hoe_silver.png",
+      "watering_can_bronze": "assets/farm/icons/watering_can_bronze.png",
+      "watering_can_silver": "assets/farm/icons/watering_can_silver.png",
+      "shears_bronze": "assets/farm/icons/shears_bronze.png",
+      "shears_silver": "assets/farm/icons/shears_silver.png",
+      "api": "assets/farm/icons/api.png",
+      "locro": "assets/farm/icons/locro.png",
+      "humitas": "assets/farm/icons/humitas.png",
+      "bouquet": "assets/farm/icons/bouquet.png",
+      "poncho_ember": "assets/farm/icons/poncho_ember.png",
+      "poncho_lake": "assets/farm/icons/poncho_lake.png",
+      "poncho_puna": "assets/farm/icons/poncho_puna.png",
+      "poncho_night": "assets/farm/icons/poncho_night.png"
     },
     "produceOnPouch": [4, 7]
   },

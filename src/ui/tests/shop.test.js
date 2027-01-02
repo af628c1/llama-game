@@ -1,43 +1,16 @@
-// The pages at a shop's counter: what is on them, what picking something does, and that a
-// player tapping one key buys and sells only what they mean to.
+// The pages at the general store's counter: what is on them, what picking something does, and
+// that a player tapping one key buys and sells only what they mean to. (The other shops are in
+// townsfolk.test.js.)
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CALENDAR, CROPS, GIFT_SEEDS, HERD, START } from '../../config.js';
-import GameState from '../../state/GameState.js';
+import { CALENDAR, CROPS, GIFT_SEEDS, HERD } from '../../config.js';
 import { herdOf, shear } from '../../state/alpacas.js';
 import { PEOPLE } from '../../world/people.js';
-import ShopMenu from '../ShopMenu.js';
+import { setUp } from './counter.js';
 
 const { hello, trade } = PEOPLE.rosa;
-
-// A shop on a panel that only remembers its page. `names` lists the buttons, those that
-// can't be picked with an 'x'; `press` picks the one of that name, or else the one in focus.
-function setUp({ firstDay = 0, coins = START.coins, seeds, picked = {}, met = true } = {}) {
-  const state = new GameState({ events: [], firstDay });
-  state.bag.coins = coins;
-  if (seeds) state.bag.seeds = seeds;
-  Object.assign(state.farm.picked, picked);
-  if (met) state.people.meet('rosa');
-
-  const panel = { page: null, show(page) { this.page = page; } };
-  const shop = new ShopMenu(panel, state);
-  const nameOf = ({ label, goods }) => label || goods.name;
-  const names = () => panel.page.buttons.map((b) => `${nameOf(b)}${b.disabled ? ' x' : ''}`);
-  const focused = () => {
-    const { buttons, focus } = panel.page;
-    return buttons[focus] && !buttons[focus].disabled ? buttons[focus] : buttons.find((b) => !b.disabled);
-  };
-  const press = (name) => {
-    const button = name ? panel.page.buttons.find((b) => nameOf(b) === name) : focused();
-    assert.ok(button && !button.disabled, `'${name}' can be picked`);
-    panel.page = null;
-    if (button.onPick) button.onPick();
-  };
-  const words = () => panel.page.speaker.words;
-  return { state, panel, shop, names, focused: () => nameOf(focused()), press, words };
-}
 
 test('the shopkeeper introduces herself once', () => {
   const { state, shop, panel, names, words, press } = setUp({ met: false });

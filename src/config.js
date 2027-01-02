@@ -99,7 +99,8 @@ export const FARM = {
 //
 // `seedCost` is what the general store asks for one seed, `price` what it pays for one
 // picked. The ones that regrow cost more and pay less a piece, but over a whole season they
-// come out ahead: they reward planting early, and not letting them go dry.
+// come out ahead: they reward planting early, and not letting them go dry. A `flower` grows
+// like the rest, but it is the florist who sells its seeds and buys it.
 export const CROPS = {
   potato: { name: 'Potato', seasons: ['Spring'], phases: [1, 2, 2, 2], seedCost: 10, price: 25 },
   strawberry: { name: 'Strawberry', seasons: ['Spring'], phases: [1, 2, 3, 3], regrow: 3, seedCost: 40, price: 20 },
@@ -109,6 +110,10 @@ export const CROPS = {
   goldenberry: { name: 'Goldenberry', seasons: ['Fall'], phases: [2, 3, 3, 4], regrow: 3, seedCost: 50, price: 24 },
   maca: { name: 'Maca', seasons: ['Winter'], phases: [2, 3, 3], seedCost: 15, price: 38 },
   muna: { name: 'Muña mint', seasons: ['Winter'], phases: [1, 2, 2], regrow: 2, seedCost: 45, price: 11 },
+  lily: { name: 'Peruvian lily', seasons: ['Spring'], phases: [2, 2, 3], seedCost: 12, price: 28, flower: true },
+  sunflower: { name: 'Sunflower', seasons: ['Summer'], phases: [1, 2, 3, 3], seedCost: 16, price: 38, flower: true },
+  lupine: { name: 'Lupine', seasons: ['Fall'], phases: [2, 2, 3, 3], seedCost: 16, price: 42, flower: true },
+  kantuta: { name: 'Kantuta', seasons: ['Winter'], phases: [2, 2, 3, 4], regrow: 4, seedCost: 40, price: 24, flower: true },
 };
 
 // What the rancher sets out with. (A save from before there were coins gets this too.)
@@ -177,12 +182,76 @@ export const WOOL = {
 // this share of it, in steps of 5 coins, and never less than the least.
 export const STUD_FEE = { share: 0.5, step: 5, least: 20 };
 
+// --- The town's shops ------------------------------------------------------------------
+// What the people of the town do for the rancher, besides the general store. Who they are and
+// what they say is in world/people.js.
+
+// The blacksmith makes the tools better, a level at a time. In one go the hoe and the watering
+// can then work so many tiles side by side, and so many rows of them, and the shears bring home
+// that much more wool. How they are at first has no name.
+export const TOOL_LEVELS = [
+  { abreast: 1, rows: 1, wool: 1 },
+  { id: 'bronze', name: 'Bronze', cost: 300, abreast: 3, rows: 1, wool: 1.15 },
+  { id: 'silver', name: 'Silver', cost: 1000, abreast: 3, rows: 3, wool: 1.3 },
+];
+
+// The weaver pays this many times what the general store does, the finer the wool the more, and
+// has no use for the grades that aren't listed. Her ponchos are drawn on the ranchers, as the
+// outfits in their sheets (RANCHERS_SPEC).
+export const WEAVER_PAYS = { Royal: 1.5, Baby: 1.35, Superfine: 1.2, Medium: 1.1 };
+export const PONCHOS = {
+  ember: { name: 'Ember poncho', about: 'the last light on the mountains', price: 200 },
+  lake: { name: 'Lake poncho', about: 'deep water on a clear day', price: 250 },
+  puna: { name: 'Puna poncho', about: 'undyed wool, warm as toast', price: 300 },
+  night: { name: 'Night poncho', about: 'for looking at the stars', price: 500 },
+};
+
+// The innkeeper's meals: one a day, and each does some good until the rancher goes to bed. They
+// walk this many times as fast, every so many crops they pick bring one more, or the alpacas like
+// being petted this many times as much.
+export const MEALS = {
+  api: { name: 'Hot api', about: 'purple corn drink: walk faster today', price: 15, pace: 1.3 },
+  humitas: { name: 'Humitas', about: 'sweet corn parcels: petting counts double', price: 20, petting: 2 },
+  locro: { name: 'Locro', about: 'squash stew: every 4th crop counts twice', price: 30, everyCrops: 4 },
+};
+
+// A bouquet is so many flowers of the rancher's own, or ready-made for a price. Each given is a
+// heart, one a day to the same person, and with enough of them they are a friend, who asks and
+// pays so many percent better. On their birthday one is enough.
+export const BOUQUET = { flowers: 3, price: 120 };
+export const FRIENDS = { hearts: 3, percent: 10 };
+
+// What people ask for on the notice board: so many of a crop that can still ripen before its
+// season is over, with a few days to spare. They pay this many times the general store's price,
+// in steps of 5 coins.
+export const NOTICES = {
+  atOnce: 3,
+  everyDays: 3, // from one to the next
+  count: [3, 6],
+  spareDays: [3, 6],
+  pays: 1.5,
+  step: 5,
+};
+
+// What the mayor has for the rancher on a festival day, by the id of the event (HUD_SPEC).
+export const PRESENTS = {
+  shearing_fair: { hay: 10 },
+  pukllay: { bouquets: 2 },
+  inti_raymi: { coins: 100 },
+  pachamama_day: { seeds: 5 },
+};
+
 // Interiors, by id, and the art pack file that describes each one. A spec's
 // `exteriorLink.building` says which building's door leads to it.
 export const INTERIORS = {
   cabin: 'assets/cabin_interior.json',
   shed: 'assets/shed_interior.json',
   store: 'assets/store_interior.json',
+  smithy: 'assets/smithy_interior.json',
+  weaver: 'assets/weaver_interior.json',
+  inn: 'assets/inn_interior.json',
+  hall: 'assets/hall_interior.json',
+  florist: 'assets/florist_interior.json',
 };
 
 // Saving. `slots` is how many save slots the menu offers, numbered from 1, and `auto` is

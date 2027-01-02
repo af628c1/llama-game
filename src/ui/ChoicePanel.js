@@ -23,7 +23,8 @@
 //             letter keys are for that, then
 //   wide      true for a wider panel whatever is on it (optional)
 //   buttons   top to bottom, but for the ranchers, who stand next to each other. How one looks
-//             is up to its `label`, `card`, `goods`, `sign` or `look`: see ui/panelButtons.js.
+//             is up to its `label`, `card`, `goods`, `sign`, `look` or `tryOn`: see
+//             ui/panelButtons.js.
 //             What it does:
 //               onPick     runs when it is picked (optional)
 //               disabled   true if it can't be

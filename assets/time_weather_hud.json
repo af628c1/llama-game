@@ -237,8 +237,7 @@
         "label": "Rosa's birthday",
         "season": "Spring",
         "day": 9,
-        "villagerId": "rosa",
-        "example": true
+        "villagerId": "rosa"
       },
       {
         "id": "shearing_fair",
@@ -249,13 +248,20 @@
         "note": "Shearing season starts as the rains arrive (Nov)."
       },
       {
+        "id": "marisol_birthday",
+        "type": "birthday",
+        "label": "Marisol's birthday",
+        "season": "Summer",
+        "day": 5,
+        "villagerId": "marisol"
+      },
+      {
         "id": "mateo_birthday",
         "type": "birthday",
         "label": "Mateo's birthday",
         "season": "Summer",
         "day": 18,
-        "villagerId": "mateo",
-        "example": true
+        "villagerId": "mateo"
       },
       {
         "id": "pukllay",
@@ -264,6 +270,22 @@
         "season": "Summer",
         "day": 24,
         "note": "Andean carnival (Feb), in the rainy season, so rain is allowed."
+      },
+      {
+        "id": "jacinta_birthday",
+        "type": "birthday",
+        "label": "Jacinta's birthday",
+        "season": "Fall",
+        "day": 8,
+        "villagerId": "jacinta"
+      },
+      {
+        "id": "pilar_birthday",
+        "type": "birthday",
+        "label": "Pilar's birthday",
+        "season": "Fall",
+        "day": 21,
+        "villagerId": "pilar"
       },
       {
         "id": "inti_raymi",
@@ -281,9 +303,17 @@
         "season": "Winter",
         "day": 19,
         "note": "Offerings to Mother Earth, 1 August."
+      },
+      {
+        "id": "aurelio_birthday",
+        "type": "birthday",
+        "label": "Aurelio's birthday",
+        "season": "Winter",
+        "day": 26,
+        "villagerId": "aurelio"
       }
     ],
-    "notes": "Birthdays are placeholders until the villagers exist. Festivals are real Andean dates mapped onto the 28-day seasons."
+    "notes": "Birthdays are those of the townsfolk in assets/people.json. Festivals are real Andean dates mapped onto the 28-day seasons."
   },
   "palette": {
     "comment": "HUD colours (hex). Frame and yarn colours are the cabin/interior palette.",

@@ -9,11 +9,13 @@
 
 import { CROPS } from '../config.js';
 import { isRipe, nightsToRipe, seedsInSeason } from '../state/FarmState.js';
-import { cropsToSell } from '../state/trade.js';
+import { pickedCrops } from '../state/trade.js';
+import { TOOLS } from '../state/tools.js';
 import { PANEL, panelHeight, panelTexture, panelWidthFor, slotTexture } from './boardArt.js';
 import { addItemIcon } from './itemIcon.js';
 import { days, ripeIn } from './cropText.js';
 import { woolText } from './alpacaText.js';
+import { toolName, toolUse } from './toolText.js';
 import { ShadowText, hexColor, textWidth } from './pixelText.js';
 import TagLabel, { LABEL_H } from './TagLabel.js';
 
@@ -32,14 +34,8 @@ const INK = { color: '#4a2e18', shadow: '#d6bb8c' };
 const KEY_INK = { color: '#7a5a3a', shadow: '#d6bb8c' };
 const COUNT = { color: '#4a2e18', outline: '#fbf0d8', right: 2, top: 14 }; // the seeds in a pouch
 
-const TOOLS = [
-  { tool: 'hoe', about: 'Hoe · turns grass into soil' },
-  { tool: 'watering_can', about: 'Watering can · every crop, every day' },
-  { tool: 'shears', about: 'Shears · for an alpaca with a full fleece' },
-];
-
-function aboutItem({ about, seeds, count, inSeason }) {
-  if (about) return about;
+function aboutItem({ tool, level, seeds, count, inSeason }) {
+  if (tool) return `${toolName(tool, level)} · ${toolUse(tool, level)}`;
   const { name, seasons } = CROPS[seeds];
   if (!inSeason) return `${name} seeds · for planting in ${seasons.join(' or ')}`;
   return `${name} seeds · ${count > 0 ? ripeIn(seeds) : 'none left, buy more in town'}`;
@@ -99,15 +95,16 @@ export default class ToolTray {
 
   // Called every frame while the tray is up: redraw only what has changed.
   refresh() {
-    const seeds = pouches(this.state);
+    const { bag } = this.state;
+    const items = [...TOOLS.map((tool) => ({ tool, level: bag.levelOf(tool) })), ...pouches(this.state)];
     const toSell = [
-      ...cropsToSell(this.state).map(({ id, count }) => ({ item: { crop: id }, count })),
+      ...pickedCrops(this.state).map(({ id, count }) => ({ item: { crop: id }, count })),
       ...this.wool(),
     ];
-    const contents = JSON.stringify([seeds, toSell]);
+    const contents = JSON.stringify([items, toSell]);
     if (contents !== this.contents) {
       this.contents = contents;
-      this.build(seeds, toSell);
+      this.build(items, toSell);
     }
 
     // Seeds that no longer have a pouch are swapped for the hoe.
@@ -134,8 +131,8 @@ export default class ToolTray {
     return wool.length > 0 ? [{ item: { wool: wool.at(-1).colorKey }, count: wool.length }] : [];
   }
 
-  build(seeds, toSell) {
-    this.items = [...TOOLS, ...seeds];
+  build(items, toSell) {
+    this.items = items;
     const { scene, root } = this;
     root.removeAll(true);
     const slotsWidth = this.items.length * (SLOT + GAP) - GAP;
