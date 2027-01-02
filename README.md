@@ -3,9 +3,9 @@
 A 2D ranching game inspired by Stardew Valley, Harvest Moon, and Story of Seasons —
 except you're not a farmer, you're an **alpaca rancher**.
 
-This is **v0.15: the town's people**. Every shop in town is open, with someone in it: better
-tools at the blacksmith's, ponchos at the weaver's, a meal and the news at the inn, a notice
-board at the town hall, and flowers to grow and give away.
+This is **v0.16: a new farm**. The ranch has been laid out and painted anew, larger and in
+proportion to the people on it: a meadow at the foot of the mountain, with a cart track, a
+creek and a pond.
 
 A small herd of alpacas lives on your ranch: out in the pen by day, in the shed by night. Pet
 them, keep them in hay and water, shear them when their fleece is long, sell the wool, and
@@ -14,18 +14,17 @@ them on.
 
 There's a farm to go with them: hoe a patch of the open highland, plant what the season
 allows, water it every day and pick it when it's ripe — or let it go dry and lose it — then
-sell it in town and buy seeds for more. Around the field and the pen are a cross-shaped dirt
-road, a **log-cabin farmhouse** you can walk into and sleep in, an open **run-in shelter**
-(the barn) with the alpaca shed inside, and a pond with a gravel bank. The road south leads
-to **town**: terraces, a plaza, shops, houses and a fairground around a stream. A clock, a
-calendar and daily weather run in the top-right corner. You play one of two ranchers, the
-game saves itself as you go, and the menu in the top-left saves and loads it in two slots of
-your own.
+sell it in town and buy seeds for more. Above the field is a **log-cabin farmhouse** you can
+walk into and sleep in, and across the track, in the pen's top fence, an open **run-in
+shelter** (the barn) with the alpaca shed inside. The track south leads to **town**: terraces,
+a plaza, shops, houses and a fairground around a stream. A clock, a calendar and daily weather
+run in the top-right corner. You play one of two ranchers, the game saves itself as you go,
+and the menu in the top-left saves and loads it in two slots of your own.
 
-The ranch's ground and buildings, the cabin, the shed and the HUD come from the Andes-inspired
-art pack in `assets/`. The ranchers, the alpacas, the crops, the tools, the town with its
-shops and people, and the title screen were drawn to match it. More people are coming, with
-more places to find them in (see the roadmap below).
+The cabin, the shed and the HUD come from the Andes-inspired art pack in `assets/`, and so does
+the design of the ranch's two buildings. The rest of the ranch, the ranchers, the alpacas, the
+crops, the tools, the town with its shops and people, and the title screen were drawn to match
+it. More people are coming, with more places to find them in (see the roadmap below).
 
 ## Play it
 
@@ -49,7 +48,7 @@ Then open **http://localhost:8000** in your browser.
 | Move         | `WASD` or Arrows              |
 | Jump         | `Space`                       |
 | Enter / exit | Walk into the doorway of the cabin or a shop, or the shelter's open front |
-| Go to town and back | Walk off the south end of the ranch's road, or the north end of the town's |
+| Go to town and back | Walk off the south end of the ranch's cart track, or the north end of the town's road |
 | Sleep        | Click the bed, or `E` beside it, then **Yes** |
 | Talk, buy, sell, give | Click someone in a shop, or `E` in front of them |
 | Read the notice board | Click it, or `E` in front of it: in the town hall, or outside beside it |
@@ -93,8 +92,9 @@ isn't autosaved, so it leaves your own game alone.
 
 ## Alpacas
 
-You start with three females and a male. By day they're in the pen in front of the shelter.
-At night, and when it rains, they're in the shed inside.
+You start with three females and a male. By day they're in the pen in front of the shelter,
+and come up to the fence or the gate when they see you there. At night, and when it rains,
+they're in the shed inside.
 
 **Look after them.** Their hearts show how happy they are.
 
@@ -142,7 +142,7 @@ most. Hand in what they ask for, at the board or at Aurelio's desk, by the day i
 **Friends.** A bouquet is a heart with whoever you give it to, one a day. Three hearts make a
 friend, who asks 10% less and pays 10% more from then on. On their birthday, one bouquet does it.
 
-## What's here (v0.15)
+## What's here (v0.16)
 
 - **Alpacas**, as above, in 26 coats from white to black, greys and spotted ones among them,
   and two kinds of fleece: fluffy huacaya and silky suri. Each walks, grazes, lies down and
@@ -159,17 +159,17 @@ friend, who asks 10% less and pays 10% more from then on. On their birthday, one
   From there you **Continue** where you left off, start a **New game**, **Load** a slot, or
   look up the **Controls**. It works with the mouse or the keys alone.
 - **Two ranchers to choose from**, the woman in the straw hat and the man in the chullo. Each
-  walks, hops, breathes and blinks in every direction, drawn once for outdoors and once,
-  bigger, for indoors. Your choice is saved with the game. A save from before there was one
-  asks when you load it.
+  walks, hops, breathes and blinks in every direction, drawn once for the town and once,
+  bigger, for the ranch and the rooms. Your choice is saved with the game. A save from before
+  there was one asks when you load it.
 - **Six shops and the people in them**, as above, each in a room of its own: shelves of jars
   and a cat, a forge, a loom, a fireplace with a dog in front of it, the mayor's desk, and
   buckets of flowers. Everyone has something to say about the day, the weather and the time
   of year, and a birthday. Seeds say how long they take, and whether it's too late in the
   season for them to ripen. Rosa helps out with a few if you have nothing left to plant, sell
   or spend.
-- **Ponchos**, drawn on both ranchers from every side, for outdoors and for indoors. What
-  you're wearing is saved with the game, and Jacinta's page is where you change.
+- **Ponchos**, drawn on both ranchers from every side, in both sizes. What you're wearing is
+  saved with the game, and Jacinta's page is where you change.
 - **Coins**, on a tag under the time board. The tray counts your seeds.
 - **The town**, a 47×35-tile map down the road from the ranch. The road comes in through a
   gate onto a terrace with the **general store**, the **weaver** and the town's planting
@@ -188,13 +188,21 @@ friend, who asks 10% less and pays 10% more from then on. On their birthday, one
   and a dead version of each; soil darkens when wet and joins up with its neighbours. The
   **tool tray** at the bottom of the screen shows what you're holding, what you've picked,
   and how the crop in front of you is doing.
-- A 32×22-tile ranch built from the art pack's six terrain tiles: puna grass with
-  sparse wildflowers, a cross-shaped dirt road (signposted **To town** ↓ and
-  **To ??? (TBD)** ↑), a bare-ground yard, a gravel bank, a **pond you can't walk into**, and
-  the fenced **pen** in front of the shelter.
-- The **cabin** (top-left, with a walkway to its door) and the **run-in shelter**
-  (top-right). The shelter's front is open: walk in and stand on the straw under the roof.
-- A rancher you walk around in all directions, with a camera that follows you.
+- **The ranch**, a 48×36-tile meadow at the foot of the mountain. A cart track with grass down
+  its middle winds through it, from a pass that a rockfall has shut (signposted **To ???
+  (TBD)**) to the gate in the old field wall (**To town**). Left of it are the **farmhouse**,
+  with a bench under an old molle tree, a woodpile, flower beds and the washing out, and below
+  that the open **field**, more than 200 tiles of it, with a scarecrow. Right of it is the
+  alpaca **pen**, its split-rail fence closed by the **shelter**. A waterfall feeds the creek
+  that runs down the east side into a **pond** with reeds and lilies, and a footbridge leads
+  over it to an apacheta, a traveller's pile of stones. You can farm every patch of open
+  meadow, and nowhere is more than about 13 seconds from the front door.
+- The meadow is lush by the water and dry by the rock, and grass and flowers grow over the edge
+  of every path. There's smoke from the chimney, butterflies over the flowers and glints on the
+  water. Signposts tell where they point as you get near.
+- The shelter's front is open: walk in and stand on the straw under the roof.
+- A rancher you walk around in all directions, with a camera that follows you. What you walk
+  behind on the ranch, a roof or a tree, turns see-through while you're there.
 - **A hop that never costs momentum.** `Space` jumps with no wind-up and no landing
   pause, your speed is the same before, during and after, you can steer in mid-air, and if
   you let go of the keys you keep gliding until you land.
@@ -203,8 +211,9 @@ friend, who asks 10% less and pays 10% more from then on. On their birthday, one
   table and stool are solid and depth-sorted (walk behind the table), the fire is
   animated, and walking down through the doorway takes you back out.
 - Depth-sorted buildings: you walk **behind** roofs and posts and collide only with walls.
-- Buildings are drawn at 1.5× their PNG size (`BUILDING_SCALE` in `src/config.js`) so
-  they are in proportion to the rancher, and the farmhouse is as big as the shops in town.
+- The ranch is drawn to the scale of the rooms, and the town at half of it, so there the
+  ranchers are half as tall. On both, buildings, doors, trees and fences are in proportion to
+  them: the farmhouse is as big as the shops in town.
 - **The shed's interior.** Walk up into the shelter's open front and the same fade takes
   you inside: hay stack, bale, broom, water basin and feed trough are solid and
   depth-sorted, the lantern flickers, and at night the shed darkens around its glow. Walk
@@ -245,19 +254,27 @@ friend, who asks 10% less and pays 10% more from then on. On their birthday, one
 - **[Phaser 3](https://phaser.io/)** game engine, vendored locally at `lib/phaser.min.js`
   so the game runs offline with no CDN dependency.
 - **Vanilla ES modules** for our own code — zero build tooling.
-- **Data-driven art.** `assets/manifest.json` (from the art pack) lists every terrain tile
-  and building with its size, walkability, sort line and collision. `BootScene` loads
-  whatever the manifest lists, and the outdoor scenes place it — so dropping in an updated pack
-  needs no code change. In-engine collision tweaks live in `src/world/buildings.js`, not in
-  the manifest. See `assets/README.md` for the pack's conventions.
-- **The outdoor maps share one scene class**, `OutdoorScene`: buildings, doors, signs, the
-  roads between maps, the camera, and passing out at 2:00 am. `RanchScene` adds the farm;
-  `TownScene` adds the soft ground, the decor and the names over the doors. A road is an
-  entry in a map's `EXITS`.
-- **The town's paths and water have soft edges.** Its layout is one letter per tile, like
-  the ranch's (`src/world/townMap.js`), and `softGround.js` picks a tile for every corner
-  where four letters meet, so a path can be reshaped by typing. A capital letter is ground
-  one terrace up. Buildings, decor, fences and crops are lists under the grid, in tiles.
+- **Data-driven art.** `assets/manifest.json` (from the art pack) lists the ranch's buildings
+  with their size, sort line and collision. `BootScene` loads whatever it lists, and the
+  outdoor scenes place it — so dropping in an updated picture needs no code change. See
+  `assets/README.md` for the pack's conventions.
+- **The outdoor maps share one scene class**, `OutdoorScene`: buildings, doors, decor, fences,
+  signs, the roads between maps, the camera, and passing out at 2:00 am. `RanchScene` adds the
+  field and the pen; `TownScene` the planting terraces and the names over the doors. A road is
+  an entry in a map's `EXITS`.
+- **Both maps are text grids**, one letter per tile, in `src/world/ranchMap.js` and
+  `src/world/townMap.js`. Edit one to reshape the map: nothing of the ground has to be drawn.
+  Buildings, decor and fences are lists under the grid, in tiles. `BODY_SIZE` says which of the
+  two sizes of rancher and alpaca a map is for.
+- **The ranch's ground is painted from its grid**, once, when it is first needed
+  (`src/world/ground/`). Every kind of ground — path, water, rock — becomes a shape with a soft
+  outline: how far inside it each spot of the map is. `painter.js` goes by that to lay the
+  meadow, lusher near the water, and then worn earth, ruts, pebbles, banks, shallows, the
+  mountain's boulders, and grass and flowers over the edges. What can't be walked on follows
+  the same outlines. The textures and colours are in `assets/ranch.json`, with the ranch's
+  decor and fences.
+- **The town's is laid with tiles that have soft edges**: `softGround.js` picks one for every
+  corner where four letters meet. A capital letter is ground one terrace up.
 - **The town's art** is described by `assets/town.json`. It isn't from the art pack: it was
   drawn to match it. To put finished art in the place of a building there, add it to
   `assets/manifest.json` with the same `id` (`flower_shop`, `blacksmith`, ...): art there
@@ -274,7 +291,7 @@ friend, who asks 10% less and pays 10% more from then on. On their birthday, one
   another shopkeeper, add one to each, give them `"action": "trade"`, and list what they do
   in `SERVICES` in `src/ui/ShopMenu.js`. Birthdays are in `assets/time_weather_hud.json`.
 - **So are the ranchers.** `assets/ranchers.json` has their sheets: a row for each way they
-  face, a column for each step, breath and blink, and the same again at indoor size. Each
+  face, a column for each step, breath and blink, and the same again in the other size. Each
   poncho is another such set of rows. `RancherSprite` picks the frame, for the player and for
   the ones in the menus.
 - **What the shops do is a file each**: the rules in `src/state/` (`tools.js`, `ponchos.js`,
@@ -322,7 +339,9 @@ friend, who asks 10% less and pays 10% more from then on. On their birthday, one
 - **Tests.** `npm test` runs the farming, herd, shop, menu, saving, genetics and map tests on
   Node's built-in test runner (Node 20 or newer; nothing to install). The town's check that the
   rancher can walk to every door, also with any one bridge closed, and that nothing blocks a
-  path; the rooms', that every door leads in and out again and that everything and everyone
+  path; the ranch's, that they can get to every place and every tile that can be farmed, and
+  that the farmhouse is in proportion to them; the pen's, that its gate is the only way in; the
+  rooms', that every door leads in and out again and that everything and everyone
   in a room can be reached; and the people's, that all they say fits next to their portrait.
   `package.json` exists only for `npm test`: the game itself still has no dependencies and
   no build step.
@@ -332,12 +351,6 @@ friend, who asks 10% less and pays 10% more from then on. On their birthday, one
   or nothing: a slot is read and checked in full before the game changes at all, so a
   damaged save, or one from a newer version, is refused with the game left as it was. See
   *Making new things saveable* below.
-- **The ranch's layout is a text grid** in `src/world/ranchMap.js` — one letter per tile
-  (`g` grass, `f` flowers, `d` dirt path, `b` bare ground, `v` gravel, `w` water). Edit the
-  grid to reshape the ranch; buildings are placed by an anchor tile.
-- The signposts aren't in the art pack yet, so they are still drawn in code (`BootScene`) as
-  placeholders. The farm's art (`assets/farm/`), the shops' rooms, the people, the ranchers
-  and the title screen aren't from the pack either: they were drawn to match it.
 - Add **`?debug`** to the URL to see the collision boxes and door triggers (green).
 
 ### Making new things saveable
@@ -379,7 +392,8 @@ That is all. Later changes keep old saves working:
 index.html            # loads Phaser + the game
 lib/phaser.min.js     # vendored Phaser 3
 assets/
-  manifest.json       # the art pack's spec: sizes, walkability, collision, palette
+  manifest.json       # the art pack's spec: the ranch's buildings, their sizes and collision
+  ranch.json          # the ranch: what its ground is painted with, its decor and fences
   cabin_interior.json # the cabin's room: layers, collision, spawn, exit, door link
   shed_interior.json  # the shed's room, same format, plus per-state images
   store_interior.json # the general store's room, same format, plus who is in it
@@ -392,15 +406,16 @@ assets/
   alpacas.json        # the alpacas: their sheets, every coat's colours, the pen's gate
   farm.json           # soil, crops, produce and tools: files and how the sheets are laid out
   town.json           # the town's ground, buildings, decor and fences: sizes, solid parts
-  terrain/            # six seamless 32×32 ground tiles
+  terrain/            # the first ranch's six ground tiles, not used any more
   buildings/          # cabin.png (house), run_in_shelter.png (barn)
+  ranch/              # ground/ (textures, flowers, boulders), decor/, fences/
   interiors/cabin/    # room, furniture, decor and the fire strip
   interiors/shed/     # room, props, trough/basin/dung states, lantern, night tint
   interiors/store/    # room, counter, shelves, seed stand, sacks, the cat
   interiors/...       # smithy, weaver, inn, hall, florist: a room and what stands in it, each
   people/             # a sprite strip and a portrait strip each
-  ranchers/           # a sheet for outdoors, one for indoors and the portraits, each
-  alpacas/            # a sheet for outdoors and one for indoors, fleece, hay, hearts, the gate
+  ranchers/           # a small sheet (town), a big one (ranch, rooms) and the portraits, each
+  alpacas/            # a small sheet and a big one, fleece, hay, hearts, the gate
   title/              # the landscape's layers, clouds, condor, alpacas, logo, wooden buttons
   farm/               # soil, a sheet per crop, picked produce, tile cursor, icons: tools, meals, ponchos
   town/               # ground/ (soft edges, walls, stairs), buildings/, decor/
@@ -411,11 +426,11 @@ src/
   main.js             # Phaser config + scene registration
   config.js           # sizes, speeds, jump, fade, zoom rules, calendar, clock, weather, crops, prices, the herd, the shops, saves
   scenes/
-    BootScene.js      # loads the art and makes the game state; draws the signposts
+    BootScene.js      # loads the art and makes the game state
     TitleScene.js     # the picture behind the main menu
-    OutdoorScene.js   # what the outdoor maps share: buildings, doors, roads, signs, camera
+    OutdoorScene.js   # what the outdoor maps share: buildings, doors, decor, fences, signs, roads, camera
     RanchScene.js     # the ranch: its ground, the field and the pen
-    TownScene.js      # the town: soft ground, decor, seasonal beds, names over the doors, the notice board
+    TownScene.js      # the town: its ground, seasonal beds, names over the doors, the notice board
     InteriorScene.js  # a room built from an interior spec; its people; what E and clicks do
     HudScene.js       # the board, coins, tool tray, menu, questions, talk, fade and clock; new game, save + load
   state/
@@ -488,18 +503,22 @@ src/
     Alpaca.js         # an alpaca getting about: where it is, where it's going, making way
     AlpacaSprite.js   # an alpaca as drawn: which frame for what it's doing
   world/
-    ranchMap.js       # the ranch layout: tile grid, building + sign placements, roads, spawn
-    townMap.js        # the town layout: the same, plus decor, fences, crops, butterflies
-    buildings.js      # art specs -> placed buildings, plus in-engine collision tuning
-    softGround.js     # a text grid -> soft-edged paths and water, terrace walls, stairs
+    ranchMap.js       # the ranch layout: tile grid, buildings, pen, fences, decor, roads, spawn
+    townMap.js        # the town layout: the same, plus planting terraces
+    buildings.js      # art specs -> placed buildings
+    ground/           # the ranch's ground: shapes with soft outlines from the grid, painted
+    ranchArt.js       # texture keys for the ranch's art; has the ground painted
+    farmland.js       # which tiles of the ranch can be farmed
+    softGround.js     # the town's ground: soft-edged paths and water, terrace walls, stairs
     decor.js          # where decor and fences go, and which parts of them are solid
+    SeeThrough.js     # roofs and trees that fade while the rancher is behind them
     people.js         # the town's people: their names and what they say, and when
     peopleArt.js      # texture keys for their art
     rancherArt.js     # texture keys for the ranchers' art; which one the player has chosen, and what they wear
     titleArt.js       # texture keys for the title screen's art
     PlaceTag.js       # the name that comes up over a door, a person or the notice board
     UseKey.js         # E, for whatever the rancher is standing at
-    TownLife.js       # smoke, glints, butterflies, the town hall's clock
+    OutdoorLife.js    # smoke, glints, butterflies, the town hall's clock
     smoke.js          # smoke from a chimney
     Butterfly.js      # a butterfly on its rounds
     townArt.js        # texture keys for the town's art

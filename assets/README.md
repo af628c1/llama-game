@@ -7,6 +7,10 @@ Everything is framework-agnostic: the art is plain PNG, and `manifest.json` hold
 numbers (sizes, footprints, anchors, collision, palette) a loader needs. Read the manifest
 as the source of truth; this README explains the conventions.
 
+> **Since then:** both buildings have been drawn again, to the same design but at the size they
+> are shown, for a rancher 46 pixels tall. And the game paints the ranch's ground with the
+> textures in `ranch/ground/` (see `ranch.json`): the six terrain tiles aren't used any more.
+
 ---
 
 ## Contents
@@ -25,8 +29,8 @@ alpaca-farm-world/
     │   ├── gravel.png
     │   └── water.png
     └── buildings/
-        ├── cabin.png          ← the house (92×80)
-        └── run_in_shelter.png ← the barn (72×50, open front)
+        ├── cabin.png          ← the house (276×240)
+        └── run_in_shelter.png ← the barn (216×150, open front)
 ```
 
 ---
@@ -77,19 +81,19 @@ ground-contact row in the PNG) and `ySortLineY` (the depth key). Sort moving ent
 **Collision** is given per building in `manifest.json` as rectangles in **image pixel
 coordinates** (origin = top-left of the PNG). They're sensible starting points — tune in-engine.
 
-### 🏠 `cabin.png` — the house (92×80, about 3×2.5 tiles)
+### 🏠 `cabin.png` — the house (276×240, about 8.6×7.5 tiles)
 Log cabin with a green shingled roof, stone chimney, and glowing windows.
-- Collision = walls + stone foundation (`[8, 37, 84, 74]`). The roof above is left
+- Collision = walls + stone foundation (`[24, 111, 254, 224]`). The roof above is left
   non-blocking so characters can y-sort behind the peak.
 
-### 🛖 `run_in_shelter.png` — the barn (72×50, **open front**)
+### 🛖 `run_in_shelter.png` — the barn (216×150, **open front**)
 Three-sided run-in shelter: wood posts, shaded interior, hay bales, straw bedding, a lantern.
 - **The front is open.** Alpacas should be able to **walk in from the front (bottom) and stand
   on the straw floor under the roof.** Only the two side posts and the back wall block them;
   the interior floor is walkable (see `collision.rectsPx` + `walkableInteriorPx`). This is the
   shelter mechanic — honor it.
-- The **roof overhangs the walls**, so the sprite is visually wider (72px ≈ 2.25 tiles) than its
-  ground footprint (~2 tiles). The overhang is purely visual; don't collide it.
+- The **roof overhangs the walls**, so the sprite is visually wider (216px ≈ 6.75 tiles) than its
+  ground footprint (~5 tiles). The overhang is purely visual; don't collide it.
 
 ---
 

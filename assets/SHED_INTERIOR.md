@@ -83,9 +83,9 @@ dusk and when it rains, out to the paddock in the morning.
 
 Values are in **run_in_shelter.png pixels** → world = shelter sprite's placed top-left + value.
 
-- **Enter:** feet overlap `entryTrigger` `[19, 42, 53, 47]` while moving up (or action facing up)
+- **Enter:** feet overlap `entryTrigger` `[57, 126, 161, 143]` while moving up (or action facing up)
   → load the interior, put the player at `spawns.fromFarm` `(144, 214)` facing up.
-- **Exit:** interior `open_front` trigger → load the farm, put the player at `exitSpawnFeet` `(36, 60)`
+- **Exit:** interior `open_front` trigger → load the farm, put the player at `exitSpawnFeet` `(108, 180)`
   facing down. Spawns sit outside their triggers, so there's no re-trigger loop.
 - Only the player triggers this. Alpacas keep using `walkableInteriorPx` on the farm map.
 

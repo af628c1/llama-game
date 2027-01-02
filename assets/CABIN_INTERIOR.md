@@ -63,10 +63,10 @@ Stub the actions if those systems don't exist yet (e.g. log `"sleep"`).
 
 Values are in **cabin.png pixels** → world = cabin sprite's placed top-left + value.
 
-- **Enter:** feet overlap `entryTrigger` `[25, 56, 35, 62]` while moving up (or action facing up)
+- **Enter:** feet overlap `entryTrigger` `[108, 213, 158, 233]` while moving up (or action facing up)
   → load the interior, put the player at `spawns.fromFarm` `(144, 214)` facing up.
 - **Exit:** interior `front_door` trigger → load the farm, put the player at
-  `exitSpawnFeet` `(30, 70)` facing down. Spawns sit outside their triggers, so no re-trigger loop.
+  `exitSpawnFeet` `(132, 255)` facing down. Spawns sit outside their triggers, so no re-trigger loop.
 
 ## Suggested build steps
 
