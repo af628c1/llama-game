@@ -216,6 +216,11 @@ export default class HudScene extends Phaser.Scene {
     if (!this.busy) this.shop.open(keeper);
   }
 
+  // The rancher reads the town's notice board.
+  readNotices() {
+    if (!this.busy) this.shop.openBoard();
+  }
+
   // The rancher has a good look at one of their alpacas (its id).
   showAlpaca(id) {
     if (!this.busy) this.herdBook.open(id);

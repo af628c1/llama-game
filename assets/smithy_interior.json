@@ -1,0 +1,216 @@
+{
+  "name": "smithy_interior",
+  "description": "Inside of the blacksmith (assets/town/buildings/blacksmith.png). Not from the art pack: drawn to match it. Same palette, 32px grid and rules as cabin_interior.json.",
+  "version": "1.0.0",
+  "units": "pixels",
+  "tileSize": 32,
+  "coords": "ROOM pixel coords: origin = top-left of room_base.png. Rects are [x0, y0, x1, y1] inclusive. Sprites are drawn with their top-left at 'pos'.",
+  "art": {
+    "scaleMode": "nearest",
+    "comment": "Smoothing off, integer zoom only (same as manifest.json). Sprites are transparent RGBA; contact shadows are baked in as semi-transparent pixels.",
+    "sceneClearColor": "#1b1714",
+    "intendedCharacterScale": "Same as the cabin: a person is ~1 tile wide, ~1.4 tiles tall."
+  },
+  "room": {
+    "file": "assets/interiors/smithy/room_base.png",
+    "size": [288, 256],
+    "sizeTiles": [9, 8],
+    "floorRect": [32, 64, 255, 223],
+    "floorTiles": {
+      "originTile": [1, 2],
+      "sizeTiles": [7, 5]
+    },
+    "notes": "Fieldstone walls, a flagged floor, window (day view), doorway with stone step. Transparent outside the walls."
+  },
+  "drawOrder": ["base", "nightOverlay", "floorDecal", "wallDecor", "lantern", "ySorted"],
+  "drawOrderNotes": "ySorted = furniture + the player + the people of the room, sorted by ySortLineY (furniture) vs feet Y (characters).",
+  "objects": [
+    {
+      "id": "glow",
+      "layer": "floorDecal",
+      "file": "assets/interiors/smithy/glow.png",
+      "size": [568, 72],
+      "pos": [114, 104],
+      "frameSize": [142, 72],
+      "frames": 4,
+      "frameMs": 150,
+      "loop": true,
+      "notes": "The fire on the floor."
+    },
+    {
+      "id": "doormat",
+      "layer": "floorDecal",
+      "file": "assets/interiors/cabin/doormat.png",
+      "size": [30, 12],
+      "pos": [65, 209],
+      "notes": "The cabin's totora reed mat. Walkable."
+    },
+    {
+      "id": "tool_rack",
+      "layer": "wallDecor",
+      "file": "assets/interiors/smithy/tool_rack.png",
+      "size": [67, 32],
+      "pos": [72, 20],
+      "notes": "Tongs, hammers, horseshoes, a saw and a sickle."
+    },
+    {
+      "id": "workbench",
+      "layer": "ySorted",
+      "file": "assets/interiors/smithy/workbench.png",
+      "size": [72, 41],
+      "pos": [34, 50],
+      "ySortLineY": 89,
+      "collision": [34, 64, 103, 89],
+      "notes": "A vice, rods, a spade without its shaft; bars of iron, bronze and silver under it."
+    },
+    {
+      "id": "forge",
+      "layer": "ySorted",
+      "file": "assets/interiors/smithy/forge.png",
+      "size": [104, 101],
+      "pos": [150, 8],
+      "ySortLineY": 107,
+      "collision": [150, 64, 253, 107],
+      "notes": "The fire is a strip of its own."
+    },
+    {
+      "id": "fire",
+      "layer": "ySorted",
+      "file": "assets/interiors/smithy/fire.png",
+      "size": [256, 30],
+      "pos": [171, 40],
+      "frameSize": [64, 30],
+      "frames": 4,
+      "frameMs": 140,
+      "loop": true,
+      "ySortLineY": 107,
+      "notes": "After the forge in this list, so drawn on top of it."
+    },
+    {
+      "id": "bellows",
+      "layer": "ySorted",
+      "file": "assets/interiors/smithy/bellows.png",
+      "size": [37, 43],
+      "pos": [118, 62],
+      "ySortLineY": 103,
+      "collision": [121, 90, 150, 103]
+    },
+    {
+      "id": "anvil",
+      "layer": "ySorted",
+      "file": "assets/interiors/smithy/anvil.png",
+      "size": [35, 39],
+      "pos": [130, 118],
+      "ySortLineY": 155,
+      "collision": [130, 138, 166, 155],
+      "notes": "Mateo stands behind it."
+    },
+    {
+      "id": "water_barrel",
+      "layer": "ySorted",
+      "file": "assets/interiors/smithy/water_barrel.png",
+      "size": [28, 37],
+      "pos": [185, 112],
+      "ySortLineY": 147,
+      "collision": [186, 131, 211, 147],
+      "notes": "To cool what he has made."
+    },
+    {
+      "id": "coal",
+      "layer": "ySorted",
+      "file": "assets/interiors/smithy/coal.png",
+      "size": [39, 40],
+      "pos": [218, 110],
+      "ySortLineY": 148,
+      "collision": [218, 124, 255, 148]
+    },
+    {
+      "id": "grindstone",
+      "layer": "ySorted",
+      "file": "assets/interiors/smithy/grindstone.png",
+      "size": [43, 38],
+      "pos": [36, 127],
+      "ySortLineY": 163,
+      "collision": [37, 150, 73, 163]
+    },
+    {
+      "id": "tool_stand",
+      "layer": "ySorted",
+      "file": "assets/interiors/smithy/tool_stand.png",
+      "size": [56, 57],
+      "pos": [198, 160],
+      "ySortLineY": 215,
+      "collision": [198, 200, 251, 215],
+      "notes": "Bronze and silver, like what he sells."
+    },
+    {
+      "id": "ingots",
+      "layer": "ySorted",
+      "file": "assets/interiors/smithy/ingots.png",
+      "size": [40, 20],
+      "pos": [112, 202],
+      "ySortLineY": 220,
+      "collision": [112, 208, 150, 220]
+    },
+    {
+      "id": "window_night",
+      "layer": "nightOverlay",
+      "file": "assets/interiors/cabin/window_night.png",
+      "size": [24, 20],
+      "pos": [40, 22],
+      "when": "night",
+      "notes": "The cabin's, over the same window."
+    }
+  ],
+  "people": [
+    {
+      "id": "mateo",
+      "feet": [146, 142],
+      "interact": {
+        "action": "trade",
+        "zones": [[126, 156, 170, 178]]
+      },
+      "notes": "At his anvil. Art: people.json; words: src/world/people.js."
+    }
+  ],
+  "collision": {
+    "walls": [
+      [0, 0, 287, 65],
+      [0, 0, 31, 255],
+      [256, 0, 287, 255],
+      [0, 224, 63, 255],
+      [96, 224, 287, 255],
+      [64, 232, 95, 255]
+    ],
+    "people": [[132, 130, 160, 142]],
+    "notes": "Solid = walls + each object's 'collision' + where the people stand. Leave the doorway gap [64..95] open down to the exit trigger."
+  },
+  "spawns": {
+    "fromFarm": {
+      "feet": [80, 214],
+      "facing": "up"
+    }
+  },
+  "exits": [
+    {
+      "id": "front_door",
+      "trigger": [64, 222, 95, 231],
+      "fireWhen": "player feet hitbox overlaps trigger while moving down",
+      "to": {
+        "scene": "town",
+        "building": "blacksmith",
+        "spawn": "exteriorLink.exitSpawnFeet",
+        "facing": "down"
+      }
+    }
+  ],
+  "exteriorLink": {
+    "building": "blacksmith",
+    "comment": "Coords are in blacksmith.png pixels (100x88). World = the building's placed top-left + these values.",
+    "doorRect": [13, 54, 25, 80],
+    "entryTrigger": [12, 78, 26, 85],
+    "enterWhen": "player feet hitbox overlaps entryTrigger while moving up",
+    "exitSpawnFeet": [19, 92],
+    "exitFacing": "down"
+  }
+}

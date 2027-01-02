@@ -8,7 +8,9 @@
 import { HERD } from '../config.js';
 import { PLAYER_ID } from '../genetics/config.js';
 import { genetics as shared } from './GeneticsState.js';
+import { pettingToday } from './meals.js';
 import { nameAnimals } from './names.js';
+import { toolLevel } from './tools.js';
 import { fleeceFrom } from './wool.js';
 
 // How much of an animal the player can read in the quipu: 0 to 3. The story will raise it.
@@ -79,7 +81,8 @@ export function pet(state, id) {
   const { mood, perDocility, min, max } = HERD.petting;
   const { docility } = genetics.world.phenotype(id, time.absoluteDay);
   care.pettedOn = time.absoluteDay;
-  care.mood = clamp(care.mood + clamp(mood + (docility - 50) * perDocility, min, max), 0, MAX_MOOD);
+  const happier = clamp(mood + (docility - 50) * perDocility, min, max) * pettingToday(state);
+  care.mood = clamp(care.mood + happier, 0, MAX_MOOD);
   return true;
 }
 
@@ -93,7 +96,9 @@ export function shear(state, id) {
   const fleece = {
     from: name,
     colorKey: color.colorKey,
-    ...fleeceFrom(genetics.world.phenotype(id, time.absoluteDay), { mood: care.mood, suri: kind === 'suri' }),
+    ...fleeceFrom(genetics.world.phenotype(id, time.absoluteDay), {
+      mood: care.mood, suri: kind === 'suri', more: toolLevel(state, 'shears').wool,
+    }),
   };
   care.nights = 0;
   herd.wool.push(fleece);

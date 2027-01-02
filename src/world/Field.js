@@ -5,12 +5,19 @@
 import { TILE, FARM, TEX } from '../config.js';
 import { GRID, LEGEND, ROWS, COLS } from './ranchMap.js';
 import { FARM_TEX, soilFrame, cropFrame } from './farmArt.js';
+import { pickedOneMore } from '../state/meals.js';
+import { tilesWorked, toolLevel } from '../state/tools.js';
 
 // Soil lies on the ground (depth -1) and seeds on the soil, under everything that is
 // y-sorted. Once a crop is up, it is sorted against the rancher like anything else.
 const SOIL_DEPTH = -0.5;
 const SEED_DEPTH = -0.4;
 const EFFECT_DEPTH = 1e5;
+const PRIZE_STEP = 14; // px between two crops picked at once
+
+// What a tool is for. Better ones do that on several tiles at once; anything else they can do,
+// like picking, goes one tile at a time.
+const WORK = { hoe: 'till', watering_can: 'water' };
 
 // The bits that fly when a tile is worked: how many, in colours from the soil, the leaves
 // and the pond.
@@ -82,8 +89,19 @@ export default class Field {
     return this.farm.actionFor(item, col, row, this.circumstances(col, row));
   }
 
+  // The tiles that something would be done on by using an item on one: that one and, with a better
+  // tool, those around it that it has work on too. `ahead` is the way the rancher is working, as
+  // a step: [0, -1] for up.
+  tilesFor(item, [col, row], ahead) {
+    const action = this.actionFor(item, col, row);
+    const work = WORK[item.tool];
+    if (!work || (action && action !== work)) return action ? [[col, row]] : [];
+    return tilesWorked(toolLevel(this.state, item.tool), [col, row], ahead)
+      .filter((tile) => this.actionFor(item, ...tile) === work);
+  }
+
   // Use an item on a tile, then redraw it (and its neighbours, whose edges may now join).
-  use(item, col, row) {
+  use(item, [col, row]) {
     const before = this.farm.plotAt(col, row);
     const cropId = before && before.crop && before.crop.id;
     const action = this.farm.use(item, col, row, this.circumstances(col, row));
@@ -92,7 +110,8 @@ export default class Field {
     if (action === 'till') {
       [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dc, dr]) => this.draw(col + dc, row + dr));
     }
-    this.flourish(action, (col + 0.5) * TILE, (row + 0.5) * TILE, cropId);
+    const count = action === 'pick' && pickedOneMore(this.state, cropId) ? 2 : 1;
+    this.flourish(action, (col + 0.5) * TILE, (row + 0.5) * TILE, cropId, count);
   }
 
   draw(col, row) {
@@ -132,20 +151,23 @@ export default class Field {
       .setVisible(true);
   }
 
-  // (x, y) is the middle of the tile.
-  flourish(action, x, y, cropId) {
+  // (x, y) is the middle of the tile. `count` is how many there are to pick.
+  flourish(action, x, y, cropId, count) {
     this.bits[action].explode(BITS[action].count, x, y);
     if (action !== 'pick') return;
 
     // What was picked hops up out of the plant, hangs a moment and fades.
-    const prize = this.scene.add.image(x, y, FARM_TEX.produce(cropId)).setDepth(EFFECT_DEPTH);
-    this.scene.tweens.chain({
-      targets: prize,
-      tweens: [
-        { y: y - 22, duration: 260, ease: 'Back.easeOut' },
-        { alpha: 0, duration: 220, delay: 260 },
-      ],
-      onComplete: () => prize.destroy(),
-    });
+    for (let i = 0; i < count; i++) {
+      const prize = this.scene.add.image(x + (i - (count - 1) / 2) * PRIZE_STEP, y, FARM_TEX.produce(cropId));
+      prize.setDepth(EFFECT_DEPTH);
+      this.scene.tweens.chain({
+        targets: prize,
+        tweens: [
+          { y: y - 22, duration: 260, ease: 'Back.easeOut' },
+          { alpha: 0, duration: 220, delay: 260 },
+        ],
+        onComplete: () => prize.destroy(),
+      });
+    }
   }
 }

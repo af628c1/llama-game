@@ -1,0 +1,225 @@
+{
+  "name": "hall_interior",
+  "placeName": "Town hall",
+  "description": "Inside of the town hall (assets/town/buildings/town_hall.png). Not from the art pack: drawn to match it. Same palette, 32px grid and rules as cabin_interior.json.",
+  "version": "1.0.0",
+  "units": "pixels",
+  "tileSize": 32,
+  "coords": "ROOM pixel coords: origin = top-left of room_base.png. Rects are [x0, y0, x1, y1] inclusive. Sprites are drawn with their top-left at 'pos'.",
+  "art": {
+    "scaleMode": "nearest",
+    "comment": "Smoothing off, integer zoom only (same as manifest.json). Sprites are transparent RGBA; contact shadows are baked in as semi-transparent pixels.",
+    "sceneClearColor": "#1b1714",
+    "intendedCharacterScale": "Same as the cabin: a person is ~1 tile wide, ~1.4 tiles tall."
+  },
+  "room": {
+    "file": "assets/interiors/hall/room_base.png",
+    "size": [320, 256],
+    "sizeTiles": [10, 8],
+    "floorRect": [32, 64, 287, 223],
+    "floorTiles": {
+      "originTile": [1, 2],
+      "sizeTiles": [8, 5]
+    },
+    "notes": "Cream walls over blue panels with a gold line, chequered tiles, window (day view), doorway with stone step. Transparent outside the walls."
+  },
+  "drawOrder": ["base", "nightOverlay", "floorDecal", "wallDecor", "lantern", "ySorted"],
+  "drawOrderNotes": "ySorted = furniture + the player + the people of the room, sorted by ySortLineY (furniture) vs feet Y (characters).",
+  "objects": [
+    {
+      "id": "carpet",
+      "layer": "floorDecal",
+      "file": "assets/interiors/hall/carpet.png",
+      "size": [36, 94],
+      "pos": [142, 130],
+      "notes": "From the door to the desk. Walkable."
+    },
+    {
+      "id": "painting",
+      "layer": "wallDecor",
+      "file": "assets/interiors/hall/painting.png",
+      "size": [78, 46],
+      "pos": [122, 15],
+      "notes": "The mountain, the lake and a white alpaca."
+    },
+    {
+      "id": "notices",
+      "layer": "wallDecor",
+      "file": "assets/interiors/hall/notices.png",
+      "size": [70, 47],
+      "pos": [208, 15],
+      "interact": {
+        "action": "notices",
+        "zones": [[209, 64, 277, 86]]
+      },
+      "notes": "What people in town are asking for. Aurelio takes the goods too."
+    },
+    {
+      "id": "clock",
+      "layer": "ySorted",
+      "file": "assets/interiors/hall/clock.png",
+      "size": [88, 67],
+      "pos": [34, 24],
+      "frameSize": [22, 67],
+      "frames": 4,
+      "frameMs": 480,
+      "loop": true,
+      "ySortLineY": 89,
+      "collision": [34, 78, 53, 89],
+      "notes": "Its pendulum swings; the hands are painted on."
+    },
+    {
+      "id": "bookcase",
+      "layer": "ySorted",
+      "file": "assets/interiors/hall/bookcase.png",
+      "size": [42, 49],
+      "pos": [56, 41],
+      "ySortLineY": 88,
+      "collision": [56, 64, 95, 88],
+      "notes": "The town ledgers, a globe and rolled maps."
+    },
+    {
+      "id": "desk",
+      "layer": "ySorted",
+      "file": "assets/interiors/hall/desk.png",
+      "size": [96, 44],
+      "pos": [112, 88],
+      "ySortLineY": 129,
+      "collision": [115, 105, 204, 129],
+      "notes": "Aurelio stands behind it."
+    },
+    {
+      "id": "flag_left",
+      "layer": "ySorted",
+      "file": "assets/interiors/hall/flag_left.png",
+      "size": [20, 63],
+      "pos": [95, 66],
+      "ySortLineY": 126,
+      "collision": [99, 119, 112, 126]
+    },
+    {
+      "id": "flag_right",
+      "layer": "ySorted",
+      "file": "assets/interiors/hall/flag_right.png",
+      "size": [18, 63],
+      "pos": [206, 66],
+      "ySortLineY": 126,
+      "collision": [206, 119, 219, 126]
+    },
+    {
+      "id": "plant_left",
+      "layer": "ySorted",
+      "file": "assets/interiors/hall/plant_left.png",
+      "size": [49, 56],
+      "pos": [30, 98],
+      "ySortLineY": 151,
+      "collision": [42, 138, 64, 151]
+    },
+    {
+      "id": "plant_right",
+      "layer": "ySorted",
+      "file": "assets/interiors/hall/plant_right.png",
+      "size": [49, 56],
+      "pos": [242, 98],
+      "ySortLineY": 151,
+      "collision": [254, 138, 276, 151]
+    },
+    {
+      "id": "bench_left",
+      "layer": "ySorted",
+      "file": "assets/interiors/hall/bench_left.png",
+      "size": [62, 26],
+      "pos": [70, 154],
+      "ySortLineY": 177,
+      "collision": [70, 160, 131, 177]
+    },
+    {
+      "id": "bench_right",
+      "layer": "ySorted",
+      "file": "assets/interiors/hall/bench_right.png",
+      "size": [62, 26],
+      "pos": [188, 154],
+      "ySortLineY": 177,
+      "collision": [188, 160, 249, 177]
+    },
+    {
+      "id": "festival_things",
+      "layer": "ySorted",
+      "file": "assets/interiors/hall/festival_things.png",
+      "size": [67, 40],
+      "pos": [36, 183],
+      "ySortLineY": 220,
+      "collision": [36, 200, 100, 220],
+      "notes": "For the festivals: a drum and a chest of cloth and ribbons."
+    },
+    {
+      "id": "hat_stand",
+      "layer": "ySorted",
+      "file": "assets/interiors/hall/hat_stand.png",
+      "size": [41, 64],
+      "pos": [240, 158],
+      "ySortLineY": 219,
+      "collision": [253, 211, 273, 219]
+    },
+    {
+      "id": "window_night",
+      "layer": "nightOverlay",
+      "file": "assets/interiors/cabin/window_night.png",
+      "size": [24, 20],
+      "pos": [64, 17],
+      "when": "night",
+      "notes": "The cabin's, over the same window."
+    }
+  ],
+  "people": [
+    {
+      "id": "aurelio",
+      "feet": [160, 111],
+      "interact": {
+        "action": "trade",
+        "zones": [[116, 130, 203, 152]]
+      },
+      "notes": "Behind his desk. Art: people.json; words: src/world/people.js."
+    }
+  ],
+  "collision": {
+    "walls": [
+      [0, 0, 319, 65],
+      [0, 0, 31, 255],
+      [288, 0, 319, 255],
+      [0, 224, 143, 255],
+      [176, 224, 319, 255],
+      [144, 232, 175, 255]
+    ],
+    "people": [[148, 98, 172, 111]],
+    "notes": "Solid = walls + each object's 'collision' + where the people stand. Leave the doorway gap [144..175] open down to the exit trigger."
+  },
+  "spawns": {
+    "fromFarm": {
+      "feet": [160, 214],
+      "facing": "up"
+    }
+  },
+  "exits": [
+    {
+      "id": "front_door",
+      "trigger": [144, 222, 175, 231],
+      "fireWhen": "player feet hitbox overlaps trigger while moving down",
+      "to": {
+        "scene": "town",
+        "building": "town_hall",
+        "spawn": "exteriorLink.exitSpawnFeet",
+        "facing": "down"
+      }
+    }
+  ],
+  "exteriorLink": {
+    "building": "town_hall",
+    "comment": "Coords are in town_hall.png pixels (116x122). World = the building's placed top-left + these values.",
+    "doorRect": [34, 76, 51, 114],
+    "entryTrigger": [33, 111, 52, 118],
+    "enterWhen": "player feet hitbox overlaps entryTrigger while moving up",
+    "exitSpawnFeet": [43, 125],
+    "exitFacing": "down"
+  }
+}

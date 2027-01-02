@@ -20,27 +20,34 @@ import { ALPACA_TEX } from '../world/alpacaArt.js';
 import PlaceTag from '../world/PlaceTag.js';
 import AlpacaTag from '../world/AlpacaTag.js';
 import Herd from '../world/Herd.js';
+import UseKey from '../world/UseKey.js';
 import { isHerdIn } from '../state/alpacas.js';
 import Person from '../entities/Person.js';
 import Player from '../entities/Player.js';
 
-// What using something in a room does, by its spec's `interact.action`, and what the controls
-// hint says about it. The shed's are in world/chores.js, with two things more: isDue() and
-// tag(). (Actions without an entry, like the calendar's, do nothing yet.)
+// What using something in a room does, by its spec's `interact.action`, what the controls hint
+// says it is for, after 'Click or E', and the tag over it when the rancher comes up. The shed's
+// are in world/chores.js, with one thing more: isDue(). (Actions without an entry, like the
+// calendar's, do nothing yet.)
 const ACTIONS = {
   sleep: {
     use: (scene) => scene.askToSleep(),
-    howTo: () => 'Click or E at the bed to sleep',
+    howTo: () => 'at the bed to sleep',
   },
   trade: {
     use: (scene, id) => scene.scene.get('Hud').trade(id),
-    howTo: (id) => `Click or E at the counter to trade with ${PEOPLE[id].name}`,
+    howTo: (id) => `to talk to ${PEOPLE[id].name}`,
+  },
+  notices: {
+    use: (scene) => scene.scene.get('Hud').readNotices(),
+    howTo: () => 'to read the notice board',
+    tag: () => 'Notice board',
   },
   ...CHORES,
 };
 
 const HAY_LOW = 4; // how far a carried armful of hay comes down over the rancher's head (px)
-const SHED_HOW_TO = 'Click or E to fetch hay, fill the trough and basin, clear up and pet';
+const SHED_HOW_TO = 'to fetch hay, fill the trough and basin, clear up and pet';
 
 export default class InteriorScene extends Phaser.Scene {
   constructor() {
@@ -73,13 +80,10 @@ export default class InteriorScene extends Phaser.Scene {
     this.herd = null;
     if (spec.herd) this.addHerd(spec);
     // For the controls hint.
-    this.howTo = spec.herd ? SHED_HOW_TO
-      : this.usables.filter(({ action }) => action.howTo).map(({ id: thing, action }) => action.howTo(thing)).join(' · ');
+    const howTos = this.usables.filter(({ action }) => action.howTo).map(({ id: thing, action }) => action.howTo(thing));
+    this.howTo = `Click or E ${spec.herd ? SHED_HOW_TO : howTos.join(' or ')}`;
 
-    // E uses what the rancher is standing by: see update().
-    this.pressedUse = false;
-    this.wasBusy = false;
-    this.input.keyboard.addKey('E').on('down', () => { this.pressedUse = true; });
+    this.useKey = new UseKey(this);
     this.input.on('pointerdown', (pointer, over) => this.click(pointer, over));
 
     // Arrive just inside the way in — or, waking up, beside the bed.
@@ -239,7 +243,7 @@ export default class InteriorScene extends Phaser.Scene {
   // Where the rancher is, for a save file (see state/PlayerState.js): starting this scene
   // again with `data` and `rancher` puts them right back.
   savePlace() {
-    const name = this.id[0].toUpperCase() + this.id.slice(1); // 'cabin' -> 'Cabin'
+    const name = this.spec.placeName || this.id[0].toUpperCase() + this.id.slice(1); // 'cabin' -> 'Cabin'
     return { scene: this.scene.key, data: { id: this.id }, name, rancher: this.player.save() };
   }
 
@@ -336,11 +340,7 @@ export default class InteriorScene extends Phaser.Scene {
     const animal = this.herd && this.tendHerd(delta, Boolean(by && by.action.isDue && by.action.isDue(this)));
     this.updateTag(delta, animal ? null : by);
 
-    // E pressed while the HUD is busy isn't meant for the room, and neither is the press
-    // that has just closed a question.
-    const pressedUse = this.pressedUse && !busy && !this.wasBusy;
-    this.pressedUse = false;
-    this.wasBusy = busy;
+    const pressedUse = this.useKey.pressed(busy);
     if (busy) return;
     if (pressedUse && animal) {
       this.handle(animal);

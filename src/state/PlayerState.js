@@ -1,9 +1,11 @@
-// Who the rancher is, where they are and what they are holding. During play it is the world
-// scene on screen that knows where they are, so `place` is only filled in at the moment of
-// saving (by that scene's savePlace()), and read once after loading, to start the right
-// scene with the rancher where they were.
+// Who the rancher is, where they are, what they are holding and wearing, and what they have
+// had to eat. During play it is the world scene on screen that knows where they are, so `place`
+// is only filled in at the moment of saving (by that scene's savePlace()), and read once after
+// loading, to start the right scene with the rancher where they were.
 
-import Section from './Section.js';
+import Section, { isCount } from './Section.js';
+
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 export default class PlayerState extends Section {
   static fields() {
@@ -23,15 +25,29 @@ export default class PlayerState extends Section {
       // What is in the rancher's hands, one of the tool tray's items (ui/ToolTray.js):
       // { tool: 'hoe' }, { tool: 'watering_can' } or { seeds: <crop id> }.
       held: { tool: 'hoe' },
+
+      // The ponchos they have bought (ids of PONCHOS), and the one they have on: null for their
+      // own clothes. See ponchos.js.
+      ponchos: [],
+      poncho: null,
+
+      // The last thing they had at the inn: null, or { id, day, crops }, with the day they had it
+      // and how many crops they have picked since. See meals.js.
+      meal: null,
     };
   }
 
   load(data) {
     super.load(data);
-    const { look, place } = this;
+    const { look, place, poncho, ponchos, meal } = this;
     if (look !== null && typeof look !== 'string') throw new Error("'look' is not a rancher");
+    if ((poncho !== null && typeof poncho !== 'string') || !ponchos.every((id) => typeof id === 'string')) {
+      throw new Error('the ponchos make no sense');
+    }
+    if (meal !== null && !(isObject(meal) && typeof meal.id === 'string' && isCount(meal.day) && isCount(meal.crops))) {
+      throw new Error("'meal' is not a meal");
+    }
     if (place === null) return;
-    const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
     if (!isObject(place) || typeof place.scene !== 'string' || !isObject(place.data)
       || !isObject(place.rancher)) {
       throw new Error("'place' is not a place");

@@ -18,6 +18,81 @@
         "frameSize": [54, 54],
         "moods": { "calm": 0, "happy": 1, "blink": 2 }
       }
+    },
+    "mateo": {
+      "sprite": {
+        "file": "assets/people/mateo.png",
+        "frameSize": [32, 48],
+        "frames": ["at rest", "breathing in", "eyes shut", "glancing aside", "hammer up", "hammer down"],
+        "idle": [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 2, 0, 0, 4, 4, 4, 5, 5, 4, 4, 4, 5, 5, 4, 4, 4, 5, 5, 4, 4, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 0, 0, 2, 0, 4, 4, 4, 5, 5, 4, 4, 4, 5, 5, 4, 4, 4, 5, 5, 4, 4, 4, 5, 5, 4, 4, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1],
+        "frameMs": 150,
+        "notes": "Room scale (1.4 tiles tall), feet at the bottom middle."
+      },
+      "portrait": {
+        "file": "assets/people/mateo_portrait.png",
+        "frameSize": [54, 54],
+        "moods": { "calm": 0, "happy": 1, "blink": 2 }
+      }
+    },
+    "jacinta": {
+      "sprite": {
+        "file": "assets/people/jacinta.png",
+        "frameSize": [32, 48],
+        "frames": ["at rest", "breathing in", "spindle turned", "breathing in, spindle turned", "eyes shut", "glancing aside", "glancing aside, spindle turned"],
+        "idle": [0, 2, 0, 2, 0, 2, 1, 3, 1, 3, 1, 3, 0, 2, 0, 2, 0, 2, 1, 3, 1, 3, 1, 3, 0, 2, 4, 2, 0, 2, 0, 2, 0, 2, 1, 3, 1, 3, 1, 3, 0, 2, 5, 6, 5, 6, 5, 6, 5, 6, 0, 2],
+        "frameMs": 150,
+        "notes": "Room scale (1.4 tiles tall), feet at the bottom middle."
+      },
+      "portrait": {
+        "file": "assets/people/jacinta_portrait.png",
+        "frameSize": [54, 54],
+        "moods": { "calm": 0, "happy": 1, "blink": 2 }
+      }
+    },
+    "pilar": {
+      "sprite": {
+        "file": "assets/people/pilar.png",
+        "frameSize": [32, 48],
+        "frames": ["at rest", "breathing in", "eyes shut", "glancing aside"],
+        "idle": [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 2, 0, 0, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 2, 0],
+        "frameMs": 150,
+        "notes": "Room scale (1.4 tiles tall), feet at the bottom middle."
+      },
+      "portrait": {
+        "file": "assets/people/pilar_portrait.png",
+        "frameSize": [54, 54],
+        "moods": { "calm": 0, "happy": 1, "blink": 2 }
+      }
+    },
+    "aurelio": {
+      "sprite": {
+        "file": "assets/people/aurelio.png",
+        "frameSize": [32, 48],
+        "frames": ["at rest", "breathing in", "eyes shut", "glancing aside"],
+        "idle": [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 2, 2, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0],
+        "frameMs": 150,
+        "notes": "Room scale (1.4 tiles tall), feet at the bottom middle."
+      },
+      "portrait": {
+        "file": "assets/people/aurelio_portrait.png",
+        "frameSize": [54, 54],
+        "moods": { "calm": 0, "happy": 1, "blink": 2 }
+      }
+    },
+    "marisol": {
+      "sprite": {
+        "file": "assets/people/marisol.png",
+        "frameSize": [32, 48],
+        "frames": ["at rest", "breathing in", "eyes shut", "glancing aside"],
+        "idle": [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 2, 0, 2, 0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+        "frameMs": 150,
+        "notes": "Room scale (1.4 tiles tall), feet at the bottom middle."
+      },
+      "portrait": {
+        "file": "assets/people/marisol_portrait.png",
+        "frameSize": [54, 54],
+        "moods": { "calm": 0, "happy": 1, "blink": 2 }
+      }
     }
   }
 }

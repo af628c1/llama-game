@@ -80,7 +80,7 @@ test('from the door there is a way to everything and everyone in a room, and out
 
 test('people have a name and a face, and stand where nothing hides them', () => {
   const ids = rooms.flatMap(({ people = [] }) => people.map(({ id }) => id));
-  assert.deepEqual(ids, ['rosa']);
+  assert.deepEqual(ids.sort(), Object.keys(PEOPLE).sort(), 'each of them is somewhere, once');
   ids.forEach((id) => assert.ok(PEOPLE[id].name && art[id], id));
 
   Object.values(art).forEach(({ sprite, portrait }) => {
@@ -94,7 +94,8 @@ test('people have a name and a face, and stand where nothing hides them', () => 
   rooms.forEach(({ objects, people = [] }) => people.forEach(({ id, feet: [x, y] }) => {
     const waist = y - art[id].sprite.frameSize[1] / 2;
     objects.filter((o) => o.ySortLineY > y && o.pos[0] < x && o.pos[0] + o.size[0] > x && o.pos[1] < y).forEach((o) => {
-      const picture = o.pos[1] + (o.id === 'counter' ? 28 : 0); // the counter's top edge, not its return's
+      // The top edge of a counter that goes round a corner, not that of its return.
+      const picture = o.pos[1] + (['counter', 'bar'].includes(o.id) ? 28 : 0);
       assert.ok(picture >= waist, `the ${o.id} hides ${id}`);
     });
   }));

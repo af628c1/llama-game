@@ -16,11 +16,13 @@
 //   { look: id }                    a rancher to choose: their portrait over the rancher
 //                                   themself, who smiles and sets off when in focus. The ones
 //                                   on a page stand next to each other
+//   { tryOn: poncho }               the same picture of the player's own rancher in a poncho (an
+//                                   id of PONCHOS), to be looked at, not picked
 //
 // drawButton() draws whichever kind it is given.
 
 import { ALPACA_TEX } from '../world/alpacaArt.js';
-import { RANCHER_TEX } from '../world/rancherArt.js';
+import { RANCHER_TEX, chosenRancher, outfitOf } from '../world/rancherArt.js';
 import { TITLE_TEX } from '../world/titleArt.js';
 import RancherSprite from '../entities/RancherSprite.js';
 import { INK, TAG, frameTexture, goodsTexture, tagTexture } from './boardArt.js';
@@ -169,9 +171,12 @@ function drawSign(scene, parent, { sign: { name, about }, disabled }, { pageW, t
   return { wood, x, top, w, h };
 }
 
-function drawLook(scene, parent, { look: id }, { pageW, top, inRow: [nth, of] }) {
+function drawLook(scene, parent, { look, tryOn }, { pageW, top, inRow: [nth, of] }) {
   const { w, gap, frame, between, feet, blink } = LOOK;
   const { frameSize: [size], moods } = scene.cache.json.get('ranchers').portraits;
+  const id = look || chosenRancher(scene);
+  const outfit = tryOn ? outfitOf(scene, tryOn) : 0;
+  const face = (mood) => outfit * Object.keys(moods).length + moods[mood];
   const { size: [, meadowH] } = scene.cache.json.get('title').backdrop; // as wide as the portrait
   const h = LOOK.top + size + between + meadowH + 4 * frame + LOOK.bottom;
   const x = Math.floor((pageW - of * w - (of - 1) * gap) / 2) + nth * (w + gap);
@@ -179,12 +184,12 @@ function drawLook(scene, parent, { look: id }, { pageW, top, inRow: [nth, of] })
 
   const left = x + Math.floor((w - 1 - size) / 2);
   const portraitTop = top + LOOK.top + frame;
-  const portrait = addImage(scene, parent, RANCHER_TEX.portrait(id), left, portraitTop);
+  const portrait = addImage(scene, parent, RANCHER_TEX.portrait(id), left, portraitTop).setFrame(face('calm'));
   const meadowTop = portraitTop + size + 2 * frame + between;
   const meadow = addImage(scene, parent, TITLE_TEX.backdrop, left, meadowTop);
   const [footX, footY] = [left + size / 2, meadowTop + meadowH - feet];
   const shadow = scene.add.image(footX, footY + 2, RANCHER_TEX.shadow('indoors')).setOrigin(0.5, 1).setAlpha(0.25);
-  const rancher = new RancherSprite(scene, footX, footY, id, 'indoors');
+  const rancher = new RancherSprite(scene, footX, footY, id, 'indoors', outfit);
   parent.add([shadow, rancher.art]);
   const frames = [[size, portraitTop], [meadowH, meadowTop]].map(([height, y]) => (
     addImage(scene, parent, frameTexture(scene, size, height), left - frame, y - frame)
@@ -195,8 +200,9 @@ function drawLook(scene, parent, { look: id }, { pageW, top, inRow: [nth, of] })
   const update = (delta, inFocus) => {
     elapsed = (elapsed + delta) % blink.everyMs;
     const calm = elapsed > blink.everyMs - blink.forMs ? 'blink' : 'calm';
-    portrait.setFrame(moods[inFocus ? 'happy' : calm]);
-    rancher.update(delta, { walking: inFocus });
+    const isLively = inFocus || Boolean(tryOn);
+    portrait.setFrame(face(isLively ? 'happy' : calm));
+    rancher.update(delta, { walking: isLively });
     light.setVisible(inFocus);
   };
   return { wood, parts: [portrait, meadow, rancher.art, ...frames], x, top, w, h, update, lit: true };
@@ -214,8 +220,8 @@ export function drawButton(scene, parent, button, place) {
   if (button.card) draw = drawCard;
   else if (button.goods) draw = drawGoods;
   else if (button.sign) draw = drawSign;
-  else if (button.look) draw = drawLook;
+  else if (button.look || button.tryOn) draw = drawLook;
   const drawn = draw(scene, parent, button, place);
-  if (button.disabled && drawn.parts) [drawn.wood, ...drawn.parts].forEach((part) => part.setAlpha(DISABLED_ALPHA));
+  if (button.disabled && drawn.parts && !button.tryOn) [drawn.wood, ...drawn.parts].forEach((part) => part.setAlpha(DISABLED_ALPHA));
   return drawn;
 }

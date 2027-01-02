@@ -150,7 +150,7 @@ test('rain waters the soil, whether tilled before it or in it', () => {
 
 test('seeds need empty soil and the right season; the hoe needs ground it can till', () => {
   const game = newFarm();
-  assert.deepEqual(seedsInSeason(game.time), ['potato', 'strawberry']);
+  assert.deepEqual(seedsInSeason(game.time), ['potato', 'strawberry', 'lily']);
   assert.equal(game.use(seeds('potato')), null, 'not in grass');
   assert.equal(game.use(HOE, false), null, 'not on a road');
   assert.equal(game.use(HOE), 'till');
