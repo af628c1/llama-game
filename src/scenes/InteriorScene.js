@@ -1,9 +1,10 @@
 // The inside of a building: one fixed room, centered on screen, built entirely from the
 // interior's spec (assets/<name>_interior.json) — which images to draw and in what order,
-// what is solid, who is there, what can be used, where the rancher arrives and where the way
-// out is. The scene is started with { id }, an entry of INTERIORS in config.js, plus
-// { wake: true } when the rancher is waking up here rather than walking in, or
-// { rancher } — the rancher as Player.save() gave them — when a saved game is being loaded.
+// what is solid, who is there, what can be used, where the alpacas keep to in it, where the
+// rancher arrives and where the way out is. The scene is started with { id }, an entry of
+// INTERIORS in config.js, plus { wake: true } when the rancher is waking up here rather than
+// walking in, or { rancher } — the rancher as Player.save() gave them — when a saved game is
+// being loaded.
 //
 // Which state the room's stateful objects are in (the trough empty or full) is not the
 // scene's to keep: it lives in the game state's `world` section, so it is saved.
@@ -14,12 +15,18 @@ import { INTERIORS, HOME_INTERIOR, FADE } from '../config.js';
 import { interiorKey, interiorTex, interiorStateTex, roomSolids } from '../world/interiors.js';
 import { boxFromRect, bodyOverlaps } from '../world/rects.js';
 import { PEOPLE } from '../world/people.js';
+import { CHORES } from '../world/chores.js';
+import { ALPACA_TEX } from '../world/alpacaArt.js';
 import PlaceTag from '../world/PlaceTag.js';
+import AlpacaTag from '../world/AlpacaTag.js';
+import Herd from '../world/Herd.js';
+import { isHerdIn } from '../state/alpacas.js';
 import Person from '../entities/Person.js';
 import Player from '../entities/Player.js';
 
 // What using something in a room does, by its spec's `interact.action`, and what the controls
-// hint says about it. (Actions without an entry, like the calendar's, do nothing yet.)
+// hint says about it. The shed's are in world/chores.js, with two things more: isDue() and
+// tag(). (Actions without an entry, like the calendar's, do nothing yet.)
 const ACTIONS = {
   sleep: {
     use: (scene) => scene.askToSleep(),
@@ -29,7 +36,11 @@ const ACTIONS = {
     use: (scene, id) => scene.scene.get('Hud').trade(id),
     howTo: (id) => `Click or E at the counter to trade with ${PEOPLE[id].name}`,
   },
+  ...CHORES,
 };
+
+const HAY_LOW = 4; // how far a carried armful of hay comes down over the rancher's head (px)
+const SHED_HOW_TO = 'Click or E to fetch hay, fill the trough and basin, clear up and pet';
 
 export default class InteriorScene extends Phaser.Scene {
   constructor() {
@@ -54,16 +65,22 @@ export default class InteriorScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, this.roomW, this.roomH);
     this.solids = this.physics.add.staticGroup();
 
-    this.usables = []; // what can be used here: { id, use, howTo, zones, person }
+    this.usables = []; // what can be used here: { id, art, action, use, zones, person }
     this.buildRoom(id, spec);
     (spec.people || []).forEach((entry) => this.addPerson(entry));
-    this.howTo = this.usables.map(({ howTo }) => howTo).join(' · '); // for the controls hint
-    this.tag = new PlaceTag(this); // the name of whoever the rancher is standing by
+    this.tag = new PlaceTag(this); // the name of whoever or whatever the rancher is standing by
+    this.hasHay = false; // is the rancher carrying an armful?
+    this.herd = null;
+    if (spec.herd) this.addHerd(spec);
+    // For the controls hint.
+    this.howTo = spec.herd ? SHED_HOW_TO
+      : this.usables.filter(({ action }) => action.howTo).map(({ id: thing, action }) => action.howTo(thing)).join(' · ');
 
     // E uses what the rancher is standing by: see update().
     this.pressedUse = false;
     this.wasBusy = false;
     this.input.keyboard.addKey('E').on('down', () => { this.pressedUse = true; });
+    this.input.on('pointerdown', (pointer, over) => this.click(pointer, over));
 
     // Arrive just inside the way in — or, waking up, beside the bed.
     const { feet: [x, y], facing } = wake ? this.bedside() : spec.spawns.fromFarm;
@@ -103,10 +120,7 @@ export default class InteriorScene extends Phaser.Scene {
       let obj;
       if (o.states) {
         obj = this.add.image(x, y);
-        this.stateful[o.id] = { obj, states: o.states };
-        // The state it was last put in, if the room still has such a state.
-        const saved = this.state.world.objectState(id, o.id);
-        this.showObjectState(o.id, Object.hasOwn(o.states, saved) ? saved : o.defaultState);
+        this.stateful[o.id] = { obj, states: o.states, defaultState: o.defaultState };
       } else if (o.frames) {
         if (!this.anims.exists(key)) {
           this.anims.create({
@@ -128,6 +142,8 @@ export default class InteriorScene extends Phaser.Scene {
       if (o.interact) this.makeUsable(obj, o);
     });
 
+    this.showObjects();
+
     // What the rancher bumps into: an invisible static body for each solid box.
     roomSolids(spec).forEach(({ x, y, w, h }) => {
       this.solids.add(this.add.rectangle(x + w / 2, y + h / 2, w, h).setVisible(false));
@@ -147,17 +163,69 @@ export default class InteriorScene extends Phaser.Scene {
     if (!action) return;
     const use = () => action.use(this, id);
     const zones = interact.zones.map((rect) => boxFromRect(rect));
-    this.usables.push({ id, use, howTo: action.howTo(id), zones, person });
+    this.usables.push({ id, art, action, use, zones, person });
     art.setInteractive({ pixelPerfect: true, useHandCursor: true });
-    art.on('pointerdown', use);
     zones.forEach((zone) => this.outline(zone));
   }
 
-  // Put an object in one of its states (the trough 'empty' or 'full', the dung pile
-  // '0'–'2'), for good: it is written to the game state, and so saved.
-  setObjectState(objectId, state) {
-    this.state.world.setObjectState(this.id, objectId, state);
-    this.showObjectState(objectId, state);
+  // A click: on an alpaca, or on something that can be used. `over` is what the mouse is on,
+  // from the front.
+  click(pointer, [top]) {
+    if (this.scene.get('Hud').busy) return;
+    const usable = this.usables.find(({ art }) => art === top);
+    const animal = this.herd && this.herd.under(this.cameras.main.getWorldPoint(pointer.x, pointer.y));
+    if (animal && !(usable && top.depth > animal.alpaca.y)) this.handle(animal);
+    else if (usable) usable.use();
+  }
+
+  // The alpacas live here (the shed): the spec's `herd` says where they keep to. They are here
+  // at night and when it rains.
+  addHerd({ herd: { roamRect, restSpots, eatSpots, drinkSpots, wayIn } }) {
+    const spots = (list) => list.map(({ feet: [x, y], facing }) => ({ x, y, facing }));
+    this.herd = new Herd(this, this.state, {
+      size: 'indoors',
+      roam: boxFromRect(roamRect),
+      rest: spots(restSpots),
+      eat: spots(eatSpots),
+      drink: spots(drinkSpots),
+      wayIn: spots(wayIn),
+    });
+    this.herdIsIn = isHerdIn(this.state);
+    if (this.herdIsIn) this.herd.settle();
+    this.herdTag = new AlpacaTag(this);
+    this.armful = this.add.image(0, 0, ALPACA_TEX.hay).setOrigin(0.5, 1).setVisible(false);
+  }
+
+  // The rancher turns to an alpaca: pet it, or else have a look at it.
+  handle(member) {
+    const { player, herd } = this;
+    if (herd.canTouch(player, member)) {
+      player.turnTowards(member.alpaca);
+      if (herd.pet(member, player)) return;
+    }
+    this.scene.get('Hud').showAlpaca(member.id);
+  }
+
+  // Pick up an armful of hay, or put it down. It is no longer in the stack only once it is in
+  // the trough, so none is lost when the rancher walks out with it.
+  carryHay(hasHay) {
+    this.hasHay = hasHay;
+    this.armful.setVisible(hasHay);
+  }
+
+  // A word about what can't be done, or needn't be.
+  say(text) {
+    this.scene.get('Hud').notice.show(text);
+  }
+
+  // Show what there is different by state as the game state now has it: the trough 'empty' or
+  // 'full', the dung pile '0' to '2'.
+  showObjects() {
+    Object.entries(this.stateful).forEach(([objectId, { states, defaultState }]) => {
+      // The state it was last put in, if the room still has such a state.
+      const saved = this.state.world.objectState(this.id, objectId);
+      this.showObjectState(objectId, Object.hasOwn(states, saved) ? saved : defaultState);
+    });
   }
 
   // Draw an object in a state. A state with no image shows nothing.
@@ -225,6 +293,38 @@ export default class InteriorScene extends Phaser.Scene {
     return map ? map.scene.key : 'Ranch';
   }
 
+  // The alpacas' evening: they come in when it gets dark, if they aren't in already. Returns the
+  // one the rancher would turn to, or null: what has to be done comes first.
+  tendHerd(delta, isSomethingDue) {
+    const { herd, player, armful } = this;
+    herd.update(delta, player);
+    if (!this.herdIsIn && isHerdIn(this.state)) {
+      this.herdIsIn = true;
+      herd.comeIn();
+    }
+    const { art } = player.sprite;
+    armful.setPosition(art.x, art.y - art.height + HAY_LOW).setDepth(art.depth + 0.05);
+
+    const animal = isSomethingDue ? null : herd.inReach(player);
+    this.herdTag.update(delta, this.scene.get('Hud').busy ? null : animal);
+    return animal;
+  }
+
+  // What the rancher is standing by: the name of a person, or how a thing is. That tag goes
+  // over the thing, and over the rancher too.
+  updateTag(delta, by) {
+    const { person, art, action } = by || {};
+    if (person) {
+      this.tag.update(delta, PEOPLE[person.id].name, person.x, person.top);
+    } else if (action && action.tag) {
+      const { art: rancher } = this.player.sprite;
+      const top = rancher.y - rancher.height - (this.hasHay ? this.armful.height - HAY_LOW : 0);
+      this.tag.update(delta, action.tag(this), art.x + art.width / 2, Math.min(art.y, top));
+    } else {
+      this.tag.update(delta, null);
+    }
+  }
+
   update(time, delta) {
     const hud = this.scene.get('Hud');
     const { busy } = hud;
@@ -233,9 +333,8 @@ export default class InteriorScene extends Phaser.Scene {
 
     const { body } = this.player.feet;
     const by = this.usables.find(({ zones }) => zones.some((zone) => bodyOverlaps(body, zone)));
-    const person = by && by.person;
-    if (person) this.tag.update(delta, PEOPLE[person.id].name, person.x, person.top);
-    else this.tag.update(delta, null);
+    const animal = this.herd && this.tendHerd(delta, Boolean(by && by.action.isDue && by.action.isDue(this)));
+    this.updateTag(delta, animal ? null : by);
 
     // E pressed while the HUD is busy isn't meant for the room, and neither is the press
     // that has just closed a question.
@@ -243,6 +342,10 @@ export default class InteriorScene extends Phaser.Scene {
     this.pressedUse = false;
     this.wasBusy = busy;
     if (busy) return;
+    if (pressedUse && animal) {
+      this.handle(animal);
+      return;
+    }
     if (pressedUse && by) {
       by.use();
       return;

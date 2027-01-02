@@ -13,10 +13,15 @@
 // A page is:
 //   title     the line of text at the top
 //   speaker   someone talking there instead, on a wider panel: see ui/Speaker.js
-//   coins     how many coins the rancher has, shown next to the speaker (optional)
-//   logo      a picture there instead, by its texture key, and no panel behind the page: the
-//             title screen's
+//   alpaca    or an alpaca and what there is to say about it, also on a wider one: see
+//             ui/AlpacaCard.js
+//   coins     how many coins the rancher has, next to the speaker or the alpaca (optional)
+//   logo      a picture at the top instead, by its texture key, and no panel behind the page:
+//             the title screen's
 //   rows      what the keys do, under the title, on a wider panel: see ui/keyRows.js (optional)
+//   name      a name to type, under whatever is at the top: see ui/NameField.js (optional). The
+//             letter keys are for that, then
+//   wide      true for a wider panel whatever is on it (optional)
 //   buttons   top to bottom, but for the ranchers, who stand next to each other. How one looks
 //             is up to its `label`, `card`, `goods`, `sign` or `look`: see ui/panelButtons.js.
 //             What it does:
@@ -40,16 +45,18 @@ import {
 import { ShadowText, fitText } from './pixelText.js';
 import { ON_PANEL, drawButton, labelWidth } from './panelButtons.js';
 import { drawKeyRows } from './keyRows.js';
-import { onPress, watchKeys } from './keys.js';
+import { onPress, onType, watchKeys } from './keys.js';
 import { nextButton } from './nextButton.js';
+import AlpacaCard from './AlpacaCard.js';
+import NameField from './NameField.js';
 import Speaker from './Speaker.js';
 import TagLabel, { LABEL_H } from './TagLabel.js';
 
-export const TALK_WIDTH = panelWidthFor(250); // of a page with someone talking, or with keys
+export const TALK_WIDTH = panelWidthFor(250); // of a page with someone talking, and other wide ones
 const SIDE = 8; // the title and the note stay this far from the edges
 const TITLE_TOP = 19;
 const BUTTONS_TOP = 36; // under a title...
-const SPEAKER_GAP = 6; // ...or this far under a speaker...
+const FIGURE_GAP = 6; // ...or this far under a speaker, an alpaca or a name...
 const LOGO_GAP = 9; // ...or under a logo
 const ROWS_GAP = 4; // over and under the rows
 const BUTTON_GAP = 3;
@@ -69,7 +76,8 @@ export default class ChoicePanel {
     this.scene = scene;
     this.isOpen = false;
     this.page = null;
-    this.speaker = null;
+    this.figure = null; // the Speaker or the AlpacaCard at its top, if there is one
+    this.nameField = null;
     this.buttons = []; // the page's buttons as drawn: see drawButton()
     this.focus = 0;
     this.held = null; // the button that is being held down, if it repeats: { name, isDown, wait }
@@ -95,9 +103,10 @@ export default class ChoicePanel {
 
     [
       [['UP', 'W'], 'up'], [['DOWN', 'S'], 'down'], [['LEFT', 'A'], 'left'], [['RIGHT', 'D'], 'right'],
-    ].forEach(([keys, way]) => onPress(scene, keys, () => this.isOpen && this.moveFocus(way)));
+    ].forEach(([keys, way]) => onPress(scene, keys, (key) => this.isFor(key) && this.moveFocus(way)));
     const isDown = watchKeys(scene, PICK_KEYS);
-    onPress(scene, PICK_KEYS, (key) => this.isOpen && this.press(this.focus, () => isDown(key)));
+    onPress(scene, PICK_KEYS, (key) => this.isFor(key) && this.press(this.focus, () => isDown(key)));
+    onType(scene, (event) => { if (this.nameField) this.nameField.type(event); });
     // A key let go while another window has the keyboard is never reported, so nothing stays
     // held then. (Phaser means to see to that itself, but forgets it for every scene still
     // running once any other scene has shut down.)
@@ -108,15 +117,16 @@ export default class ChoicePanel {
     this.page = page;
     this.isOpen = true;
     this.contents.removeAll(true);
-    this.width = page.speaker || page.rows ? TALK_WIDTH : PANEL.width;
+    this.width = page.speaker || page.alpaca || page.rows || page.wide ? TALK_WIDTH : PANEL.width;
 
     const { scene, contents, width } = this;
     const box = [SIDE, width - SIDE - 1]; // where the title and the note are centered
     let y = BUTTONS_TOP;
-    this.speaker = null;
-    if (page.speaker) {
-      this.speaker = new Speaker(scene, contents, page.speaker, page.coins, width);
-      y = this.speaker.bottom + SPEAKER_GAP;
+    this.figure = null;
+    if (page.speaker) this.figure = new Speaker(scene, contents, page.speaker, page.coins, width);
+    if (page.alpaca) this.figure = new AlpacaCard(scene, contents, page.alpaca, page.coins, width);
+    if (this.figure) {
+      y = this.figure.bottom + FIGURE_GAP;
     } else if (page.logo) {
       const logo = scene.add.image(0, 0, page.logo).setOrigin(0, 0);
       contents.add(logo.setX(Math.floor((width - logo.width) / 2)));
@@ -126,6 +136,8 @@ export default class ChoicePanel {
         .setCentered(page.title, box, TITLE_TOP, ON_PANEL.color, ON_PANEL.shadow);
     }
     if (page.rows) y = drawKeyRows(scene, contents, page.rows, y + ROWS_GAP) + ROWS_GAP;
+    this.nameField = page.name ? new NameField(scene, contents, page.name, y, width) : null;
+    if (page.name) y = this.nameField.bottom + FIGURE_GAP;
 
     const labelW = labelWidth(scene, page.buttons.filter(({ label }) => label).map(({ label }) => label));
     const looks = page.buttons.filter(({ look }) => look);
@@ -189,7 +201,8 @@ export default class ChoicePanel {
       this.held = null;
       return;
     }
-    if (this.speaker) this.speaker.update(delta);
+    if (this.figure) this.figure.update(delta);
+    if (this.nameField) this.nameField.update(delta);
     this.buttons.forEach((button, i) => button.update && button.update(delta, i === this.focus));
 
     const { held } = this;
@@ -204,6 +217,10 @@ export default class ChoicePanel {
     held.wait = HOLD.everyMs;
     this.pick(this.focus);
   }
+
+  // Is a key that has been pressed meant for picking a button? Not if it is a letter, and there
+  // is a name to type.
+  isFor(key) { return this.isOpen && !(this.nameField && key.length === 1); }
 
   canFocus(i) {
     return Number.isInteger(i) && Boolean(this.page.buttons[i]) && !this.page.buttons[i].disabled;
@@ -269,7 +286,8 @@ export default class ChoicePanel {
   close() {
     this.isOpen = false;
     this.page = null;
-    this.speaker = null;
+    this.figure = null;
+    this.nameField = null;
     this.root.setVisible(false);
     this.backdrop.setVisible(false);
     this.scene.input.setDefaultCursor('default');

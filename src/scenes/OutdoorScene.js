@@ -1,7 +1,7 @@
 // What the outdoor maps have in common. It places the buildings as depth-sorted sprites
 // with the collision their art describes, wires up the doors that lead indoors and the
-// roads that lead to the other maps, adds signposts, and follows the rancher with an
-// integer-zoomed camera.
+// roads that lead to the other maps, puts up the fences and signposts, and follows the
+// rancher with an integer-zoomed camera.
 //
 // A map is a module like world/ranchMap.js. The scene for one extends this class, lays its
 // ground in buildGround(), adds whatever else it has in dress(), and does what needs doing
@@ -11,6 +11,8 @@ import { TILE, TEX, INTERIORS, HOME_INTERIOR, FADE, pickZoom } from '../config.j
 import { buildingList, placeBuildings } from '../world/buildings.js';
 import { interiorKey } from '../world/interiors.js';
 import { boxFromRect, bodyOverlaps } from '../world/rects.js';
+import { fencePieces } from '../world/decor.js';
+import { TOWN_TEX } from '../world/townArt.js';
 import Player from '../entities/Player.js';
 
 // Sign label size in world pixels (it is rendered at screen resolution — see applyZoom).
@@ -41,6 +43,7 @@ export default class OutdoorScene extends Phaser.Scene {
     this.buildBuildings();
     this.buildDoors();
     this.buildRoads();
+    this.buildFences();
     this.buildSigns();
 
     this.physics.world.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
@@ -95,6 +98,10 @@ export default class OutdoorScene extends Phaser.Scene {
     this.solids.add(body);
   }
 
+  block(boxes) {
+    boxes.forEach(({ x, y, w, h }) => this.addSolid(x, y, w, h));
+  }
+
   // Draw the buildings and block their solid parts. Depth is a building's y-sort line in
   // world space, so the rancher (whose depth is their feet) passes behind it when standing
   // above that line and in front when below.
@@ -121,6 +128,15 @@ export default class OutdoorScene extends Phaser.Scene {
       }
 
       spec.solids.forEach(({ x, y, w, h }) => this.addSolid(left + x, top + y, w, h));
+    });
+  }
+
+  // Fences are the town's art (assets/town.json), wherever they stand.
+  buildFences() {
+    fencePieces(this.map, this.cache.json.get('town')).forEach(({ kind, frame, crop, left, top, depth, solids }) => {
+      const image = this.add.image(left, top, TOWN_TEX.fence(kind), frame).setOrigin(0, 0).setDepth(depth);
+      if (crop) image.setCrop(crop.x, 0, crop.w, image.height);
+      this.block(solids);
     });
   }
 

@@ -3,21 +3,25 @@
 A 2D ranching game inspired by Stardew Valley, Harvest Moon, and Story of Seasons —
 except you're not a farmer, you're an **alpaca rancher**.
 
-This is **v0.13: choose your rancher**. The game opens on a main menu, where you start a new
-game as one of two ranchers or carry on with an old one. Hoe a patch of an open highland
-ranch, plant what the season allows, water it every day and pick it when it's ripe — or let
-it go dry and lose it — then sell it in town and buy seeds for more. Around the field are a
-cross-shaped dirt road, a **log-cabin farmhouse** you can walk into and sleep in, an open
-**run-in shelter** (the barn) with its alpaca shed inside, and a pond with a gravel bank.
-The road south leads to **town**: terraces, a plaza, shops, houses and a fairground around a
-stream, with **Rosa** behind the counter of the general store. A clock, a calendar and daily
-weather run in the top-right corner. The game saves itself as you play, and the menu in the
-top-left saves and loads it in two slots of your own. Behind the scenes the herd already
-exists — every alpaca with its genes, its pedigree and its pregnancies — though nothing of
-it is on screen yet. The ground, buildings, rooms and HUD come from the Andes-inspired art
-pack in `assets/`, and the ranchers, the crops, the tools, the town, the store, Rosa and the
-title screen were drawn to match it. Alpacas you can see, the pen, chores and the rest of
-the town's people are coming next (see the roadmap below).
+This is **v0.14: the alpacas**. A small herd lives on your ranch: out in the pen by day, in
+the shed by night. Pet them, keep them in hay and water, shear them when their fleece is
+long, sell the wool, and breed them for finer wool and rarer coats. Every one of them has
+its own genes, and passes them on.
+
+There's a farm to go with them: hoe a patch of the open highland, plant what the season
+allows, water it every day and pick it when it's ripe — or let it go dry and lose it — then
+sell it in town and buy seeds for more. Around the field and the pen are a cross-shaped dirt
+road, a **log-cabin farmhouse** you can walk into and sleep in, an open **run-in shelter**
+(the barn) with the alpaca shed inside, and a pond with a gravel bank. The road south leads
+to **town**: terraces, a plaza, shops, houses and a fairground around a stream, with
+**Rosa** behind the counter of the general store. A clock, a calendar and daily weather run
+in the top-right corner. You play one of two ranchers, the game saves itself as you go, and
+the menu in the top-left saves and loads it in two slots of your own.
+
+The ground, buildings, rooms and HUD come from the Andes-inspired art pack in `assets/`, and
+the ranchers, the alpacas, the crops, the tools, the town, the store, Rosa and the title
+screen were drawn to match it. The rest of the town's people and shops are coming next (see
+the roadmap below).
 
 ## Play it
 
@@ -43,10 +47,14 @@ Then open **http://localhost:8000** in your browser.
 | Enter / exit | Walk into the doorway of the cabin or the general store, or the shelter's open front |
 | Go to town and back | Walk off the south end of the ranch's road, or the north end of the town's |
 | Sleep        | Click the bed, or `E` beside it, then **Yes** |
-| Buy seeds, sell crops | Click Rosa, or `E` at her counter |
+| Buy seeds and hay, sell crops and wool | Click Rosa, or `E` at her counter |
 | Answer, pick from a list | Click, or `WASD` / Arrows and `E` / `Enter`. Hold to keep buying or selling. `Esc` goes back |
 | Switch tool or seeds | The number keys, or click it in the tray |
 | Hoe, plant, water, pick, clear | Click a tile next to you, or `E` for the tile you're facing. Hold to keep going |
+| Pet an alpaca | Click it, or `E` beside it |
+| Shear one    | The same, with the shears in hand (`3`) and its fleece full |
+| Look at one, breed it, rename it | Once it's been petted today: click it, or `E`. Or click one that's out of reach, or Menu → **Alpacas** |
+| Shed chores  | Click the hay, trough, water or dung, or `E` beside it |
 | Menu         | The button in the top-left corner, or `Esc` |
 | Save / load  | Menu → **Save** or **Load** → pick a slot |
 | Back to the main menu | Menu → **Main menu**. The game is autosaved on the way |
@@ -77,8 +85,49 @@ To see another season without playing up to it, add **`?day=31`** to the URL: th
 main menu and starts on Summer 1 (61 is Fall 1, 91 is Winter 1), with a few seeds for it. It
 isn't autosaved, so it leaves your own game alone.
 
-## What's here (v0.13)
+## Alpacas
 
+You start with three females and a male. By day they're in the pen in front of the shelter.
+At night, and when it rains, they're in the shed inside.
+
+**Look after them.** Their hearts show how happy they are.
+
+| Each day                         | Why |
+| -------------------------------- | --- |
+| Pet each one                     | The one thing that makes them much happier. A day without is a small step back |
+| Put a bale of hay in the trough  | One feeds the whole herd for the night. They can get by on grazing, but not in the rain or in Winter; hay every night makes them well fed, which shows in their wool and their crias |
+| Fill the basin                   | The water lasts two nights |
+| Clear the dung                   | It piles up: leave it for two days and they mind |
+
+**Shear them.** A fleece takes ten nights to grow, and none on a night they go hungry. You
+can see it get longer. Its price at Rosa's depends on how fine it is (from Coarse to Royal),
+how much of it there is, and how happy its alpaca was. Silky suri fleeces fetch half as much
+again.
+
+**Breed them**, from a female's page: with a male of your own for nothing, or for a fee with a
+stud of one of the four other families. She has to be a year old, he a year and a half. It
+takes more often than not, but it doesn't show. From the fifth day on a **spit-off test**
+tells: if she spits at a male she is expecting, and if she sits down for him she very likely
+isn't. The cria is there one morning about a season later, perhaps in a coat that neither of
+its parents has. Name it as you like. Its mother rests for three seasons, and it is grown,
+and ready for its first shearing, after as long.
+
+Mind who is related to whom. Your first four mostly are, and flaws that don't show in the
+parents come out in the crias of relatives: about one in five of theirs doesn't live, against
+one in fourteen with an unrelated stud. A male's page says what he is to her.
+
+## What's here (v0.14)
+
+- **Alpacas**, as above, in 26 coats from white to black, greys and spotted ones among them,
+  and two kinds of fleece: fluffy huacaya and silky suri. Each walks, grazes, lies down and
+  looks about in the pen, makes way for the rancher, and looks shorn, half grown or woolly as
+  its fleece grows. Happy ones come to see you. Crias are small, and stay near their mothers.
+  At dusk they all walk home into the shelter.
+- **The shed's chores.** Fetch a bale from the stack and carry it to the trough, fill the
+  basin, sweep the dung away: the herd comes over to eat and drink.
+- **The herd book**, in the menu and wherever you turn to an alpaca: its picture, hearts,
+  coat, fleece, nature, parents and what it needs, and the pages to breed, test and rename it
+  from. In the morning it tells what the night has brought: a cria, or a loss.
 - **The main menu.** The game opens on a title screen: the ranch below the snow peaks, with
   smoke from the chimney, drifting clouds, a condor, and the ranchers out with two alpacas.
   From there you **Continue** where you left off, start a **New game**, **Load** a slot, or
@@ -88,7 +137,8 @@ isn't autosaved, so it leaves your own game alone.
   bigger, for indoors. Your choice is saved with the game. A save from before there was one
   asks when you load it.
 - **The general store.** Walk in at its door and up to the counter, where **Rosa** sells the
-  season's seeds and buys what you've picked, one at a time or all at once. Each seed says
+  season's seeds and hay, and buys your wool and what you've picked, one at a time or all at
+  once. Each seed says
   how long it takes, and whether it's too late in the season for it to ripen. She has
   something to say about the day, the weather and the time of year, has a birthday, and
   helps out with a few seeds if you have nothing left to plant, sell or spend. The store is
@@ -113,7 +163,8 @@ isn't autosaved, so it leaves your own game alone.
   and how the crop in front of you is doing.
 - A 32×22-tile ranch built from the art pack's six terrain tiles: puna grass with
   sparse wildflowers, a cross-shaped dirt road (signposted **To town** ↓ and
-  **To ??? (TBD)** ↑), a bare-ground yard, a gravel bank and a **pond you can't walk into**.
+  **To ??? (TBD)** ↑), a bare-ground yard, a gravel bank, a **pond you can't walk into**, and
+  the fenced **pen** in front of the shelter.
 - The **cabin** (top-left, with a walkway to its door) and the **run-in shelter**
   (top-right). The shelter's front is open: walk in and stand on the straw under the roof.
 - A rancher you walk around in all directions, with a camera that follows you.
@@ -152,12 +203,12 @@ isn't autosaved, so it leaves your own game alone.
   another tab. So a crash costs about an hour of the rancher's day at most: 42 seconds.
   **Continue** on the main menu picks it up again; starting a new game replaces it. The
   autosave is also in the menu's **Load** list.
-- **The herd's genetics (no screens yet).** Every alpaca has hidden genes: Mendelian coat
+- **The herd's genetics.** Every alpaca has hidden genes: Mendelian coat
   colour and fleece type, eight heritable traits from fibre fineness to hardiness, and
   recessive defects that carriers pass on unseen. Crias are born of real meiosis, relatives
   are tracked for good, and inbreeding costs fertility, health and lives. The player only
-  ever learns what their records support — the "quipu" layer — and a pregnancy stays
-  unknown until a spit-off test shows it. The herd lives by the game's days and is saved
+  ever learns what their records support — the "quipu" layer, which is all that the herd
+  book shows — and a pregnancy stays unknown until a spit-off test shows it. The herd lives by the game's days and is saved
   with the game. Try `genetics.help()` in the browser's dev console; the whole system is
   described in `src/genetics/README.md`.
 - Crisp pixels at any window size — the camera only ever zooms by whole numbers (2×–4×).
@@ -199,6 +250,16 @@ isn't autosaved, so it leaves your own game alone.
   `RancherSprite` picks the frame, for the player and for the ones in the menus.
 - **The title screen is six layers** in `assets/title.json`, each 960 pixels wide and made to
   repeat, so they fill a window of any shape. The nearer ones follow the mouse a little.
+- **One drawing does for every coat.** The alpacas' sheets (`assets/alpacas/`) hold codes
+  instead of colours: this is the face, this the darkest shade of the fleece.
+  `assets/alpacas.json` gives every coat its colours, and `alpacaArt.js` paints the sheet the
+  first time one is needed. They were drawn to stand in for finished models, and everything
+  about a sheet — its frame size, rows, columns and the steps of each movement — is in that
+  file, for when those come.
+- **How the herd lives is in `src/state/alpacas.js`**: petting, shearing, the chores and what a
+  night does, with every number in `HERD` and `WOOL` in `src/config.js`. `studs.js` next to it
+  is the breeding, as far as the player can know of it. Where the animals stand, and where
+  they are off to, is made up by `src/world/Herd.js` and never saved.
 - **Prices are data as well**: `seedCost` and `price` of each crop in `CROPS`, and what a new
   game starts with in `START`, both in `src/config.js`. A test checks that every crop pays,
   and that the ones that keep growing back pay more over a season.
@@ -215,15 +276,16 @@ isn't autosaved, so it leaves your own game alone.
   playthrough, in sections: `time` (the day, the clock and the weather), `player` (where
   the rancher is and what they hold), `world` (the state of objects in rooms), `farm` (the
   soil, the crops and what's been picked, with all the rules about them), `bag` (coins and
-  seeds), `people` (whom the rancher has met), `stats` and `genetics` (the alpacas). Scenes
-  and the HUD show the state; they don't own it. A day's weather is seeded by the day, so it
+  seeds), `people` (whom the rancher has met), `genetics` (the alpacas: what they are like, who
+  their parents are and who is expecting), `herd` (how they are kept: moods, fleeces, hay and
+  wool) and `stats`. Scenes and the HUD show the state; they don't own it. A day's weather is seeded by the day, so it
   never changes once rolled. A new day begins in one place, `GameState.nextDay()`, which is
   where anything that lives by the day gets its tick.
 - **Genetics is pure logic** in `src/genetics/`, with no rendering in it, and the screen
   may read animals only through `quipu.getPlayerView()`. Every number is in
   `src/genetics/config.js`, and everything random comes from one seeded generator, so a
   seed — or a saved game — fixes all that follows.
-- **Tests.** `npm test` runs the farming, trading, menu, saving, genetics and map tests on Node's
+- **Tests.** `npm test` runs the farming, herd, trading, menu, saving, genetics and map tests on Node's
   built-in test runner (Node 20 or newer; nothing to install). The town's check that the
   rancher can walk to every door, also with any one bridge closed, and that nothing blocks a
   path; the rooms', that every door leads in and out again and that everything and everyone
@@ -291,6 +353,7 @@ assets/
   ranchers.json       # the ranchers to choose from: how their sheets are laid out
   title.json          # the title screen: its layers, and what moves on them
   time_weather_hud.json # the HUD board: art, fonts, text layout, events list
+  alpacas.json        # the alpacas: their sheets, every coat's colours, the pen's gate
   farm.json           # soil, crops, produce and tools: files and how the sheets are laid out
   town.json           # the town's ground, buildings, decor and fences: sizes, solid parts
   terrain/            # six seamless 32×32 ground tiles
@@ -300,6 +363,7 @@ assets/
   interiors/store/    # room, counter, shelves, seed stand, sacks, the cat
   people/             # a sprite strip and a portrait strip each
   ranchers/           # a sheet for outdoors, one for indoors and the portraits, each
+  alpacas/            # a sheet for outdoors and one for indoors, fleece, hay, hearts, the gate
   title/              # the landscape's layers, clouds, condor, alpacas, logo, wooden buttons
   farm/               # soil, a sheet per crop, picked produce, tool icons, tile cursor
   town/               # ground/ (soft edges, walls, stairs), buildings/, decor/
@@ -308,12 +372,12 @@ assets/
   reference/          # the pack's 1× pictures of how things should look
 src/
   main.js             # Phaser config + scene registration
-  config.js           # sizes, speeds, jump, fade, zoom rules, calendar, clock, weather, crops, prices, saves
+  config.js           # sizes, speeds, jump, fade, zoom rules, calendar, clock, weather, crops, prices, the herd, saves
   scenes/
     BootScene.js      # loads the art and makes the game state; draws the signposts
     TitleScene.js     # the picture behind the main menu
     OutdoorScene.js   # what the outdoor maps share: buildings, doors, roads, signs, camera
-    RanchScene.js     # the ranch: its ground and the field
+    RanchScene.js     # the ranch: its ground, the field and the pen
     TownScene.js      # the town: soft ground, decor, seasonal beds, names over the doors
     InteriorScene.js  # a room built from an interior spec; its people; what E and clicks do
     HudScene.js       # the board, coins, tool tray, menu, questions, talk, fade and clock; new game, save + load
@@ -326,6 +390,11 @@ src/
     FarmState.js      # tilled soil, crops, what's been picked, and the rules of farming
     BagState.js       # coins and seeds
     PeopleState.js    # whom the rancher has met
+    HerdState.js      # how the alpacas are kept: moods, fleeces, hay, wool to sell, the morning's news
+    alpacas.js        # the rules of looking after them: petting, shearing, the shed, a night
+    wool.js           # what a fleece is like and what it's worth
+    studs.js          # breeding: who can, with whom, for how much, and what can be known of it
+    names.js          # what the alpacas are called
     trade.js          # buying and selling: what's on sale, what's paid, seeds for the stuck
     StatsState.js     # time played
     GeneticsState.js  # the alpacas: holds the genetics world; events, hooks, modifiers
@@ -350,12 +419,16 @@ src/
     keyRows.js        # the rows of the controls page: what it does, and the keys
     Speaker.js        # someone talking: portrait, name and words
     GameMenu.js       # the main menu and the menu during play: new game, slots, "Overwrite?"
-    ShopMenu.js       # the pages at a shop's counter: buy seeds, sell crops
+    HerdBook.js       # the pages about the alpacas: the herd, one of them, breeding, names, the news
+    AlpacaCard.js     # an alpaca at the top of a page: its picture, name and hearts, and what's known of it
+    alpacaText.js     # an alpaca in words: its coat, age, nature, what it needs
+    NameField.js      # a name to type
+    ShopMenu.js       # the pages at a shop's counter: buy seeds and hay, sell crops and wool
     MenuButton.js     # the menu button in the top-left corner
     Notice.js         # a few words that go away by themselves: "Autosaved"
     TagLabel.js       # a line of text on a wooden tag, for the tray's label and notices
     boardArt.js       # panels, tags, slots and buttons cut from the board's art
-    itemIcon.js       # the picture of a tool, a pouch of seeds or a crop
+    itemIcon.js       # the picture of a tool, a pouch of seeds, a crop, a bale, a fleece or an alpaca
     cropText.js       # "ripe in 9 days, then every 3"
     keys.js           # key presses for the UI, each counted once
     pixelText.js      # shadowed, measured, wrapped text in the pack's bitmap fonts
@@ -364,6 +437,8 @@ src/
     Player.js         # the rancher the player controls: movement, hop, feet hitbox, y-sort depth
     RancherSprite.js  # a rancher as drawn: which frame for what they're doing
     Person.js         # someone from the town, standing in their place
+    Alpaca.js         # an alpaca getting about: where it is, where it's going, making way
+    AlpacaSprite.js   # an alpaca as drawn: which frame for what it's doing
   world/
     ranchMap.js       # the ranch layout: tile grid, building + sign placements, roads, spawn
     townMap.js        # the town layout: the same, plus decor, fences, crops, butterflies
@@ -380,8 +455,13 @@ src/
     Butterfly.js      # a butterfly on its rounds
     townArt.js        # texture keys for the town's art
     interiors.js      # cache/texture key naming for interior art; what's solid in a room
+    Herd.js           # the alpacas in the pen or the shed: grazing, resting, going home, coming to eat
+    Gate.js           # the pen's gate
+    AlpacaTag.js      # the name and hearts over the alpaca at hand
+    alpacaArt.js      # texture keys for their art, and painting it in every coat
+    chores.js         # what there is to do in the shed
     Field.js          # draws the soil and crops, and the flourish when they're worked
-    FieldCursor.js    # which tile the rancher is working on: mouse, E and the marker
+    FieldCursor.js    # which tile or alpaca the rancher is turned to: mouse, E and the marker
     farmArt.js        # texture keys and frame numbers for the farm's art
     rects.js          # the pack's [x0, y0, x1, y1] rectangles -> world boxes
     tests/            # npm test
@@ -389,18 +469,21 @@ src/
 
 ## Roadmap
 
-- [x] 🧬 Alpaca genetics, breeding and pedigrees (logic only)
-- [ ] 🦙 Alpacas you can see, feed and pet (hunger / happiness)
-- [ ] 📿 Quipu screens: herd records, pairing forecasts
+- [x] 🧬 Alpaca genetics, breeding and pedigrees
+- [x] 🦙 Alpacas you can see, feed, pet, shear and breed
+- [x] 📿 A herd book
+- [ ] 📿 Quipu skill: read more from the records, and pairing forecasts
+- [ ] 🤝 Alpacas to buy and sell, and a shed with room for more
 - [ ] ☀️ Day/night lighting + player energy
 - [x] 🪙 Coins, and a store to buy seeds and sell crops
-- [ ] 🎒 Feed to buy, wool to sell, and more to do in the other shops
+- [x] 🎒 Hay to buy and wool to sell
+- [ ] 🏪 Something to do in the other shops
 - [x] 🎨 Real pixel art for terrain, the house and the barn
 - [x] 🏠 Walk into the cabin and the shed
 - [x] 🏘️ A town to walk to
 - [ ] 🧑‍🌾 More people in town, with names, homes and routines (Rosa is the first)
 - [ ] 🚪 Rooms behind the town's other doors
-- [ ] 🧹 Shed chores: take hay, fill the feeder and the water, clear the dung
+- [x] 🧹 Shed chores: take hay, fill the feeder and the water, clear the dung
 - [x] 🛏️ Sleep in the bed
 - [x] 🗓️ Clock, calendar and daily weather (HUD)
 - [x] 🌱 Farming: seasonal and regrowing crops, watering, picking
@@ -408,6 +491,6 @@ src/
 - [ ] 🗓️ Use the wall calendar
 - [x] 🤠 Two ranchers to choose from
 - [x] 🏔️ A main menu
-- [ ] 🎨 Pixel-art alpacas and fences on the ranch, with animations
+- [ ] 🎨 The finished alpaca models, in the place of the stand-ins
 - [ ] 🔊 Sound & music
 - [x] 💾 Save / load (two slots, and an autosave)

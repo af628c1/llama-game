@@ -1,0 +1,178 @@
+{
+  "name": "alpacas",
+  "description": "The alpacas, in every coat there is. Not from the art pack: drawn to match it, standing in for the user's own models until those are in. Same rules as manifest.json. src/world/alpacaArt.js paints them, src/entities/AlpacaSprite.js draws them.",
+  "version": "1.0.0",
+  "units": "pixels",
+  "sheets": {
+    "notes": "One sheet outdoors and one, bigger, for the rooms and portraits. They hold no colours but codes: a pixel's grey level, divided by codeStep, says which part of an alpaca it is and how light. Counting from 1: each of `parts` has six shades, from its rim and darkest to its lightest, and after those comes each of `singles`. A coat, below, gives every part its colours. Feet at the bottom middle. 'side' faces right, and is flipped to face left. Each of `kinds` has the three rows, one kind under the other. `faces` is where the 24x24 picture of a face for the lists starts, [left, top] in the bigger sheet's first 'down' frame.",
+    "codeStep": 4,
+    "parts": [
+      "body",
+      "patch",
+      "throat",
+      "patchOnThroat",
+      "face",
+      "blaze",
+      "legs",
+      "feet"
+    ],
+    "singles": [
+      "eyes",
+      "glint",
+      "nose",
+      "mouth",
+      "ears",
+      "hooves",
+      "cheeks",
+      "yarn",
+      "yarnDark"
+    ],
+    "kinds": [
+      "huacaya_shorn",
+      "huacaya_half",
+      "huacaya_full",
+      "suri_shorn",
+      "suri_half",
+      "suri_full",
+      "cria"
+    ],
+    "rows": [
+      "side",
+      "down",
+      "up"
+    ],
+    "columns": [
+      "standing, looking at you",
+      "standing, looking ahead",
+      "eyes shut",
+      "chewing",
+      "flicking an ear",
+      "walking 1",
+      "walking 2",
+      "walking 3",
+      "walking 4",
+      "head down",
+      "head down, chewing",
+      "lying",
+      "lying, eyes shut"
+    ],
+    "sizes": {
+      "outdoors": {
+        "file": "assets/alpacas/outdoors.png",
+        "frameSize": [44, 28],
+        "shadow": [18, 5],
+        "criaShadow": [13, 4],
+        "height": 25,
+        "criaHeight": 17
+      },
+      "indoors": {
+        "file": "assets/alpacas/indoors.png",
+        "frameSize": [56, 48],
+        "shadow": [32, 8],
+        "criaShadow": [22, 6],
+        "height": 46,
+        "criaHeight": 32
+      }
+    },
+    "faces": { "grown": [16, -1], "cria": [16, 13] },
+    "idle": [0, 0, 0, 0, 0, 0, 3, 0, 3, 0, 3, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 4, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0],
+    "idleMs": 160,
+    "walk": [5, 6, 7, 8],
+    "walkMs": 140,
+    "graze": [9, 9, 9, 10, 9, 10, 9, 10, 9, 9, 10, 9, 10],
+    "grazeMs": 260,
+    "lie": [11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 11, 12, 11, 11, 11, 11, 11, 11],
+    "lieMs": 200,
+    "sleep": 12
+  },
+  "fleece": {
+    "file": "assets/alpacas/fleece.png",
+    "size": [16, 16],
+    "notes": "A bundle of wool, coded like the sheets: it is as the one it came from."
+  },
+  "hearts": {
+    "file": "assets/alpacas/hearts.png",
+    "frameSize": [9, 8],
+    "frames": [
+      "empty",
+      "half",
+      "full"
+    ]
+  },
+  "hay": {
+    "file": "assets/alpacas/hay.png",
+    "size": [26, 16],
+    "notes": "An armful, carried in a room."
+  },
+  "gate": {
+    "file": "assets/alpacas/gate.png",
+    "frameSize": [40, 60],
+    "frames": [
+      "shut",
+      "a third open",
+      "two thirds open",
+      "open"
+    ],
+    "foot": {
+      "upper": [6, 26],
+      "lower": [6, 54]
+    },
+    "notes": "The pen's gate: two leaves that meet, each hung on its own post. The first four frames are the upper one, the next four the lower; `foot` is where its post meets the ground."
+  },
+  "ramps": {
+    "white": ["#7d6853", "#bda98b", "#dccbae", "#eee3cd", "#faf4e6", "#fffef9"],
+    "fawn_light": ["#6b4a2c", "#a07c50", "#c59c68", "#e0b984", "#f3d3a4", "#fbe6c4"],
+    "fawn": ["#4a2b18", "#85532f", "#a86f40", "#c98d54", "#e2ab70", "#f3c792"],
+    "fawn_dark": ["#3a1d10", "#6a3c20", "#8c522c", "#ad6a3a", "#c9834d", "#e0a06a"],
+    "brown_light": ["#2b1a10", "#4a3021", "#66442d", "#82593b", "#9d6f4c", "#b98a63"],
+    "brown": ["#20130d", "#38241b", "#4d3326", "#664533", "#7f5942", "#9c7357"],
+    "brown_dark": ["#180d0a", "#261713", "#37231d", "#4a3027", "#5f3f32", "#7b5543"],
+    "black_charcoal": ["#161312", "#24201f", "#34302e", "#47423f", "#5c5653", "#76706c"],
+    "black": ["#0e0c0d", "#191617", "#252122", "#342f31", "#474143", "#605a5c"],
+    "black_true": ["#0a090d", "#111016", "#1a1920", "#26252e", "#373641", "#504f5d"],
+    "brown_light_grey": ["#3f3028", "#6a5448", "#8b7062", "#ab8d7d", "#c8ab9a", "#e0c8b8"],
+    "brown_grey": ["#33261f", "#574338", "#765d50", "#957a6b", "#b3978a", "#cfb6a8"],
+    "brown_dark_grey": ["#281c18", "#45332c", "#614a41", "#7e6358", "#9c8075", "#b99f94"],
+    "black_charcoal_grey": ["#34343a", "#5f5f65", "#7d7d82", "#9d9da1", "#bdbdbf", "#dadada"],
+    "black_grey": ["#25262b", "#44464e", "#5b5d66", "#777982", "#94969e", "#b4b6bd"],
+    "black_true_grey": ["#1b1c21", "#31333b", "#43454f", "#585b66", "#71747f", "#90939e"],
+    "pale_face": ["#7d6853", "#d3bfa5", "#ead9c4", "#f6ecdd", "#fdf7ec", "#fffdf8"],
+    "fawn_light_face": ["#6b4a2c", "#cea774", "#e6c18e", "#f3d2a3", "#f8deb8", "#fdecd0"],
+    "fawn_face": ["#4a2b18", "#b88355", "#d7a46f", "#e8b882", "#f3ca98", "#f9ddb7"],
+    "fawn_dark_face": ["#3a1d10", "#9e6841", "#c28859", "#d59a66", "#e5ae7b", "#efc7a0"],
+    "brown_light_face": ["#2b1a10", "#7e5b41", "#a17a58", "#b58a64", "#c99d75", "#d9bb9b"],
+    "brown_face": ["#20130d", "#654938", "#88664e", "#9b7559", "#b18969", "#c8ac93"],
+    "brown_dark_face": ["#180d0a", "#4b362b", "#684d3d", "#795946", "#906b54", "#b39884"],
+    "black_charcoal_face": ["#161312", "#423b36", "#5c534b", "#6e655c", "#857b72", "#ada499"],
+    "black_face": ["#0e0c0d", "#312b2a", "#473f3c", "#584f4c", "#6f6663", "#9e968e"],
+    "black_true_face": ["#0a090d", "#242226", "#363337", "#464249", "#5d5963", "#938e8e"]
+  },
+  "coats": {
+    "bew": { "body": "white", "patch": "white", "throat": "white", "patchOnThroat": "white", "face": "pale_face", "blaze": "pale_face", "legs": "white", "feet": "white", "eyes": "#3f7fb5", "glint": "#ffffff", "nose": "#c98a74", "mouth": "#8d6550", "ears": "#e7b7a4", "hooves": "#4c3b32", "cheeks": "#f3b9a2", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "white": { "body": "white", "patch": "white", "throat": "white", "patchOnThroat": "white", "face": "pale_face", "blaze": "pale_face", "legs": "white", "feet": "white", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#c98a74", "mouth": "#8d6550", "ears": "#e7b7a4", "hooves": "#4c3b32", "cheeks": "#f3b9a2", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "fawn_light": { "body": "fawn_light", "patch": "fawn_light", "throat": "fawn_light", "patchOnThroat": "fawn_light", "face": "fawn_light_face", "blaze": "fawn_light_face", "legs": "fawn_light", "feet": "fawn_light", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#7e4c34", "mouth": "#5f3826", "ears": "#c9866a", "hooves": "#4c3b32", "cheeks": "#edb898", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "fawn_light_spotted": { "body": "fawn_light", "patch": "white", "throat": "fawn_light", "patchOnThroat": "white", "face": "fawn_light_face", "blaze": "pale_face", "legs": "fawn_light", "feet": "white", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#c98a74", "mouth": "#5f3826", "ears": "#c9866a", "hooves": "#4c3b32", "cheeks": "#edb898", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "fawn": { "body": "fawn", "patch": "fawn", "throat": "fawn", "patchOnThroat": "fawn", "face": "fawn_face", "blaze": "fawn_face", "legs": "fawn", "feet": "fawn", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#7e4c34", "mouth": "#5f3826", "ears": "#c9866a", "hooves": "#4c3b32", "cheeks": "#eaaa83", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "fawn_spotted": { "body": "fawn", "patch": "white", "throat": "fawn", "patchOnThroat": "white", "face": "fawn_face", "blaze": "pale_face", "legs": "fawn", "feet": "white", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#c98a74", "mouth": "#5f3826", "ears": "#c9866a", "hooves": "#4c3b32", "cheeks": "#eaaa83", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "fawn_dark": { "body": "fawn_dark", "patch": "fawn_dark", "throat": "fawn_dark", "patchOnThroat": "fawn_dark", "face": "fawn_dark_face", "blaze": "fawn_dark_face", "legs": "fawn_dark", "feet": "fawn_dark", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#7e4c34", "mouth": "#5f3826", "ears": "#c9866a", "hooves": "#4c3b32", "cheeks": "#e19870", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "fawn_dark_spotted": { "body": "fawn_dark", "patch": "white", "throat": "fawn_dark", "patchOnThroat": "white", "face": "fawn_dark_face", "blaze": "pale_face", "legs": "fawn_dark", "feet": "white", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#c98a74", "mouth": "#5f3826", "ears": "#c9866a", "hooves": "#4c3b32", "cheeks": "#e19870", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "brown_light": { "body": "brown_light", "patch": "brown_light", "throat": "brown_light", "patchOnThroat": "brown_light", "face": "brown_light_face", "blaze": "brown_light_face", "legs": "brown_light", "feet": "brown_light", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#3a2420", "mouth": "#1d1210", "ears": "#8a5f4d", "hooves": "#1d1512", "cheeks": "#cf8d6c", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "brown_light_grey": { "body": "brown_light_grey", "patch": "brown_light_grey", "throat": "white", "patchOnThroat": "white", "face": "pale_face", "blaze": "pale_face", "legs": "white", "feet": "white", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#8d6a62", "mouth": "#1d1210", "ears": "#e7b7a4", "hooves": "#1d1512", "cheeks": "#f3b9a2", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "brown_light_spotted": { "body": "brown_light", "patch": "white", "throat": "brown_light", "patchOnThroat": "white", "face": "brown_light_face", "blaze": "pale_face", "legs": "brown_light", "feet": "white", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#c98a74", "mouth": "#1d1210", "ears": "#8a5f4d", "hooves": "#1d1512", "cheeks": "#cf8d6c", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "brown": { "body": "brown", "patch": "brown", "throat": "brown", "patchOnThroat": "brown", "face": "brown_face", "blaze": "brown_face", "legs": "brown", "feet": "brown", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#3a2420", "mouth": "#1d1210", "ears": "#8a5f4d", "hooves": "#1d1512", "cheeks": "#bf8064", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "brown_grey": { "body": "brown_grey", "patch": "brown_grey", "throat": "white", "patchOnThroat": "white", "face": "pale_face", "blaze": "pale_face", "legs": "white", "feet": "white", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#8d6a62", "mouth": "#1d1210", "ears": "#e7b7a4", "hooves": "#1d1512", "cheeks": "#f3b9a2", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "brown_spotted": { "body": "brown", "patch": "white", "throat": "brown", "patchOnThroat": "white", "face": "brown_face", "blaze": "pale_face", "legs": "brown", "feet": "white", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#c98a74", "mouth": "#1d1210", "ears": "#8a5f4d", "hooves": "#1d1512", "cheeks": "#bf8064", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "brown_dark": { "body": "brown_dark", "patch": "brown_dark", "throat": "brown_dark", "patchOnThroat": "brown_dark", "face": "brown_dark_face", "blaze": "brown_dark_face", "legs": "brown_dark", "feet": "brown_dark", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#3a2420", "mouth": "#1d1210", "ears": "#8a5f4d", "hooves": "#1d1512", "cheeks": "#aa6d57", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "brown_dark_grey": { "body": "brown_dark_grey", "patch": "brown_dark_grey", "throat": "white", "patchOnThroat": "white", "face": "pale_face", "blaze": "pale_face", "legs": "white", "feet": "white", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#8d6a62", "mouth": "#1d1210", "ears": "#e7b7a4", "hooves": "#1d1512", "cheeks": "#f3b9a2", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "brown_dark_spotted": { "body": "brown_dark", "patch": "white", "throat": "brown_dark", "patchOnThroat": "white", "face": "brown_dark_face", "blaze": "pale_face", "legs": "brown_dark", "feet": "white", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#c98a74", "mouth": "#1d1210", "ears": "#8a5f4d", "hooves": "#1d1512", "cheeks": "#aa6d57", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "black_charcoal": { "body": "black_charcoal", "patch": "black_charcoal", "throat": "black_charcoal", "patchOnThroat": "black_charcoal", "face": "black_charcoal_face", "blaze": "black_charcoal_face", "legs": "black_charcoal", "feet": "black_charcoal", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#3a2420", "mouth": "#1d1210", "ears": "#8a5f4d", "hooves": "#1d1512", "cheeks": "#a2776a", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "black_charcoal_grey": { "body": "black_charcoal_grey", "patch": "black_charcoal_grey", "throat": "white", "patchOnThroat": "white", "face": "pale_face", "blaze": "pale_face", "legs": "white", "feet": "white", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#8d6a62", "mouth": "#1d1210", "ears": "#e7b7a4", "hooves": "#1d1512", "cheeks": "#f3b9a2", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "black_charcoal_spotted": { "body": "black_charcoal", "patch": "white", "throat": "black_charcoal", "patchOnThroat": "white", "face": "black_charcoal_face", "blaze": "pale_face", "legs": "black_charcoal", "feet": "white", "eyes": "#1c1210", "glint": "#ffffff", "nose": "#c98a74", "mouth": "#1d1210", "ears": "#8a5f4d", "hooves": "#1d1512", "cheeks": "#a2776a", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "black": { "body": "black", "patch": "black", "throat": "black", "patchOnThroat": "black", "face": "black_face", "blaze": "black_face", "legs": "black", "feet": "black", "eyes": "#050406", "glint": "#ffffff", "nose": "#3a2420", "mouth": "#1d1210", "ears": "#8a5f4d", "hooves": "#1d1512", "cheeks": "#946a61", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "black_grey": { "body": "black_grey", "patch": "black_grey", "throat": "white", "patchOnThroat": "white", "face": "pale_face", "blaze": "pale_face", "legs": "white", "feet": "white", "eyes": "#050406", "glint": "#ffffff", "nose": "#8d6a62", "mouth": "#1d1210", "ears": "#e7b7a4", "hooves": "#1d1512", "cheeks": "#f3b9a2", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "black_spotted": { "body": "black", "patch": "white", "throat": "black", "patchOnThroat": "white", "face": "black_face", "blaze": "pale_face", "legs": "black", "feet": "white", "eyes": "#050406", "glint": "#ffffff", "nose": "#c98a74", "mouth": "#1d1210", "ears": "#8a5f4d", "hooves": "#1d1512", "cheeks": "#946a61", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "black_true": { "body": "black_true", "patch": "black_true", "throat": "black_true", "patchOnThroat": "black_true", "face": "black_true_face", "blaze": "black_true_face", "legs": "black_true", "feet": "black_true", "eyes": "#050406", "glint": "#ffffff", "nose": "#3a2420", "mouth": "#1d1210", "ears": "#8a5f4d", "hooves": "#1d1512", "cheeks": "#886161", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "black_true_grey": { "body": "black_true_grey", "patch": "black_true_grey", "throat": "white", "patchOnThroat": "white", "face": "pale_face", "blaze": "pale_face", "legs": "white", "feet": "white", "eyes": "#050406", "glint": "#ffffff", "nose": "#8d6a62", "mouth": "#1d1210", "ears": "#e7b7a4", "hooves": "#1d1512", "cheeks": "#f3b9a2", "yarn": "#c8434a", "yarnDark": "#842531" },
+    "black_true_spotted": { "body": "black_true", "patch": "white", "throat": "black_true", "patchOnThroat": "white", "face": "black_true_face", "blaze": "pale_face", "legs": "black_true", "feet": "white", "eyes": "#050406", "glint": "#ffffff", "nose": "#c98a74", "mouth": "#1d1210", "ears": "#8a5f4d", "hooves": "#1d1512", "cheeks": "#886161", "yarn": "#c8434a", "yarnDark": "#842531" }
+  }
+}

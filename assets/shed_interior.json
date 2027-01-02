@@ -247,6 +247,11 @@
     ],
     "dungSpot": {"feet": [228, 100], "facing": "up"},
     "wanderRect": [34, 82, 253, 174],
+    "roamRect": [98, 98, 234, 168],
+    "wayIn": [
+      {"feet": [224, 250], "facing": "up"},
+      {"feet": [224, 168], "facing": "up"}
+    ],
     "notes": "Which alpacas are inside is game logic. Suggested: in at dusk and in rain, out to the paddock in the morning. Alpacas use the same collision. Starter shed = 4; a bigger shed later can reuse this format."
   },
   "palette": {

@@ -1,7 +1,7 @@
 // Everything about a playthrough that a save file must hold, in one object. It is made of
 // sections — the clock and weather, where the rancher is, what they carry, whom they have
-// met, the state of the world, the farm, the alpacas — and is kept in the registry as
-// 'state', where every scene can reach it:
+// met, the state of the world, the farm, the alpacas and how they are kept — and is kept in
+// the registry as 'state', where every scene can reach it:
 //
 //   const state = this.registry.get('state');
 //   state.time.isNight, state.world.objectState('shed', 'feed_trough'), ...
@@ -29,6 +29,8 @@ import BagState from './BagState.js';
 import PeopleState from './PeopleState.js';
 import StatsState from './StatsState.js';
 import GeneticsState from './GeneticsState.js';
+import HerdState from './HerdState.js';
+import { canGraze, passNight } from './alpacas.js';
 
 // The sections, by the name they have on the state and in save files. Renaming one
 // orphans its data in existing saves, so don't.
@@ -41,6 +43,7 @@ export const SECTIONS = {
   people: PeopleState,
   stats: StatsState,
   genetics: GeneticsState,
+  herd: HerdState,
 };
 
 // Bring one section's saved { version, data } up to the version the game is at now.
@@ -90,6 +93,7 @@ export default class GameState {
       }
       sections[name] = section;
     });
+    sections.genetics.startDay = sections.time.absoluteDay;
     return sections;
   }
 
@@ -102,9 +106,10 @@ export default class GameState {
   // the day has its day. This is the one way a new day begins — whatever needs a daily
   // tick is given it here.
   nextDay() {
+    const grazed = canGraze(this.time);
     this.time.sleep();
     this.farm.newDay(this.time);
-    this.genetics.world.tick(this.time.absoluteDay);
+    passNight(this, grazed);
   }
 
   // The few words the menu shows for a slot holding this game.

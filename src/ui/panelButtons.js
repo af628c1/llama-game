@@ -3,10 +3,13 @@
 //   { label }                       a small wooden button with a word or two on it
 //   { card: { caption, lines } }    a wide one with one or two lines of text on it and a
 //                                   small caption above (a save slot)
-//   { goods: { item, name, count, about, price } }
-//                                   a row in a shop: an item (see ui/itemIcon.js) in a slot,
-//                                   its name, how many the rancher has, a small line about it
-//                                   (optional), and its price
+//   { goods: { item, name, count, about, price, hearts, isLong } }
+//                                   a row in a shop or a list: an item (see ui/itemIcon.js) in
+//                                   a slot and its name, and then whatever there is to say of
+//                                   how many the rancher has, a small line about it, its price,
+//                                   and how happy it is, in hearts. The price is in the middle
+//                                   at the end, or next to the name with `isLong`, if the small
+//                                   line needs all the room there is
 //   { sign: { name, about } }       a wide one that stands on the world instead of on a panel,
 //                                   with a small line under the name (optional): the title
 //                                   screen's
@@ -16,6 +19,7 @@
 //
 // drawButton() draws whichever kind it is given.
 
+import { ALPACA_TEX } from '../world/alpacaArt.js';
 import { RANCHER_TEX } from '../world/rancherArt.js';
 import { TITLE_TEX } from '../world/titleArt.js';
 import RancherSprite from '../entities/RancherSprite.js';
@@ -46,8 +50,10 @@ const GOODS = {
   oneLine: { h: 19, nameTop: 2 },
   twoLines: { h: 27, nameTop: 1, aboutTop: 12 },
   textLeft: 6,
+  textRight: 4,
   count: { gap: 6, drop: 2 }, // after the name, and lower, so that both stand on one line
-  coin: { w: 9, right: 6, gap: 3 },
+  coin: { w: 9, right: 6, gap: 3, drop: 3 },
+  hearts: { of: 5, step: 10, right: 6, h: 8 },
 };
 
 const SIGN = { low: { nameTop: 2 }, tall: { nameTop: 1, aboutTop: 13 } };
@@ -78,6 +84,10 @@ function addImage(scene, parent, texture, x, top) {
   return image;
 }
 
+// How much room there is for the small line in a row of goods, on a page `pageW` wide: all there
+// is, as with `isLong`.
+export const aboutRoom = (pageW) => pageW - 2 * GOODS.side - GOODS.twoLines.h - GOODS.textLeft - GOODS.textRight;
+
 // A line of text centered on wood that is w wide at x, exactly as the clock sits in its tag
 // on the board.
 function centeredLine(scene, parent, font, str, x, w, top, ink = ON_WOOD) {
@@ -106,14 +116,14 @@ function drawCard(scene, parent, { card: { caption, lines } }, { pageW, top: cap
   return { wood, parts, x, top, w, h };
 }
 
-function drawGoods(scene, parent, { goods: { item, name, count, about, price } }, { pageW, top }) {
+function drawGoods(scene, parent, { goods: { item, name, count, about, price, hearts, isLong } }, { pageW, top }) {
   const { h, nameTop, aboutTop } = about ? GOODS.twoLines : GOODS.oneLine;
   const { side, textLeft, coin } = GOODS;
   const w = pageW - 2 * side;
   const x = side;
   const wood = addImage(scene, parent, goodsTexture(scene, w, h), x, top);
 
-  const parts = addItemIcon(scene, parent, item, x + 1, top + 1);
+  const parts = addItemIcon(scene, parent, item, x + 1, top + 1, h - 3);
   const write = (font) => new ShadowText(scene, parent, font);
   const textX = x + h + textLeft; // the slot is as wide as the row is high
   parts.push(write(FONT).set(name, textX, top + nameTop, ON_WOOD.color, ON_WOOD.shadow));
@@ -124,11 +134,24 @@ function drawGoods(scene, parent, { goods: { item, name, count, about, price } }
   }
   if (about) parts.push(write(SMALL_FONT).set(about, textX, top + aboutTop, ON_WOOD.color, ON_WOOD.shadow));
 
-  const coinX = x + w - coin.right - coin.w;
-  const priceTop = top + Math.floor((h - GOODS.oneLine.h) / 2) + GOODS.oneLine.nameTop;
-  parts.push(addImage(scene, parent, HUD_TEX.coin, coinX, top + Math.floor((h - 1 - coin.w) / 2)));
-  parts.push(write(FONT).setRight(String(price), coinX - coin.gap, priceTop, ON_WOOD.color, ON_WOOD.shadow));
+  if (price !== undefined) {
+    const coinX = x + w - coin.right - coin.w;
+    const priceTop = isLong ? top + nameTop : top + Math.floor((h - GOODS.oneLine.h) / 2) + GOODS.oneLine.nameTop;
+    parts.push(addImage(scene, parent, HUD_TEX.coin, coinX, priceTop + coin.drop));
+    parts.push(write(FONT).setRight(String(price), coinX - coin.gap, priceTop, ON_WOOD.color, ON_WOOD.shadow));
+  }
+  if (hearts !== undefined) parts.push(...drawHearts(scene, parent, hearts, x + w, top + nameTop));
   return { wood, parts, x, top, w, h };
+}
+
+// How happy one is, out of five hearts, on the line that starts at `lineTop` and up to `right`.
+function drawHearts(scene, parent, hearts, right, lineTop) {
+  const { of, step, right: gap, h } = GOODS.hearts;
+  return Array.from({ length: of }, (_, i) => {
+    const full = Math.min(1, Math.max(0, hearts - i)); // 0, 0.5 or 1
+    const heart = addImage(scene, parent, ALPACA_TEX.hearts, right - gap - (of - i) * step, lineTop + Math.ceil(h / 2));
+    return heart.setFrame(full * 2);
+  });
 }
 
 // One that can't be picked is on weathered wood: it has the sky behind it, not a panel, so

@@ -8,8 +8,8 @@ it. Pure logic with no rendering — it runs in the game and, unchanged, in the 
 npm test
 ```
 
-There is no UI yet. In the browser's dev console, `genetics.help()` lists the debug
-commands.
+What the player sees of it is the herd book (`src/ui/HerdBook.js`). In the browser's dev
+console, `genetics.help()` lists the debug commands.
 
 ## The one rule
 

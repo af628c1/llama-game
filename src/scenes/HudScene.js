@@ -22,6 +22,7 @@ import ChoicePanel from '../ui/ChoicePanel.js';
 import MenuButton from '../ui/MenuButton.js';
 import Notice from '../ui/Notice.js';
 import GameMenu from '../ui/GameMenu.js';
+import HerdBook from '../ui/HerdBook.js';
 import ShopMenu from '../ui/ShopMenu.js';
 import { onPress } from '../ui/keys.js';
 import { ranchers } from '../world/rancherArt.js';
@@ -80,16 +81,21 @@ export default class HudScene extends Phaser.Scene {
     this.coins.set(this.state.bag.coins);
     this.tray = new ToolTray(this, this.state);
     this.notice = new Notice(this);
-    // One panel asks every question and shows the menu and the shop. The menu button is made
-    // after it, so that it stays on top and can still be clicked, to close whatever is up.
+    // One panel asks every question and shows the menu, the shop and the herd book. The menu
+    // button is made after it, so that it stays on top and can still be clicked, to close
+    // whatever is up.
     this.dialog = new ChoicePanel(this);
     this.shop = new ShopMenu(this.dialog, this.state);
+    this.herdBook = new HerdBook(this.dialog, this.state, {
+      onChange: () => { if (this.world.herd) this.world.herd.lookAgain(); },
+    });
     this.menu = new GameMenu(this.dialog, this.store, ranchers(this), {
       save: (slot) => this.saveGame(slot),
       load: (slot, rancher) => this.loadGame(slot, rancher),
       start: (rancher) => this.startGame(rancher),
       autosave: () => this.autosaves && this.autosave(),
       leave: () => this.leaveGame(),
+      showHerd: (back) => this.herdBook.openList(back),
     });
     this.menuButton = new MenuButton(this, () => this.toggleMenu());
     // Esc backs out of whatever is up, or opens the menu.
@@ -139,7 +145,10 @@ export default class HudScene extends Phaser.Scene {
   update(time, delta) {
     const inGame = Boolean(this.world);
     [this.panel.root, this.coins.root, this.menuButton.image, this.hint].forEach((part) => part.setVisible(inGame));
-    if (inGame && !this.busy) this.runClock(delta);
+    if (inGame && !this.busy) {
+      this.runClock(delta);
+      this.herdBook.tellNews(); // in the morning, if there is any
+    }
     this.dialog.update(delta);
     this.refreshPanel();
     this.refreshCoins(delta);
@@ -205,6 +214,11 @@ export default class HudScene extends Phaser.Scene {
   // The rancher walks up to a shopkeeper (their id in world/people.js).
   trade(keeper) {
     if (!this.busy) this.shop.open(keeper);
+  }
+
+  // The rancher has a good look at one of their alpacas (its id).
+  showAlpaca(id) {
+    if (!this.busy) this.herdBook.open(id);
   }
 
   // The menu button: close whatever is up, or open the menu.

@@ -166,6 +166,16 @@ export function slotTexture(scene, size, look = 'plain') {
   return key;
 }
 
+// A field to type in, w x h pixels, lit like the slot of what is in hand.
+export function fieldTexture(scene, w, h) {
+  const key = `ui:field:${w}x${h}`;
+  if (scene.textures.exists(key)) return key;
+  const canvas = scene.textures.createCanvas(key, w, h);
+  rings(canvas.getContext(), 0, 0, w, SLOT_COLORS.held, h);
+  canvas.refresh();
+  return key;
+}
+
 // A row in a shop: a slot at the left end of a wooden button, w x h pixels in all, with the
 // button's shadow. The slot is as high as the wood: h - 1.
 export function goodsTexture(scene, w, h) {

@@ -34,6 +34,7 @@ function setUp({ look = 'female', canAutosave = true } = {}) {
     start: (rancher) => { done.push(`start ${rancher}`); },
     autosave: () => canAutosave,
     leave: () => { done.push('leave'); },
+    showHerd: (back) => { done.push('herd'); back(); },
   });
   const nameOf = ({ card, sign, look: rancher, label }) => (card && card.caption) || (sign && sign.name) || rancher || label;
   const names = () => panel.page.buttons.map((b) => `${nameOf(b)}${b.disabled ? ' x' : ''}`);
@@ -186,7 +187,7 @@ test('during play the autosave can be loaded, but not saved over', () => {
   const { store, panel, menu, done, names, press, focused } = setUp();
   store.save(SAVE.auto);
   menu.open();
-  assert.deepEqual([names(), panel.page.stay], [['Save', 'Load', 'Main menu', 'Close'], false]);
+  assert.deepEqual([names(), panel.page.stay], [['Alpacas', 'Save', 'Load', 'Main menu', 'Close'], false]);
   press('Save');
   assert.deepEqual(names(), ['Slot 1', 'Slot 2', 'Back']);
   press('Back');

@@ -15,6 +15,7 @@ import Emitter from '../genetics/events.js';
 import Modifiers from '../genetics/modifiers.js';
 import { serialize, deserialize } from '../genetics/serialize.js';
 import SaveError from '../save/SaveError.js';
+import { nameAnimals } from './names.js';
 
 // The game's side of the genetics, shared by every world there will be:
 //   events     genetics.events.on('cria_born', ({ criaId }) => ...)   (genetics/events.js)
@@ -36,11 +37,15 @@ export default class GeneticsState {
   // for — the same herds whenever that is — so that making a state costs nothing.
   constructor() {
     this.seed = Math.floor(Math.random() * 2 ** 31);
+    this.startDay = 0; // the day the game is at, when that is not its first (GameState.build)
     this.made = null;
   }
 
   get world() {
-    if (!this.made) this.made = Genetics.newGame({ seed: this.seed, ...genetics });
+    if (!this.made) {
+      this.made = Genetics.newGame({ seed: this.seed, day: this.startDay, ...genetics });
+      nameAnimals(this.made);
+    }
     return this.made;
   }
 
@@ -51,6 +56,7 @@ export default class GeneticsState {
   load(data) {
     try {
       this.made = deserialize(data, genetics);
+      nameAnimals(this.made); // in a save from before they had names, nobody has one
     } catch (e) {
       throw e.newer ? new SaveError('newer', e) : e;
     }
