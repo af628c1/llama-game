@@ -47,6 +47,7 @@ const ACTIONS = {
 };
 
 const HAY_LOW = 4; // how far a carried armful of hay comes down over the rancher's head (px)
+const TAG_LOWEST = 30; // how near the top of the room a tag may come (px): the hint is up there
 const SHED_HOW_TO = 'to fetch hay, fill the trough and basin, clear up and pet';
 
 export default class InteriorScene extends Phaser.Scene {
@@ -80,7 +81,10 @@ export default class InteriorScene extends Phaser.Scene {
     this.herd = null;
     if (spec.herd) this.addHerd(spec);
     // For the controls hint.
-    const howTos = this.usables.filter(({ action }) => action.howTo).map(({ id: thing, action }) => action.howTo(thing));
+    const howTos = this.usables
+      .filter(({ action }) => action.howTo)
+      .sort((a, b) => Boolean(b.person) - Boolean(a.person)) // people first
+      .map(({ id: thing, action }) => action.howTo(thing));
     this.howTo = `Click or E ${spec.herd ? SHED_HOW_TO : howTos.join(' or ')}`;
 
     this.useKey = new UseKey(this);
@@ -323,7 +327,7 @@ export default class InteriorScene extends Phaser.Scene {
     } else if (action && action.tag) {
       const { art: rancher } = this.player.sprite;
       const top = rancher.y - rancher.height - (this.hasHay ? this.armful.height - HAY_LOW : 0);
-      this.tag.update(delta, action.tag(this), art.x + art.width / 2, Math.min(art.y, top));
+      this.tag.update(delta, action.tag(this), art.x + art.width / 2, Math.max(TAG_LOWEST, Math.min(art.y, top)));
     } else {
       this.tag.update(delta, null);
     }

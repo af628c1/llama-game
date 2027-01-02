@@ -335,7 +335,7 @@ export const PEOPLE = {
       birthday: 'The best bouquet today! From now on you get my price for friends.',
     },
     trade: {
-      buy: 'These all do well at this time of year.',
+      buy: 'This is what does well at this time of year.',
       bought: 'That one will be lovely! Another?',
       noCoins: 'Flowers can wait. Come back when you have the coins!',
       sell: 'Oh, did you bring me some? Let me smell!',

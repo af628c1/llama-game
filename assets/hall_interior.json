@@ -47,10 +47,10 @@
       "layer": "wallDecor",
       "file": "assets/interiors/hall/notices.png",
       "size": [70, 47],
-      "pos": [208, 15],
+      "pos": [42, 15],
       "interact": {
         "action": "notices",
-        "zones": [[209, 64, 277, 86]]
+        "zones": [[43, 64, 111, 86]]
       },
       "notes": "What people in town are asking for. Aurelio takes the goods too."
     },
@@ -59,13 +59,13 @@
       "layer": "ySorted",
       "file": "assets/interiors/hall/clock.png",
       "size": [88, 67],
-      "pos": [34, 24],
+      "pos": [266, 24],
       "frameSize": [22, 67],
       "frames": 4,
       "frameMs": 480,
       "loop": true,
       "ySortLineY": 89,
-      "collision": [34, 78, 53, 89],
+      "collision": [266, 78, 285, 89],
       "notes": "Its pendulum swings; the hands are painted on."
     },
     {
@@ -73,9 +73,9 @@
       "layer": "ySorted",
       "file": "assets/interiors/hall/bookcase.png",
       "size": [42, 49],
-      "pos": [56, 41],
+      "pos": [223, 41],
       "ySortLineY": 88,
-      "collision": [56, 64, 95, 88],
+      "collision": [223, 64, 262, 88],
       "notes": "The town ledgers, a globe and rolled maps."
     },
     {
@@ -166,7 +166,7 @@
       "layer": "nightOverlay",
       "file": "assets/interiors/cabin/window_night.png",
       "size": [24, 20],
-      "pos": [64, 17],
+      "pos": [232, 17],
       "when": "night",
       "notes": "The cabin's, over the same window."
     }
