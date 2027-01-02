@@ -4,7 +4,7 @@
 import { RANCHER_TEX } from '../world/rancherArt.js';
 
 export default class RancherSprite {
-  // `id` is which rancher, `size` 'outdoors' or 'indoors', and `outfit` what they have on: see
+  // `id` is which rancher, `size` 'small' or 'big', and `outfit` what they have on: see
   // world/rancherArt.js. (x, y) is where the feet stand.
   constructor(scene, x, y, id, size, outfit = 0) {
     this.outfit = outfit;

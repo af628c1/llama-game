@@ -1,0 +1,115 @@
+{
+  "name": "ranch",
+  "description": "The ranch: what its ground is painted with, its fences and decor. Everything is drawn at 1x for a rancher 46 pixels tall. Same rules as manifest.json: 32px grid, nearest-neighbour, whole-number zoom, [x0, y0, x1, y1] rectangles in image pixels with both corners included. Where everything stands is in src/world/ranchMap.js.",
+  "version": "1.0.0",
+  "units": "pixels",
+
+  "ground": {
+    "comment": "src/world/ground/painter.js paints the ground with these, in the soft shapes it works out from the grid in ranchMap.js.",
+    "files": {
+      "grass": "assets/ranch/ground/grass.png",
+      "earth": "assets/ranch/ground/earth.png",
+      "bare": "assets/ranch/ground/bare.png",
+      "pebbles": "assets/ranch/ground/pebbles.png",
+      "water": "assets/ranch/ground/water.png",
+      "growth": "assets/ranch/ground/growth.png",
+      "crags": "assets/ranch/ground/crags.png"
+    },
+    "textures": "The first five are 256x256 and repeat. The grass and the growth are drawn in the colours of `meadow`, and painted in those of `lush` by the water and `dry` by the rock, and anything in between; the water is drawn in those of `water`, its middle one being still water.",
+    "colors": {
+      "meadow": ["#4d7a3a", "#5c8c43", "#68994a", "#70a24e", "#7aac55", "#8fbe62", "#acd47a"],
+      "lush": ["#3f7138", "#4c8140", "#578e46", "#5f984b", "#6aa352", "#7fb65f", "#9fd078"],
+      "dry": ["#80803c", "#919348", "#a0a152", "#aaab59", "#b6b563", "#cdc678", "#e4da98"],
+      "earth": ["#8a6640", "#9f7a4e", "#b08a5b", "#ba9565", "#c5a273", "#d3b385"],
+      "lip": ["#6f5334", "#573f28"],
+      "water": ["#2f6b86", "#3c7f98", "#4b93a8", "#5fa8b6", "#7fc0c4", "#a9d9d3", "#dff3ee"],
+      "bank": ["#8f7a55", "#7c6847", "#66543a", "#54442f"],
+      "shade": "#22301c",
+      "gap": "#332e2f",
+      "turfEdge": "#34552c"
+    },
+    "growth": {
+      "comment": "Where each picture is in the sheet, as [left, top, width, height], and which are used for what. A drift is a handful of flowers of a few kinds.",
+      "at": {
+        "blade_0": [0, 0, 10, 7], "blade_1": [11, 0, 10, 8], "blade_2": [22, 0, 8, 6], "blade_3": [31, 0, 13, 9], "blade_4": [45, 0, 12, 8], "blade_5": [58, 0, 8, 5],
+        "tuft_0": [67, 0, 17, 13], "tuft_1": [85, 0, 18, 14], "tuft_2": [104, 0, 13, 11], "tuft_3": [118, 0, 20, 14], "daisy": [139, 0, 4, 5], "daisies": [144, 0, 7, 6],
+        "daisies_b": [152, 0, 7, 7], "gold": [160, 0, 5, 6], "violet": [166, 0, 5, 6], "blue": [172, 0, 5, 6], "pink": [178, 0, 5, 6], "clover": [184, 0, 5, 4],
+        "clover_b": [190, 0, 6, 5], "leaf": [197, 0, 3, 3], "leaf_b": [201, 0, 4, 3], "stones": [206, 0, 6, 5], "stones_b": [213, 0, 5, 4], "stone": [219, 0, 4, 4]
+      },
+      "blades": ["blade_0", "blade_1", "blade_2", "blade_3", "blade_4", "blade_5"],
+      "tufts": ["tuft_0", "tuft_1", "tuft_2", "tuft_3"],
+      "clover": ["clover", "clover_b"],
+      "stones": ["stones", "stones_b", "stone", "stone"],
+      "drifts": [["daisy", "daisies", "daisies_b", "daisies"], ["gold", "daisy", "gold"], ["violet", "blue", "violet"], ["pink", "daisy", "pink"], ["blue", "daisies"]],
+      "pxPerDrift": 27600,
+      "pxPerStone": 13600
+    },
+    "crags": {
+      "comment": "The boulders the mountain's face is heaped up from, one for every so many pixels across and down.",
+      "at": {
+        "crag_0": [0, 0, 32, 33], "crag_1": [33, 0, 39, 38], "crag_2": [73, 0, 27, 36], "crag_3": [101, 0, 44, 39],
+        "crag_4": [146, 0, 36, 43], "crag_5": [183, 0, 29, 28], "crag_6": [0, 44, 51, 42], "crag_7": [52, 44, 32, 44],
+        "crag_8": [85, 44, 24, 24], "crag_9": [110, 44, 41, 31], "crag_10": [152, 44, 30, 40], "crag_11": [183, 44, 49, 46]
+      },
+      "spacing": [26, 15]
+    }
+  },
+
+  "fences": {
+    "comment": "Frames 32 wide and 48 tall, the lower 32 standing on the tile once they are moved up by `rise`. Column = the ways a fence joins on to its neighbours: add 1 for up, 2 for right, 4 for down, 8 for left. The rows are variations to mix. `plain` are the columns without a post, for every other tile of a straight run across or down. postPx is what can't be walked through in the middle of the tile, measured in the tile; it goes on to the edge on every side that joins. The depth key is its lower edge.",
+    "frameSize": [32, 48],
+    "rise": 16,
+    "kinds": {
+      "split_rail": {"file": "assets/ranch/fences/split_rail.png", "columns": 18, "variants": 2, "plain": {"across": 16, "down": 17}, "postPx": [12, 19, 19, 28]},
+      "field_wall": {"file": "assets/ranch/fences/field_wall.png", "columns": 16, "variants": 4, "postPx": [6, 15, 25, 28]}
+    }
+  },
+
+  "decor": {
+    "comment": "Drawn at 1x and placed by their bottom-center. ySortLineY is the depth key; flat things lie on the ground under everyone. solidsPx is what can't be walked through (nothing, if it is missing), crossingPx where one can walk over the water, and hidesPx the part behind which the rancher can't be seen, so that it turns see-through. With frames, the file is a strip of that many pictures side by side, each shown for frameMs.",
+    "list": [
+      {"id": "falls", "file": "assets/ranch/decor/falls.png", "size": [96, 184], "frames": 4, "frameMs": 110, "flat": true},
+      {"id": "quenua_0", "file": "assets/ranch/decor/quenua_0.png", "size": [150, 146], "ySortLineY": 142, "solidsPx": [[66, 132, 86, 143]], "hidesPx": [8, 14, 142, 98]},
+      {"id": "quenua_1", "file": "assets/ranch/decor/quenua_1.png", "size": [150, 146], "ySortLineY": 142, "solidsPx": [[66, 132, 86, 143]], "hidesPx": [8, 14, 142, 98]},
+      {"id": "quenua_2", "file": "assets/ranch/decor/quenua_2.png", "size": [150, 146], "ySortLineY": 142, "solidsPx": [[66, 132, 86, 143]], "hidesPx": [8, 14, 142, 98]},
+      {"id": "aliso_0", "file": "assets/ranch/decor/aliso_0.png", "size": [132, 168], "ySortLineY": 164, "solidsPx": [[57, 154, 76, 165]], "hidesPx": [10, 8, 122, 118]},
+      {"id": "aliso_1", "file": "assets/ranch/decor/aliso_1.png", "size": [132, 168], "ySortLineY": 164, "solidsPx": [[57, 154, 76, 165]], "hidesPx": [10, 8, 122, 118]},
+      {"id": "old_molle", "file": "assets/ranch/decor/old_molle.png", "size": [214, 196], "ySortLineY": 192, "solidsPx": [[88, 178, 126, 193]], "hidesPx": [10, 6, 204, 128]},
+      {"id": "sapling", "file": "assets/ranch/decor/sapling.png", "size": [52, 66], "ySortLineY": 63, "solidsPx": [[22, 57, 30, 63]]},
+      {"id": "ranch_gate", "file": "assets/ranch/decor/ranch_gate.png", "size": [168, 136], "ySortLineY": 130, "solidsPx": [[5, 120, 27, 131], [141, 120, 163, 131]], "hidesPx": [28, 2, 140, 58]},
+      {"id": "sign_left", "file": "assets/ranch/decor/sign_left.png", "size": [44, 54], "ySortLineY": 50, "solidsPx": [[16, 43, 27, 50]]},
+      {"id": "sign_right", "file": "assets/ranch/decor/sign_right.png", "size": [44, 54], "ySortLineY": 50, "solidsPx": [[16, 43, 27, 50]]},
+      {"id": "bridge", "file": "assets/ranch/decor/bridge.png", "size": [128, 62], "flat": true, "crossingPx": [0, 12, 127, 45], "solidsPx": [[2, 5, 124, 11], [2, 46, 124, 50]]},
+      {"id": "bridge_kerb", "file": "assets/ranch/decor/bridge_kerb.png", "size": [128, 62], "ySortLineY": 51},
+      {"id": "woodpile", "file": "assets/ranch/decor/woodpile.png", "size": [76, 52], "ySortLineY": 47, "solidsPx": [[4, 34, 72, 48]]},
+      {"id": "stump", "file": "assets/ranch/decor/stump.png", "size": [50, 46], "ySortLineY": 42, "solidsPx": [[8, 30, 36, 42]]},
+      {"id": "rain_barrel", "file": "assets/ranch/decor/rain_barrel.png", "size": [34, 42], "ySortLineY": 38, "solidsPx": [[5, 26, 27, 38]]},
+      {"id": "barrow", "file": "assets/ranch/decor/barrow.png", "size": [64, 44], "ySortLineY": 40, "solidsPx": [[6, 28, 60, 40]]},
+      {"id": "hay_rack", "file": "assets/ranch/decor/hay_rack.png", "size": [92, 62], "ySortLineY": 56, "solidsPx": [[8, 42, 83, 56]]},
+      {"id": "trough", "file": "assets/ranch/decor/trough.png", "size": [84, 36], "ySortLineY": 32, "solidsPx": [[4, 16, 79, 32]]},
+      {"id": "scarecrow", "file": "assets/ranch/decor/scarecrow.png", "size": [66, 82], "ySortLineY": 78, "solidsPx": [[28, 70, 37, 78]]},
+      {"id": "haystack", "file": "assets/ranch/decor/haystack.png", "size": [84, 78], "ySortLineY": 72, "solidsPx": [[9, 48, 74, 73]], "hidesPx": [16, 14, 68, 62]},
+      {"id": "bench", "file": "assets/ranch/decor/bench.png", "size": [70, 34], "ySortLineY": 30, "solidsPx": [[2, 14, 66, 30]]},
+      {"id": "mailbox", "file": "assets/ranch/decor/mailbox.png", "size": [30, 48], "ySortLineY": 45, "solidsPx": [[9, 38, 18, 45]]},
+      {"id": "washing", "file": "assets/ranch/decor/washing.png", "size": [150, 76], "ySortLineY": 72, "solidsPx": [[6, 64, 144, 72]], "hidesPx": [20, 12, 130, 58]},
+      {"id": "apacheta", "file": "assets/ranch/decor/apacheta.png", "size": [74, 68], "ySortLineY": 63, "solidsPx": [[5, 44, 69, 63]]},
+      {"id": "flowerbed_0", "file": "assets/ranch/decor/flowerbed_0.png", "size": [64, 36], "ySortLineY": 31, "solidsPx": [[3, 12, 60, 31]]},
+      {"id": "flowerbed_1", "file": "assets/ranch/decor/flowerbed_1.png", "size": [64, 36], "ySortLineY": 31, "solidsPx": [[3, 12, 60, 31]]},
+      {"id": "rockfall", "file": "assets/ranch/decor/rockfall.png", "size": [196, 108], "ySortLineY": 101, "solidsPx": [[8, 60, 188, 101], [64, 20, 140, 60]]},
+      {"id": "bush_0", "file": "assets/ranch/decor/bush_0.png", "size": [62, 44], "ySortLineY": 39, "solidsPx": [[6, 28, 56, 39]]},
+      {"id": "bush_1", "file": "assets/ranch/decor/bush_1.png", "size": [62, 44], "ySortLineY": 39, "solidsPx": [[6, 28, 56, 39]]},
+      {"id": "bush_2", "file": "assets/ranch/decor/bush_2.png", "size": [62, 44], "ySortLineY": 39, "solidsPx": [[6, 28, 56, 39]]},
+      {"id": "reeds_0", "file": "assets/ranch/decor/reeds_0.png", "size": [46, 60], "ySortLineY": 55},
+      {"id": "reeds_1", "file": "assets/ranch/decor/reeds_1.png", "size": [46, 60], "ySortLineY": 55},
+      {"id": "lilies", "file": "assets/ranch/decor/lilies.png", "size": [54, 30], "flat": true},
+      {"id": "boulder_0", "file": "assets/ranch/decor/boulder_0.png", "size": [70, 50], "ySortLineY": 43, "solidsPx": [[6, 24, 62, 43]]},
+      {"id": "boulder_1", "file": "assets/ranch/decor/boulder_1.png", "size": [52, 38], "ySortLineY": 31, "solidsPx": [[6, 16, 44, 31]]},
+      {"id": "boulder_2", "file": "assets/ranch/decor/boulder_2.png", "size": [90, 62], "ySortLineY": 55, "solidsPx": [[6, 30, 82, 55]]},
+      {"id": "buckets", "file": "assets/ranch/decor/buckets.png", "size": [42, 32], "ySortLineY": 28, "solidsPx": [[4, 16, 38, 28]]}
+    ]
+  },
+
+  "effects": {
+    "smoke": {"file": "assets/ranch/decor/smoke.png", "frameSize": [24, 24]}
+  }
+}

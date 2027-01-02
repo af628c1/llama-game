@@ -5,7 +5,7 @@
 import { TILE } from '../config.js';
 import { ALPACA_TEX } from './alpacaArt.js';
 
-const NEAR = 44; // how near the rancher is when it opens (px)
+const NEAR = 80; // how near the rancher is when it opens (px)
 const SWING_MS = 70; // for each of its frames
 
 export default class Gate {
@@ -13,7 +13,7 @@ export default class Gate {
   // first.
   constructor(scene, { col, rows }, isOpen) {
     const { frames, foot } = scene.cache.json.get('alpacas').gate;
-    const x = (col + 0.5) * TILE - 1; // in line with the posts of the fence
+    const x = (col + 0.5) * TILE; // in line with the posts of the fence
     const top = rows[0] * TILE;
     const bottom = (rows[1] + 1) * TILE;
     this.middle = { x, y: (top + bottom) / 2 };

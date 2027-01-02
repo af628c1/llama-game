@@ -81,6 +81,12 @@ export const WORLD_HEIGHT = ROWS * TILE;
 
 checkGrid({ GRID, LEGEND, COLS }, 'townMap');
 
+// How large the rancher is here: one of BODY_SIZES in config.js.
+export const BODY_SIZE = 'small';
+
+// Whose decor and fences stand here: assets/town.json's.
+export const ART = ['town'];
+
 // Buildings, by their id in assets/town.json (or manifest.json: art there is used first).
 // Each is placed with its bottom-center on the bottom-center of `anchorTile` [col, row],
 // which needn't be a whole number. `name` is shown when the rancher comes near.
@@ -96,11 +102,6 @@ export const BUILDINGS = [
   { id: 'clay_farmhouse', anchorTile: [29, 30] },
 ];
 
-// Wooden signposts. Each stands on the bottom-center of `tile`.
-export const SIGNS = [
-  { tile: [23, 1], label: 'To the ranch' },
-];
-
 // Roads that lead to another map, as in ranchMap.js.
 export const EXITS = [
   { to: 'Ranch', edge: 'top', cols: [19, 21] },
@@ -109,11 +110,12 @@ export const EXITS = [
 // Where the rancher stands if they come neither by road nor out of a door: by the gate.
 export const SPAWN = { tile: [20, 5] };
 
-// Everything else, by place: [id in assets/town.json, x, y, { flip }], where (x, y) is the
-// spot its bottom-center stands on, in tiles from the map's top-left corner.
+// Everything else, by place: [id, x, y, { flip, sign }], where (x, y) is the spot its
+// bottom-center stands on, in tiles from the map's top-left corner. The ids are those of ART.
+// `sign` is what a signpost says when the rancher comes near.
 export const DECOR = {
   gate: [
-    ['gate', 20.5, 4.5],
+    ['gate', 20.5, 4.5], ['signpost', 23.3, 1.9, { sign: 'To the ranch' }],
     ['apacheta', 17.1, 2.8], ['kantuta', 17.3, 4.6], ['kantuta', 23.8, 4.6], ['puya', 25.1, 3.0],
     ['banner_red', 17.6, 6.95, { flip: true }], ['banner_red', 23.4, 6.95],
     ['lamp', 17.6, 9.9], ['lamp', 23.4, 9.9],

@@ -39,6 +39,7 @@
     "list": [
       {"id": "fountain", "file": "assets/town/decor/fountain.png", "size": [112, 102], "frames": 4, "frameMs": 170, "ySortLineY": 95, "solidsPx": [[8, 50, 104, 93], [20, 45, 92, 97]]},
       {"id": "plaza", "file": "assets/town/decor/plaza.png", "size": [352, 288], "flat": true},
+      {"id": "signpost", "file": "assets/town/decor/signpost.png", "size": [26, 32], "ySortLineY": 29, "solidsPx": [[10, 25, 15, 29]]},
       {"id": "gate", "file": "assets/town/decor/gate.png", "size": [152, 112], "ySortLineY": 107, "solidsPx": [[2, 96, 27, 107], [124, 96, 149, 107]]},
       {"id": "terraces", "file": "assets/town/decor/terraces.png", "size": [176, 134], "flat": true, "solidsPx": [[0, 2, 118, 133], [118, 44, 146, 133], [146, 86, 174, 133]], "bedsPx": [[14, 102, 25], [14, 130, 65], [14, 158, 107]]},
       {"id": "waterfall", "file": "assets/town/decor/waterfall.png", "size": [76, 62], "frames": 4, "frameMs": 130, "flat": true},

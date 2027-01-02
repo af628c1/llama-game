@@ -8,10 +8,9 @@
 // takes all of them, and is in alpacas.js.
 
 import { HERD } from '../config.js';
-import Section, { isCount } from './Section.js';
+import Section, { isCount, isObject } from './Section.js';
 
 const isBetween = (n, min, max) => typeof n === 'number' && n >= min && n <= max;
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 export default class HerdState extends Section {
   static fields() {

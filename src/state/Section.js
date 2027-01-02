@@ -28,6 +28,7 @@ const kind = (value) => {
 
 // For checking what a save holds.
 export const isCount = (n) => Number.isInteger(n) && n >= 0;
+export const isObject = (value) => kind(value) === 'object';
 
 export default class Section {
   static version = 1;

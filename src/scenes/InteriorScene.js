@@ -92,7 +92,7 @@ export default class InteriorScene extends Phaser.Scene {
 
     // Arrive just inside the way in — or, waking up, beside the bed.
     const { feet: [x, y], facing } = wake ? this.bedside() : spec.spawns.fromFarm;
-    this.player = new Player(this, x, y, { indoors: true, facing });
+    this.player = new Player(this, x, y, { size: 'big', facing });
     if (rancher) this.player.load(rancher, this.solids);
     this.physics.add.collider(this.player.feet, this.solids);
 
@@ -191,7 +191,7 @@ export default class InteriorScene extends Phaser.Scene {
   addHerd({ herd: { roamRect, restSpots, eatSpots, drinkSpots, wayIn } }) {
     const spots = (list) => list.map(({ feet: [x, y], facing }) => ({ x, y, facing }));
     this.herd = new Herd(this, this.state, {
-      size: 'indoors',
+      size: 'big',
       roam: boxFromRect(roamRect),
       rest: spots(restSpots),
       eat: spots(eatSpots),

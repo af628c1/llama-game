@@ -13,7 +13,7 @@ import { buildingList, placeBuildings } from '../buildings.js';
 import { roomSolids } from '../interiors.js';
 import { PEOPLE } from '../people.js';
 import { boxFromRect } from '../rects.js';
-import { INDOORS, OUTDOORS, walkFrom } from './walking.js';
+import { WALKERS, walkFrom } from './walking.js';
 
 const root = new URL('../../../', import.meta.url);
 const read = (file) => readFileSync(new URL(file, root));
@@ -27,7 +27,7 @@ const art = readJson('assets/people.json').people;
 // Everywhere the rancher can get to in a room, coming in at its door.
 function explore(spec) {
   const [width, height] = spec.room.size;
-  return walkFrom(spec.spawns.fromFarm.feet, { width, height, solids: roomSolids(spec), ...INDOORS });
+  return walkFrom(spec.spawns.fromFarm.feet, { width, height, solids: roomSolids(spec), ...WALKERS.big });
 }
 
 test('every picture of a room is there and as big as it says', () => {
@@ -45,10 +45,10 @@ test('every picture of a room is there and as big as it says', () => {
 
 test('every room has its door on a map, which leads in and comes out clear of the walls', () => {
   const buildings = buildingList(readJson('assets/manifest.json'), readJson('assets/town.json'));
-  const { feet: FEET } = OUTDOORS;
   rooms.forEach(({ id, exteriorLink: { building, entryTrigger, exitSpawnFeet: [exitX, exitY] } }) => {
     const map = [ranchMap, townMap].find(({ BUILDINGS }) => BUILDINGS.some((b) => b.id === building));
     assert.ok(map, `the ${id}'s building is on no map`);
+    const { feet: FEET } = WALKERS[map.BODY_SIZE];
     const placed = placeBuildings(map, buildings);
     const wallsOf = ({ left, top, solids }) => solids.map(({ x, y, w, h }) => ({ x: left + x, y: top + y, w, h }));
 

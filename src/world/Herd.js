@@ -19,8 +19,8 @@ import { TAG_TOP } from './AlpacaTag.js';
 //   body   how wide one is to click on
 //   nose   how far its nose is from its feet when it grazes, sideways
 const SIZES = {
-  outdoors: { speed: 24, room: 13, apart: 30, reach: 21, ahead: 11, body: 24, nose: 15 },
-  indoors: { speed: 44, room: 25, apart: 46, reach: 42, ahead: 22, body: 42, nose: 22 },
+  small: { speed: 24, room: 13, apart: 30, reach: 21, ahead: 11, body: 24, nose: 15 },
+  big: { speed: 44, room: 25, apart: 46, reach: 42, ahead: 22, body: 42, nose: 22 },
 };
 
 // What they do once they have got somewhere: how often, and for how many seconds.
@@ -36,6 +36,7 @@ const BARE = 0.25; // how often they'll settle where there is no grass, when the
 
 const HAPPY = 3; // with this many hearts, they like to come and see the rancher
 const COMES = { chance: 0.4, from: 170 }; // how often, and from how far off at most
+const NEARBY = 3; // how near they have to get for it to be worth it: this many times `reach`
 const HURRY = 1.7; // on their way in, or to the hay
 const ONE_BY_ONE_MS = 650; // between one setting off and the next
 const FADE_MS = 350;
@@ -45,7 +46,7 @@ const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 export default class Herd {
   // `place` says where they are, in the scene's pixels:
-  //   size    'outdoors' or 'indoors'
+  //   size    'small' or 'big'
   //   roam    the box they keep to, with nothing in the way in it
   //   isGrassAt(x, y)   is there something to graze? (optional)
   //   rest, eat, drink   spots for that: [{ x, y, facing }] (optional)
@@ -160,7 +161,7 @@ export default class Herd {
     if (isStray && this.visit(member, mother.alpaca.goal)) return;
 
     const far = apart(alpaca, rancher);
-    const isNear = far < (COMES.from * this.size.speed) / SIZES.outdoors.speed;
+    const isNear = far < (COMES.from * this.size.speed) / SIZES.small.speed;
     if (look.hearts >= HAPPY && !this.isNight && isNear && Math.random() < COMES.chance) {
       if (far <= this.size.reach) {
         alpaca.stay('idle', this.between([2000, 5000]));
@@ -196,19 +197,29 @@ export default class Herd {
   }
 
   // Go and stand by someone, where there is room for it: next to them, or else a row nearer or
-  // further off, or behind the one that is there; rather on the side it is on already. Returns
-  // whether it goes.
+  // further off, or behind the one that is there; rather on the side it is on already. To someone
+  // on the other side of the fence, it goes as near as it can. Returns whether it goes.
   visit(member, { x, y }) {
     const { alpaca } = member;
     const { place: { roam }, size: { reach, apart: room } } = this;
     const side = alpaca.x < x ? -1 : 1;
     const [next, row, behind] = [reach * 0.9, room * 0.7, reach * 0.9 + room];
-    const spot = [[next, 0], [-next, 0], [next, row], [next, -row], [-next, row], [-next, -row], [behind, 0], [-behind, 0]]
-      .map(([dx, dy]) => ({ x: x + side * dx, y: y + dy + this.between([-2, 2]) }))
-      .find((to) => to.x >= roam.x && to.x <= roam.x + roam.w && to.y >= roam.y && to.y <= roam.y + roam.h
+    const inside = (n, from, length) => Math.min(from + length, Math.max(from, n));
+    const around = [
+      [next, 0], [-next, 0], [next, row], [next, -row], [-next, row], [-next, -row], [behind, 0], [-behind, 0],
+    ];
+    const spot = around
+      .map(([dx, dy]) => ({
+        x: inside(x + side * dx, roam.x, roam.w),
+        y: inside(y + dy + this.between([-2, 2]), roam.y, roam.h),
+      }))
+      .find((to) => apart(to, { x, y }) > next * 0.8 && apart(to, { x, y }) < reach * NEARBY
         && this.members.every((other) => other === member || apart(other.alpaca.goal, to) > room * 0.8));
     if (!spot) return false;
-    alpaca.walk([spot], () => alpaca.stay('idle', this.between([2500, 6000]), spot.x < x ? 'right' : 'left'));
+    alpaca.walk([spot], () => {
+      alpaca.stay('idle', this.between([2500, 6000]));
+      alpaca.turnTo({ x, y });
+    });
     return true;
   }
 

@@ -4,35 +4,13 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
 import { HERD, INTERIORS, TILE } from '../../config.js';
 import * as ranchMap from '../ranchMap.js';
-import { buildingList, placeBuildings } from '../buildings.js';
-import { fencePieces } from '../decor.js';
 import { boxFromRect } from '../rects.js';
-import { OUTDOORS, walkFrom } from './walking.js';
+import { buildings, fences, readJson, solids, walk, walker } from './onTheRanch.js';
 
-const root = new URL('../../../', import.meta.url);
-const readJson = (file) => JSON.parse(readFileSync(new URL(file, root)));
-const manifest = readJson('assets/manifest.json');
-const town = readJson('assets/town.json');
-
-const { GRID, LEGEND, PEN, SPAWN, WORLD_WIDTH, WORLD_HEIGHT } = ranchMap;
-const buildings = placeBuildings(ranchMap, buildingList(manifest, town));
-const fences = fencePieces(ranchMap, town);
-const walkable = Object.fromEntries(manifest.terrain.tiles.map((tile) => [tile.id, tile.walkable]));
-
-const solids = [
-  ...GRID.flatMap((line, row) => [...line].flatMap((ch, col) => (
-    walkable[LEGEND[ch]] ? [] : [{ x: col * TILE, y: row * TILE, w: TILE, h: TILE }]))),
-  ...Object.values(buildings).flatMap(({ left, top, solids: boxes }) => (
-    boxes.map(({ x, y, w, h }) => ({ x: left + x, y: top + y, w, h })))),
-  ...fences.flatMap((piece) => piece.solids),
-];
-const walk = (from, alsoSolid = []) => walkFrom(from, {
-  width: WORLD_WIDTH, height: WORLD_HEIGHT, solids: [...solids, ...alsoSolid], ...OUTDOORS,
-});
+const { PEN, SPAWN, WORLD_HEIGHT } = ranchMap;
 
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const middleOf = ([col, row]) => [(col + 0.5) * TILE, (row + 0.5) * TILE];
@@ -50,7 +28,7 @@ test('the gate is the only way into the pen', () => {
 
 test('the gate is wide enough to walk through without aiming', () => {
   const { touches } = walk(start, [{ ...ground, x: gateway.x + gateway.w }]);
-  for (let y = gateway.y + OUTDOORS.feet.h; y < gateway.y + gateway.h - TILE / 2; y += 4) {
+  for (let y = gateway.y + walker.feet.h; y < gateway.y + gateway.h - TILE / 2; y += 4) {
     assert.ok(touches({ x: gateway.x + TILE / 2, y, w: 1, h: 1 }), `something is in the way at ${y}`);
   }
 });
@@ -59,7 +37,7 @@ test('nothing stands where the alpacas walk, and it is theirs to lie down in', (
   const inTheWay = solids.filter((box) => overlap(box, ground));
   assert.deepEqual(inTheWay, []);
   // Room for a herd several times as big as the first one.
-  assert.ok((ground.w * ground.h) / 30 ** 2 > 3 * HERD.startFleeces.length);
+  assert.ok((ground.w * ground.h) / 46 ** 2 > 5 * HERD.startFleeces.length);
 });
 
 test('the rancher can get to both doors, all over the pen, and off to town', () => {
@@ -81,19 +59,15 @@ test('the rancher can get to both doors, all over the pen, and off to town', () 
   assert.ok(seconds([(cols[0] + 1) * TILE, WORLD_HEIGHT - 8]) !== undefined);
 });
 
-test('a fence goes on for as many pixels as it takes to meet what closes it', () => {
-  const extra = fences.filter(({ crop }) => crop);
-  const shelter = buildings.run_in_shelter;
-  const walls = shelter.solids.map(({ x, w }) => [shelter.left + x, shelter.left + x + w]);
-  const [firstWall, lastWall] = [Math.min(...walls.map(([x]) => x)), Math.max(...walls.map(([, end]) => end))];
-  const spans = extra.map(({ left, crop }) => [left + crop.x, left + crop.x + crop.w]).sort(([a], [b]) => a - b);
-  assert.equal(spans.length, 2);
-  const meets = (into) => into >= 0 && into < 6; // (a wall is a little wider than it looks)
-  assert.ok(meets(spans[0][1] - firstWall), `it ends at ${spans[0][1]}, the wall is at ${firstWall}`);
-  assert.ok(meets(lastWall - spans[1][0]), `it ends at ${spans[1][0]}, the wall is at ${lastWall}`);
-  // They are flush with the run they belong to.
-  const ends = fences.filter(({ crop, top }) => !crop && top === PEN.rows[0] * TILE).map(({ left }) => left);
-  assert.ok(ends.includes(spans[0][0] - TILE) && ends.includes(spans[1][1]));
+test('the fence runs on to the posts of the shelter', () => {
+  const { left, solids: walls } = buildings.run_in_shelter;
+  const [from, to] = [Math.min(...walls.map(({ x }) => x)), Math.max(...walls.map(({ x, w }) => x + w))];
+  const top = fences.filter(({ depth }) => depth < (PEN.rows[0] + 1) * TILE).flatMap((piece) => piece.solids);
+  const before = Math.max(...top.filter(({ x }) => x < left).map(({ x, w }) => x + w));
+  const after = Math.min(...top.filter(({ x }) => x > left + from).map(({ x }) => x));
+  const meets = (into) => into >= 0 && into < 8; // (a post is a little wider than it looks)
+  assert.ok(meets(before - (left + from)), `it ends at ${before}, the post is at ${left + from}`);
+  assert.ok(meets(left + to - after), `it ends at ${after}, the post is at ${left + to}`);
 });
 
 test('most of the pen is grass, to graze', () => {
@@ -105,6 +79,6 @@ test('most of the pen is grass, to graze', () => {
     }
   }
   assert.ok(grassy > all / 2, `${grassy} of ${all}`);
-  assert.equal(ranchMap.isGrassAt(22.5 * TILE, 9.5 * TILE), false); // in front of the shelter
+  assert.equal(ranchMap.isGrassAt(32.5 * TILE, 10 * TILE), false); // in front of the shelter
   assert.equal(ranchMap.isGrassAt(-5, -5), false);
 });

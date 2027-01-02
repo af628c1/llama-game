@@ -45,11 +45,13 @@ const FALLING = {
 };
 
 export default class Field {
-  // `covered` is a set of 'col,row' tiles that something stands on, so they can't be dug.
-  constructor(scene, state, covered) {
+  // `covered` is a set of 'col,row' tiles that something stands on, so they can't be dug, and
+  // `wildPlants` a map from others to the pictures of what grows there, which goes when they are.
+  constructor(scene, state, { covered, wildPlants }) {
     this.scene = scene;
     this.state = state;
     this.covered = covered;
+    this.wildPlants = wildPlants;
     this.art = scene.cache.json.get('farm').crops;
     this.soil = {}; // 'col,row' -> image
     this.crops = {};
@@ -67,7 +69,7 @@ export default class Field {
     });
 
     // The map may have changed since the game was saved, and put something on the soil.
-    this.farm.keepOnly((col, row) => this.isTillable(col, row));
+    this.farm.fitTo({ cols: COLS, rows: ROWS, canStay: (col, row) => this.isTillable(col, row) });
     this.farm.eachPlot((plot, col, row) => this.draw(col, row));
   }
 
@@ -119,6 +121,7 @@ export default class Field {
     if (!plot) return;
     const key = `${col},${row}`;
     const tilled = (c, r) => Boolean(this.farm.plotAt(c, r));
+    if (this.wildPlants.has(key)) this.wildPlants.get(key).setVisible(false);
 
     if (!this.soil[key]) {
       this.soil[key] = this.scene.add.image(col * TILE, row * TILE, FARM_TEX.soil)

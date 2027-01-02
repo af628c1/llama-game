@@ -11,7 +11,7 @@
 // the game's TimeState as `time`. Planting uses up a seed, so it is handed the BagState too.
 
 import { CROPS, FARM } from '../config.js';
-import Section, { isCount } from './Section.js';
+import Section, { isCount, isObject } from './Section.js';
 
 const DEATHS = ['thirst', 'season'];
 
@@ -32,7 +32,20 @@ export function seedsInSeason(time) {
   return Object.keys(CROPS).filter((id) => CROPS[id].seasons.includes(time.date.season));
 }
 
+// How far the field moved, in tiles, when the ranch was laid out anew and got larger.
+const MOVED = { cols: 2, rows: 6 };
+
+const moved = (plots) => Object.fromEntries(Object.entries(plots).map(([key, plot]) => {
+  const [col, row] = key.split(',').map(Number);
+  return [keyOf(col + MOVED.cols, row + MOVED.rows), plot];
+}));
+
 export default class FarmState extends Section {
+  static version = 2;
+  static migrations = {
+    1: (data) => (isObject(data.plots) ? { ...data, plots: moved(data.plots) } : data),
+  };
+
   static fields() {
     return {
       plots: {}, // 'col,row' -> plot
@@ -129,10 +142,24 @@ export default class FarmState extends Section {
     }
   }
 
-  // Forget the soil on tiles for which `canStay(col, row)` is false.
-  keepOnly(canStay) {
-    this.eachPlot((plot, col, row) => {
-      if (!canStay(col, row)) delete this.plots[keyOf(col, row)];
+  // The ranch may have changed since the game was saved. Soil on a tile for which `canStay(col,
+  // row)` is false moves, with what grows in it, to the nearest tile where there can be some and
+  // is none yet. (If there is no such tile at all, it is gone.) The map is `cols` x `rows` tiles.
+  fitTo({ cols, rows, canStay }) {
+    const strays = [];
+    this.eachPlot((plot, col, row) => { if (!canStay(col, row)) strays.push({ plot, col, row }); });
+    if (strays.length === 0) return;
+    strays.forEach(({ col, row }) => { delete this.plots[keyOf(col, row)]; });
+
+    const free = [];
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) if (!this.plotAt(col, row) && canStay(col, row)) free.push([col, row]);
+    }
+    strays.slice(0, free.length).forEach(({ plot, col, row }) => {
+      const far = ([c, r]) => Math.hypot(c - col, r - row);
+      const nearest = free.reduce((best, tile) => (far(tile) < far(best) ? tile : best));
+      free.splice(free.indexOf(nearest), 1);
+      this.plots[keyOf(...nearest)] = plot;
     });
   }
 

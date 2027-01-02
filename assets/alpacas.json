@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "units": "pixels",
   "sheets": {
-    "notes": "One sheet outdoors and one, bigger, for the rooms and portraits. They hold no colours but codes: a pixel's grey level, divided by codeStep, says which part of an alpaca it is and how light. Counting from 1: each of `parts` has six shades, from its rim and darkest to its lightest, and after those comes each of `singles`. A coat, below, gives every part its colours. Feet at the bottom middle. 'side' faces right, and is flipped to face left. Each of `kinds` has the three rows, one kind under the other. `faces` is where the 24x24 picture of a face for the lists starts, [left, top] in the bigger sheet's first 'down' frame.",
+    "notes": "One sheet for the town's scale and one, bigger, for the ranch, the rooms and portraits. They hold no colours but codes: a pixel's grey level, divided by codeStep, says which part of an alpaca it is and how light. Counting from 1: each of `parts` has six shades, from its rim and darkest to its lightest, and after those comes each of `singles`. A coat, below, gives every part its colours. Feet at the bottom middle. 'side' faces right, and is flipped to face left. Each of `kinds` has the three rows, one kind under the other. `faces` is where the 24x24 picture of a face for the lists starts, [left, top] in the bigger sheet's first 'down' frame.",
     "codeStep": 4,
     "parts": [
       "body",
@@ -57,16 +57,16 @@
       "lying, eyes shut"
     ],
     "sizes": {
-      "outdoors": {
-        "file": "assets/alpacas/outdoors.png",
+      "small": {
+        "file": "assets/alpacas/small.png",
         "frameSize": [44, 28],
         "shadow": [18, 5],
         "criaShadow": [13, 4],
         "height": 25,
         "criaHeight": 17
       },
-      "indoors": {
-        "file": "assets/alpacas/indoors.png",
+      "big": {
+        "file": "assets/alpacas/big.png",
         "frameSize": [56, 48],
         "shadow": [32, 8],
         "criaShadow": [22, 6],
@@ -106,7 +106,7 @@
   },
   "gate": {
     "file": "assets/alpacas/gate.png",
-    "frameSize": [40, 60],
+    "frameSize": [62, 108],
     "frames": [
       "shut",
       "a third open",
@@ -114,10 +114,10 @@
       "open"
     ],
     "foot": {
-      "upper": [6, 26],
-      "lower": [6, 54]
+      "upper": [9, 47],
+      "lower": [9, 94]
     },
-    "notes": "The pen's gate: two leaves that meet, each hung on its own post. The first four frames are the upper one, the next four the lower; `foot` is where its post meets the ground."
+    "notes": "The pen's gate: two leaves that meet, each hung on its own post. The upper row is the upper one, the lower row the lower one; `foot` is where its post meets the ground."
   },
   "ramps": {
     "white": ["#7d6853", "#bda98b", "#dccbae", "#eee3cd", "#faf4e6", "#fffef9"],

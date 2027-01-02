@@ -103,8 +103,8 @@ export default class TitleScene extends Phaser.Scene {
 
     list.forEach(({ rancher, alpaca, at: [x, up], flip = false }, i) => {
       if (rancher) {
-        addShadow(x, -up, RANCHER_TEX.shadow('indoors'));
-        const sprite = new RancherSprite(this, x, -up, rancher, 'indoors');
+        addShadow(x, -up, RANCHER_TEX.shadow('big'));
+        const sprite = new RancherSprite(this, x, -up, rancher, 'big');
         stage.add(sprite.art);
         sprite.update(i * OUT_OF_STEP_MS);
         this.movers.push((delta) => sprite.update(delta));

@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "units": "pixels",
   "sheets": {
-    "notes": "Every rancher has the same sheet twice, drawn for its size rather than scaled: 'outdoors' for the maps, 'indoors' for the rooms. Feet at the bottom middle. 'side' faces right, and is flipped to face left. The rows are there once for each of the outfits: their own clothes first, then every poncho (PONCHOS in src/config.js).",
+    "notes": "Every rancher has the same sheet twice, drawn for its size rather than scaled: 'small' for the town, 'big' for the ranch and the rooms. Feet at the bottom middle. 'side' faces right, and is flipped to face left. The rows are there once for each of the outfits: their own clothes first, then every poncho (PONCHOS in src/config.js).",
     "rows": [
       "down",
       "side",
@@ -28,11 +28,11 @@
       "in the air"
     ],
     "sizes": {
-      "outdoors": {
+      "small": {
         "frameSize": [20, 26],
         "shadow": [12, 4]
       },
-      "indoors": {
+      "big": {
         "frameSize": [32, 48],
         "shadow": [22, 7]
       }
@@ -54,13 +54,13 @@
   },
   "ranchers": {
     "female": {
-      "outdoors": "assets/ranchers/female_outdoors.png",
-      "indoors": "assets/ranchers/female_indoors.png",
+      "small": "assets/ranchers/female_small.png",
+      "big": "assets/ranchers/female_big.png",
       "portrait": "assets/ranchers/female_portrait.png"
     },
     "male": {
-      "outdoors": "assets/ranchers/male_outdoors.png",
-      "indoors": "assets/ranchers/male_indoors.png",
+      "small": "assets/ranchers/male_small.png",
+      "big": "assets/ranchers/male_big.png",
       "portrait": "assets/ranchers/male_portrait.png"
     }
   }

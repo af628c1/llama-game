@@ -39,7 +39,7 @@ export function addItemIcon(scene, parent, item, x, y, room = SMALL) {
     const { faces, rows, columns } = scene.cache.json.get('alpacas').sheets;
     const [left, top] = faces[alpaca.isCria ? 'cria' : 'grown'];
     const above = Math.max(0, -top); // how much of the picture is over its ears, where the sheet ends
-    const image = add(alpacaSheet(scene, 'indoors', alpaca.color.colorKey, kindOf(alpaca)), -left, -top);
+    const image = add(alpacaSheet(scene, 'big', alpaca.color.colorKey, kindOf(alpaca)), -left, -top);
     return [image.setFrame(rows.indexOf('down') * columns.length).setCrop(left, top + above, BIG, BIG - above)];
   }
   if (tool) return [add(FARM_TEX.icon(level > 0 ? `${tool}_${TOOL_LEVELS[level].id}` : tool))];

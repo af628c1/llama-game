@@ -1,18 +1,25 @@
-// The ranch: its ground straight from the tile grid, the farm, which the rancher can work
-// here, and the pen, where the alpacas are by day. Buildings, doors, roads, fences and the
-// camera are OutdoorScene's.
+// The ranch: the farm, which the rancher can work here, and the pen, where the alpacas are by
+// day. Its ground is painted from the map, in soft shapes (see world/ground). Buildings, doors,
+// roads, fences, decor and the camera are OutdoorScene's.
 
 import { TILE } from '../config.js';
 import * as ranchMap from '../world/ranchMap.js';
+import { ranchGround } from '../world/ranchArt.js';
+import { groundSolids } from '../world/ground/shapes.js';
+import { coveredTiles } from '../world/farmland.js';
 import Field from '../world/Field.js';
 import FieldCursor from '../world/FieldCursor.js';
 import Gate from '../world/Gate.js';
 import Herd from '../world/Herd.js';
 import AlpacaTag from '../world/AlpacaTag.js';
+import OutdoorLife from '../world/OutdoorLife.js';
+import PlaceTag from '../world/PlaceTag.js';
 import { isHerdIn } from '../state/alpacas.js';
 import OutdoorScene from './OutdoorScene.js';
 
 const HERD_HOME = 'run_in_shelter';
+const NEAR = 64; // how near a signpost the rancher has to be to read it (px)
+const DEEP = 14; // how far from the bank the water glints (px)
 
 export default class RanchScene extends OutdoorScene {
   constructor() {
@@ -20,69 +27,56 @@ export default class RanchScene extends OutdoorScene {
     this.howTo = '1-9 to switch tools · Click or E to farm and to pet'; // for the controls hint
   }
 
-  // Stamp the whole ground into one texture (the tiles are seamless, so they simply
-  // butt together), and block every non-walkable tile.
   buildGround() {
-    const { GRID, LEGEND, ROWS, COLS, WORLD_WIDTH, WORLD_HEIGHT } = this.map;
-    const walkable = {};
-    this.cache.json.get('manifest').terrain.tiles.forEach((t) => { walkable[t.id] = t.walkable; });
-
-    const rt = this.add.renderTexture(0, 0, WORLD_WIDTH, WORLD_HEIGHT).setOrigin(0, 0);
-    rt.setDepth(-1); // below everything that is y-sorted
-
-    rt.beginDraw();
-    for (let r = 0; r < ROWS; r++) {
-      for (let c = 0; c < COLS; c++) {
-        rt.batchDrawFrame(LEGEND[GRID[r][c]], undefined, c * TILE, r * TILE);
-      }
-    }
-    rt.endDraw();
-
-    // One body per horizontal run of blocked tiles rather than one per tile.
-    for (let r = 0; r < ROWS; r++) {
-      let runStart = -1;
-      for (let c = 0; c <= COLS; c++) {
-        const blocked = c < COLS && !walkable[LEGEND[GRID[r][c]]];
-        if (blocked && runStart < 0) runStart = c;
-        if (!blocked && runStart >= 0) {
-          this.addSolid(runStart * TILE, r * TILE, (c - runStart) * TILE, TILE);
-          runStart = -1;
-        }
-      }
-    }
+    const { tex, shapes } = ranchGround(this, this.map);
+    this.shapes = shapes;
+    this.add.image(0, 0, tex).setOrigin(0, 0).setDepth(-1); // below everything that is y-sorted
   }
 
   dress() {
-    const { penGround, isGrassAt } = this.map;
-    this.herd = new Herd(this, this.state, { size: 'outdoors', roam: penGround(), isGrassAt });
+    const { map, shapes, decor, fences } = this;
+    const { penGround, isGrassAt, BODY_SIZE, PEN } = map;
+    this.block(groundSolids(shapes, decor.flatMap(({ crossings }) => crossings)));
+
+    this.herd = new Herd(this, this.state, { size: BODY_SIZE, roam: penGround(), isGrassAt });
     this.herdIsIn = isHerdIn(this.state);
     if (!this.herdIsIn) this.herd.settle();
-    this.gate = new Gate(this, this.map.PEN.gate, !this.herdIsIn);
+    this.gate = new Gate(this, PEN.gate, !this.herdIsIn);
     this.tag = new AlpacaTag(this);
+    this.signTag = new PlaceTag(this);
 
-    this.field = new Field(this, this.state, this.coveredTiles());
+    this.field = new Field(this, this.state, {
+      covered: coveredTiles({ map, shapes, buildings: Object.values(this.placed), decor, fences }),
+      wildPlants: new Map(decor.filter(({ tile }) => tile).map(({ tile, picture }) => [tile, picture])),
+    });
     this.fieldCursor = new FieldCursor(this, this.field, this.player, this.herd);
+
+    this.life = new OutdoorLife(this, {
+      size: BODY_SIZE,
+      chimneys: this.chimneys,
+      gardens: map.BUTTERFLIES,
+      waterTiles: this.openWater(),
+    });
   }
 
-  // The tiles that can't be dug up, as 'col,row': those something stands on, and the pen's.
-  coveredTiles() {
-    const covered = new Set(this.map.SIGNS.map(({ tile: [col, row] }) => `${col},${row}`));
-    const cover = ([firstCol, lastCol], [firstRow, lastRow]) => {
-      for (let row = firstRow; row <= lastRow; row++) {
-        for (let col = firstCol; col <= lastCol; col++) covered.add(`${col},${row}`);
-      }
-    };
-    const tiles = (from, size) => [Math.floor(from / TILE), Math.ceil((from + size) / TILE) - 1];
-    Object.values(this.placed).forEach(({ left, top, width, height }) => cover(tiles(left, width), tiles(top, height)));
-    cover(this.map.PEN.cols, this.map.PEN.rows);
-    return covered;
+  // The tiles of water that is open and deep enough to glint.
+  openWater() {
+    const flat = this.decor.filter(({ spec }) => spec.flat);
+    return this.tilesOf('w').filter(([col, row]) => {
+      const [x, y] = [(col + 0.5) * TILE, (row + 0.5) * TILE];
+      const isUnder = ({ spec: { size }, left, top }) => x > left && x < left + size[0] && y > top && y < top + size[1];
+      return this.shapes.water.at(x, y) > DEEP && !flat.some(isUnder);
+    });
   }
 
   tend(delta, hud) {
+    this.life.update(delta);
     this.tendHerd(delta);
     this.gate.update(delta, this.player, this.herd.members.length > 0);
     const animal = this.fieldCursor.update(delta, hud.tray, hud.busy, (member) => this.handle(member, hud));
     this.tag.update(delta, hud.busy ? null : animal);
+    const { name, x, y } = this.nearest(this.signs, NEAR) || {};
+    this.signTag.update(delta, name, x, y);
     if (hud.busy) return;
     const { worldView, zoom } = this.cameras.main;
     hud.tray.makeWayFor((this.player.x - worldView.x) * zoom, (this.player.y - worldView.y) * zoom);

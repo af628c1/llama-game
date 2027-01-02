@@ -7,7 +7,7 @@ import { ALPACA_TEX, alpacaSheet, kindOf } from '../world/alpacaArt.js';
 const SHADOW = 0.25; // how dark
 
 export default class AlpacaSprite {
-  // `size` is 'outdoors' or 'indoors', and `look` what the screen knows of the animal (lookAt()
+  // `size` is 'small' or 'big', and `look` what the screen knows of the animal (lookAt()
   // in state/alpacas.js). (x, y) is where its feet stand. Two that do the same thing don't do it
   // in step: they are `offset` milliseconds apart.
   constructor(scene, x, y, size, look, offset = 0) {

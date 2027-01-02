@@ -3,11 +3,17 @@
 // is only filled in at the moment of saving (by that scene's savePlace()), and read once after
 // loading, to start the right scene with the rancher where they were.
 
-import Section, { isCount } from './Section.js';
-
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+import Section, { isCount, isObject } from './Section.js';
 
 export default class PlayerState extends Section {
+  static version = 2;
+  static migrations = {
+    // The ranch was laid out anew: whoever was out there is at its front door now, where it puts a
+    // rancher who doesn't say where they are.
+    1: (data) => (isObject(data.place) && data.place.scene === 'Ranch'
+      ? { ...data, place: { ...data.place, rancher: {} } } : data),
+  };
+
   static fields() {
     return {
       // Which of the ranchers in assets/ranchers.json the player is, by id. null if they

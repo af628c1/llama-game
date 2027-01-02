@@ -3,7 +3,7 @@
 // an animal's own colours is painted here, the first time that coat is needed.
 
 export const ALPACA_TEX = {
-  sheet: (size) => `alpaca:${size}`, // 'outdoors' or 'indoors', in codes
+  sheet: (size) => `alpaca:${size}`, // 'small' or 'big', in codes
   fleece: 'alpaca:fleece', // in codes too
   hearts: 'alpaca:hearts',
   hay: 'alpaca:hay',

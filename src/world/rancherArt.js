@@ -1,5 +1,5 @@
 // Naming for the art of the ranchers the player can choose from (assets/ranchers.json).
-// A rancher has a sheet for each size: 'outdoors' for the maps, 'indoors' for the rooms. In each,
+// A rancher has a sheet for each size: 'small' for the town, 'big' for everywhere else. In each,
 // and in their portrait, there is a part for every outfit: their own clothes, then the ponchos.
 
 export const RANCHER_TEX = {

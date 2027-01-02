@@ -218,11 +218,11 @@
   ],
   "exteriorLink": {
     "building": "run_in_shelter",
-    "comment": "Coords are in run_in_shelter.png pixels (72x50). World = shelter sprite's placed top-left + these values.",
-    "openingRect": [19, 22, 53, 49],
-    "entryTrigger": [19, 42, 53, 47],
+    "comment": "Coords are in run_in_shelter.png pixels (216x150). World = shelter sprite's placed top-left + these values.",
+    "openingRect": [51, 54, 164, 149],
+    "entryTrigger": [57, 126, 161, 143],
     "enterWhen": "player feet hitbox overlaps entryTrigger while moving up (or action button while facing up)",
-    "exitSpawnFeet": [36, 60],
+    "exitSpawnFeet": [108, 180],
     "exitFacing": "down",
     "notes": "Player only. Alpacas on the farm map can still walk onto walkableInteriorPx (manifest.json) to stand under the roof."
   },

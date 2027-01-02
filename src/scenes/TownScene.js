@@ -1,15 +1,15 @@
-// The town: soft-edged paths and water on terraces, the decor, the crops on the planting
-// terraces, names over the doors, and the notice board to read. The layout is world/townMap.js and the art is
-// described by assets/town.json. Buildings, doors, roads and the camera are OutdoorScene's.
+// The town: soft-edged paths and water on terraces, the crops on the planting terraces, names
+// over the doors, and the notice board to read. The layout is world/townMap.js and the art is
+// described by assets/town.json. Buildings, doors, roads, decor and the camera are
+// OutdoorScene's.
 
 import { TILE, CROPS } from '../config.js';
 import * as townMap from '../world/townMap.js';
 import { groundTexture, groundSolids } from '../world/softGround.js';
-import { decorPieces } from '../world/decor.js';
 import { TOWN_TEX } from '../world/townArt.js';
 import { FARM_TEX, cropFrame } from '../world/farmArt.js';
 import { bodyOverlaps } from '../world/rects.js';
-import TownLife from '../world/TownLife.js';
+import OutdoorLife from '../world/OutdoorLife.js';
 import PlaceTag from '../world/PlaceTag.js';
 import UseKey from '../world/UseKey.js';
 import OutdoorScene from './OutdoorScene.js';
@@ -19,7 +19,7 @@ import OutdoorScene from './OutdoorScene.js';
 const NEAR = 44;
 const DOORSTEP = 5;
 
-// The piece of decor that is a notice board.
+// A piece of decor: the notice board.
 const BOARD = { decor: 'board', name: 'Notice board' };
 
 // What a door says until there is a room behind it.
@@ -46,9 +46,10 @@ export default class TownScene extends OutdoorScene {
 
   dress() {
     this.buildPlaces();
-    decorPieces(this.map, this.art).forEach((piece) => {
-      const picture = this.addDecor(piece);
-      if (piece.id === BOARD.decor) this.addBoard(picture, piece);
+    this.decor.forEach((piece) => {
+      const { id, spec, left, top } = piece;
+      if (id === BOARD.decor) this.addBoard(piece);
+      (spec.bedsPx || []).forEach(([x0, x1, y], i) => this.plantRow(left + x0, left + x1, top + y, i));
     });
     this.map.CROP_ROWS.forEach(([x0, x1, y, which]) => this.plantRow(x0 * TILE, x1 * TILE, y * TILE, which));
 
@@ -57,44 +58,17 @@ export default class TownScene extends OutdoorScene {
     this.tag = new PlaceTag(this);
     this.tried = { place: null, ms: 0 }; // the shut door the rancher last tried, and how long ago
 
-    this.life = new TownLife(this, {
+    this.life = new OutdoorLife(this, {
+      size: this.map.BODY_SIZE,
       clockAt: this.clockAt(),
-      chimneys: Object.values(this.placed).filter((b) => b.smokeFrom).map((b) => ({
-        x: b.left + b.smokeFrom.x, y: b.top + b.smokeFrom.y, depth: b.top + b.sortY + 0.5,
-      })),
+      chimneys: this.chimneys,
       gardens: this.map.BUTTERFLIES,
       waterTiles: this.tilesOf('w'),
     });
   }
 
-  tilesOf(ch) {
-    const { GRID } = this.map;
-    return GRID.flatMap((line, row) => [...line].flatMap((c, col) => (c.toLowerCase() === ch ? [[col, row]] : [])));
-  }
-
-  addDecor({ id, spec, left, top, flip, depth, solids }) {
-    const { frames, frameMs } = spec;
-    const tex = TOWN_TEX.decor(id);
-    const sprite = frames ? this.add.sprite(left, top, tex) : this.add.image(left, top, tex);
-    sprite.setOrigin(0, 0).setFlipX(flip).setDepth(depth);
-    if (frames) {
-      if (!this.anims.exists(tex)) {
-        this.anims.create({
-          key: tex,
-          frames: this.anims.generateFrameNumbers(tex, { start: 0, end: frames - 1 }),
-          duration: frames * frameMs,
-          repeat: -1,
-        });
-      }
-      sprite.play(tex);
-    }
-    (spec.bedsPx || []).forEach(([x0, x1, y], i) => this.plantRow(left + x0, left + x1, top + y, i));
-    this.block(solids);
-    return sprite;
-  }
-
   // A notice board: read by clicking on it, or with E from close by.
-  addBoard(picture, { left, top, solids: [foot] }) {
+  addBoard({ picture, left, top, solids: [foot] }) {
     const use = () => this.scene.get('Hud').readNotices();
     picture.setInteractive({ pixelPerfect: true, useHandCursor: true }).on('pointerdown', use);
     this.places.push({ name: BOARD.name, bounds: foot, x: left + picture.width / 2, y: top, use });
@@ -124,10 +98,10 @@ export default class TownScene extends OutdoorScene {
     };
   }
 
-  // Each building as a place: what it is called, where its name goes, and its doorstep. (There is
-  // one that isn't a building, and can be used: see addBoard().)
+  // Each building as a place: what it is called, where its name goes, and its doorstep. (Signposts
+  // are places too, and so is the notice board, which can be used: see addBoard().)
   buildPlaces() {
-    this.places = this.map.BUILDINGS.map(({ id, name }) => {
+    const buildings = this.map.BUILDINGS.map(({ id, name }) => {
       const { left, top, width, height, door, solids: [walls] } = this.placed[id];
       const bounds = { x: left + walls.x, y: top + walls.y, w: walls.w, h: walls.h };
       const place = { name, bounds, x: left + width / 2, y: top + height / 2 };
@@ -142,14 +116,7 @@ export default class TownScene extends OutdoorScene {
       }
       return place;
     });
-  }
-
-  // How far the rancher's feet are from a building's walls.
-  distanceTo({ x, y, w, h }) {
-    const { body } = this.player.feet;
-    const dx = Math.max(x - body.right, body.left - (x + w), 0);
-    const dy = Math.max(y - body.bottom, body.top - (y + h), 0);
-    return Math.hypot(dx, dy);
+    this.places = [...buildings, ...this.signs];
   }
 
   tend(delta, hud) {
@@ -167,11 +134,8 @@ export default class TownScene extends OutdoorScene {
       return;
     }
 
-    const near = this.places
-      .filter((p) => p.name)
-      .map((p) => ({ ...p, away: this.distanceTo(p.bounds) }))
-      .sort((a, b) => a.away - b.away)[0];
-    if (near.away >= NEAR) {
+    const near = this.nearest(this.places.filter((p) => p.name), NEAR);
+    if (!near) {
       this.tag.update(delta, null);
       return;
     }

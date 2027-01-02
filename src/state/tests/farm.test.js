@@ -298,8 +298,47 @@ test('a save with a damaged farm is refused', () => {
   assert.equal(refusal(), 'damaged');
 });
 
-test('soil is forgotten where the map no longer has room for it', () => {
+test('soil moves over, crop and all, where the map no longer has room for it', () => {
   const { state } = savedGame();
-  state.farm.keepOnly((col) => col !== 1);
-  assert.deepEqual(Object.keys(state.farm.plots), ['2,1', '3,1', '4,1']);
+  const contents = () => new Set(Object.values(state.farm.plots).map((plot) => JSON.stringify(plot)));
+  const all = contents();
+  const first = structuredClone(state.farm.plotAt(1, 1));
+  state.farm.fitTo({ cols: 8, rows: 8, canStay: (col) => col !== 1 });
+  assert.deepEqual(Object.keys(state.farm.plots).sort(), ['0,1', '2,1', '3,1', '4,1']);
+  assert.deepEqual(state.farm.plotAt(0, 1), first);
+  assert.deepEqual(contents(), all);
+
+  // Where there is room for all of it, nothing moves; and where there isn't, some of it has to go.
+  const now = structuredClone(state.farm.plots);
+  state.farm.fitTo({ cols: 8, rows: 8, canStay: () => true });
+  assert.deepEqual(state.farm.plots, now);
+  state.farm.fitTo({ cols: 2, rows: 1, canStay: (col, row) => col < 2 && row < 1 });
+  assert.deepEqual(Object.keys(state.farm.plots).sort(), ['0,0', '1,0']);
+});
+
+test('a save from before the ranch was laid out anew has its field where that is now, and the rancher at home', () => {
+  const { state, edit, load } = savedGame();
+  const old = structuredClone(state.farm.plots);
+  const rancher = { x: 500, y: 300, facing: 'up', airborne: false, airTime: 0 };
+  const place = { scene: 'Ranch', data: {}, name: 'Ranch', rancher };
+  const asItWas = (where) => edit((sections) => {
+    sections.farm.version = 1;
+    sections.player.version = 1;
+    sections.player.data.place = where;
+  });
+  asItWas(place);
+  const later = load();
+  assert.deepEqual(Object.keys(later.farm.plots), Object.keys(old).map((key) => {
+    const [col, row] = key.split(',').map(Number);
+    return `${col + 2},${row + 6}`;
+  }));
+  assert.deepEqual(Object.values(later.farm.plots), Object.values(old));
+  assert.deepEqual(later.player.place, { ...place, rancher: {} });
+
+  // Anywhere else, they are where they were.
+  const inTown = { ...place, scene: 'Town', name: 'Town' };
+  [inTown, null].forEach((where) => {
+    asItWas(where);
+    assert.deepEqual(load().player.place, where);
+  });
 });

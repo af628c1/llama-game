@@ -1,16 +1,14 @@
 // Walking for real, for the tests: where the rancher's own hitbox can get to among solid
 // boxes, and how long it takes them.
 
-import { INTERIOR_CHARACTER, PLAYER_SPEED } from '../../config.js';
+import { BODY_SIZES, PLAYER_SPEED } from '../../config.js';
 
 const STEP = 4; // px between the spots tried
 
-// The rancher's feet (entities/Player.js) and speed, outdoors and in a room.
-export const OUTDOORS = { feet: { w: 8, h: 4 }, speed: PLAYER_SPEED };
-export const INDOORS = {
-  feet: { w: 8 * INTERIOR_CHARACTER.scale, h: 4 * INTERIOR_CHARACTER.scale },
-  speed: PLAYER_SPEED * INTERIOR_CHARACTER.speedScale,
-};
+// The rancher's feet (entities/Player.js) and speed, in each of BODY_SIZES.
+export const WALKERS = Object.fromEntries(Object.entries(BODY_SIZES).map(([size, { scale, speedScale }]) => [
+  size, { feet: { w: 8 * scale, h: 4 * scale }, speed: PLAYER_SPEED * speedScale },
+]));
 
 // Walk everywhere there is a way to from (x, y), where the feet stand, in a place of the
 // given size with these `solids` ({ x, y, w, h } boxes). Returns

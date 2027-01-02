@@ -1,4 +1,4 @@
-// The things in town that move by themselves: smoke from the chimneys, glints on the
+// The things outdoors that move by themselves: smoke from the chimneys, glints on the
 // water, butterflies over the flowers, and the hands of the town hall's clock, which tell
 // the game's time. Only for show: nothing here is saved or gets in anyone's way.
 
@@ -16,13 +16,14 @@ const GLINT_REST = { min: 900, max: 4200 };
 
 const HOUR_FRAMES = 12; // the clock hands' sheet: the hours, then the minutes by tens
 
-export default class TownLife {
-  // `clockAt` is where on the map the clock's hands go, `chimneys` a list of { x, y, depth },
-  // `gardens` the spots butterflies fly around, and `waterTiles` a list of [col, row].
-  constructor(scene, { clockAt, chimneys, gardens, waterTiles }) {
+export default class OutdoorLife {
+  // `clockAt` is where on the map the clock's hands go, if there is a clock, `chimneys` a list of
+  // { x, y, depth }, `gardens` the spots butterflies fly around, and `waterTiles` a list of
+  // [col, row]. `size` is how large the rancher is there: one of BODY_SIZES.
+  constructor(scene, { size, clockAt, chimneys, gardens, waterTiles }) {
     this.scene = scene;
 
-    chimneys.forEach(({ x, y, depth }) => addSmoke(scene, x, y).setDepth(depth));
+    chimneys.forEach(({ x, y, depth }) => addSmoke(scene, x, y, size).setDepth(depth));
     this.addGlints(waterTiles);
 
     this.butterflies = gardens.map(([x, y], i) => new Butterfly(scene, x * TILE, y * TILE, i));
@@ -38,7 +39,7 @@ export default class TownLife {
   }
 
   addGlints(waterTiles) {
-    const key = 'town:glint';
+    const key = TOWN_TEX.effect('glint');
     const { anims, add } = this.scene;
     if (!anims.exists(key)) {
       anims.create({

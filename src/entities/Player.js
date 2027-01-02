@@ -3,13 +3,13 @@
 // means later entities (alpacas, NPCs) can follow the same shape, and player behaviour
 // grows here rather than bloating the scenes.
 
-import { INTERIOR_CHARACTER, PLAYER_SPEED, JUMP } from '../config.js';
+import { BODY_SIZES, PLAYER_SPEED, JUMP } from '../config.js';
 import { RANCHER_TEX, chosenRancher, wornOutfit } from '../world/rancherArt.js';
 import { paceToday } from '../state/meals.js';
 import RancherSprite from './RancherSprite.js';
 
-// The hitbox is a small box at the feet (size outdoors), so movement feels grounded and the
-// upper body can overlap walls, roofs and shorelines.
+// The hitbox is a small box at the feet (that of a 'small' rancher), so movement feels grounded
+// and the upper body can overlap walls, roofs and shorelines.
 const FEET = { w: 8, h: 4 };
 
 const FACINGS = ['up', 'down', 'left', 'right'];
@@ -18,9 +18,9 @@ const FACINGS = ['up', 'down', 'left', 'right'];
 const NEARBY = { step: 4, most: 160, turns: 16 };
 
 export default class Player {
-  // (x, y) is where the feet stand, in world pixels. Indoors the rancher is bigger.
-  constructor(scene, x, y, { indoors = false, facing = 'down' } = {}) {
-    const { scale, speedScale } = indoors ? INTERIOR_CHARACTER : { scale: 1, speedScale: 1 };
+  // (x, y) is where the feet stand, in world pixels, and `size` one of BODY_SIZES.
+  constructor(scene, x, y, { size = 'small', facing = 'down' } = {}) {
+    const { scale, speedScale } = BODY_SIZES[size];
     this.scene = scene;
     this.scale = scale;
     this.speed = PLAYER_SPEED * speedScale;
@@ -33,7 +33,6 @@ export default class Player {
     this.feet.body.setCollideWorldBounds(true);
 
     // The shadow stays on the ground; the rancher rises above it during a hop.
-    const size = indoors ? 'indoors' : 'outdoors';
     this.shadow = scene.add.image(x, y, RANCHER_TEX.shadow(size)).setOrigin(0.5, 1).setAlpha(0.25);
     this.sprite = new RancherSprite(scene, x, y, chosenRancher(scene), size);
 

@@ -11,8 +11,8 @@ import * as ranchMap from '../ranchMap.js';
 import * as townMap from '../townMap.js';
 import { buildingList, placeBuildings } from '../buildings.js';
 import { checkGrid, groundSolids } from '../softGround.js';
-import { decorPieces, fencePieces } from '../decor.js';
-import { OUTDOORS, walkFrom as walk } from './walking.js';
+import { decorArt, decorPieces, fencePieces } from '../decor.js';
+import { WALKERS, walkFrom as walk } from './walking.js';
 
 const root = new URL('../../../', import.meta.url);
 const read = (file) => readFileSync(new URL(file, root));
@@ -20,12 +20,13 @@ const manifest = JSON.parse(read('assets/manifest.json'));
 const art = JSON.parse(read('assets/town.json'));
 
 const buildings = placeBuildings(townMap, buildingList(manifest, art));
-const decor = decorPieces(townMap, art);
-const fences = fencePieces(townMap, art);
+const decor = decorPieces(townMap, decorArt(art));
+const fences = fencePieces(townMap, decorArt(art));
 
 // --- Walking ----------------------------------------------------------------------------
 
-const FEET = OUTDOORS.feet;
+const WALKER = WALKERS[townMap.BODY_SIZE];
+const FEET = WALKER.feet;
 
 const solids = [
   ...groundSolids(townMap, art.ground),
@@ -36,7 +37,7 @@ const solids = [
 
 // Seconds from (x, y) to every spot that can be walked to from there; undefined elsewhere.
 const walkFrom = (start, alsoSolid = []) => walk(start, {
-  width: townMap.WORLD_WIDTH, height: townMap.WORLD_HEIGHT, solids: [...solids, ...alsoSolid], ...OUTDOORS,
+  width: townMap.WORLD_WIDTH, height: townMap.WORLD_HEIGHT, solids: [...solids, ...alsoSolid], ...WALKER,
 }).seconds;
 
 // Just in front of a building's door.
@@ -127,15 +128,17 @@ test('nothing wild grows inside a building, on a wall or in a bed', () => {
 
 test('the roads between the ranch and the town meet', () => {
   const maps = { Ranch: ranchMap, Town: townMap };
-  Object.entries(maps).forEach(([name, { EXITS, GRID }]) => {
+  Object.entries(maps).forEach(([name, { EXITS, GRID, LEGEND }]) => {
     EXITS.forEach(({ to, edge, cols: [first, last] }) => {
       const back = maps[to].EXITS.find((exit) => exit.to === name);
       assert.ok(back, `no road back from ${to} to ${name}`);
       assert.notEqual(back.edge, edge, 'a road that leaves at the bottom arrives at the top');
+      const [backFirst, backLast] = back.cols;
+      assert.equal(last - first, backLast - backFirst, 'it is as wide on the other side');
       const row = GRID[edge === 'top' ? 0 : GRID.length - 1];
-      const road = new Set(row.slice(first, last + 1).toLowerCase());
-      assert.equal(road.size, 1, `${name}: the road runs off the ${edge} edge at cols ${first}-${last}`);
-      assert.ok('dc'.includes([...road][0]) || name === 'Ranch');
+      const road = [...row.slice(first, last + 1)].map((ch) => LEGEND[ch.toLowerCase()]);
+      assert.ok(road.every((ground) => ['dirt_path', 'path', 'cobbles'].includes(ground)),
+        `${name}: there is ${road} where the road runs off the ${edge} edge at cols ${first}-${last}`);
     });
   });
 });

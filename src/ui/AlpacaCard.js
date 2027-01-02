@@ -35,7 +35,7 @@ export default class AlpacaCard {
   constructor(scene, parent, { look, words, facts = [], notes = [] }, coins, width) {
     const { size: [w, h] } = scene.cache.json.get('title').backdrop;
     const meadow = scene.add.image(SIDE + FRAME, TOP + FRAME, TITLE_TEX.backdrop).setOrigin(0, 0);
-    this.sprite = new AlpacaSprite(scene, 0, 0, 'indoors', look);
+    this.sprite = new AlpacaSprite(scene, 0, 0, 'big', look);
     this.sprite.place(SIDE + FRAME + w / 2, TOP + FRAME + h - FEET);
     this.sprite.update(0);
     const frame = scene.add.image(SIDE, TOP, frameTexture(scene, w, h)).setOrigin(0, 0);

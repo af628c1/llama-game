@@ -25,7 +25,7 @@ test('the pictures are as big as alpacas.json says', () => {
   });
   ['hearts', 'gate'].forEach((id) => {
     const { file, frameSize: [w, h], frames } = art[id];
-    assert.deepEqual(sizeOf(file), [frames.length * (id === 'gate' ? 2 : 1) * w, h], file);
+    assert.deepEqual(sizeOf(file), [frames.length * w, (id === 'gate' ? 2 : 1) * h], file);
   });
   ['fleece', 'hay'].forEach((id) => assert.deepEqual(sizeOf(art[id].file), art[id].size, id));
 });

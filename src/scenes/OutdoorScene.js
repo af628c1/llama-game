@@ -1,22 +1,19 @@
 // What the outdoor maps have in common. It places the buildings as depth-sorted sprites
 // with the collision their art describes, wires up the doors that lead indoors and the
-// roads that lead to the other maps, puts up the fences and signposts, and follows the
+// roads that lead to the other maps, puts up the fences and the decor, and follows the
 // rancher with an integer-zoomed camera.
 //
 // A map is a module like world/ranchMap.js. The scene for one extends this class, lays its
 // ground in buildGround(), adds whatever else it has in dress(), and does what needs doing
 // every frame in tend().
 
-import { TILE, TEX, INTERIORS, HOME_INTERIOR, FADE, pickZoom } from '../config.js';
+import { TILE, INTERIORS, HOME_INTERIOR, FADE, pickZoom } from '../config.js';
 import { buildingList, placeBuildings } from '../world/buildings.js';
 import { interiorKey } from '../world/interiors.js';
 import { boxFromRect, bodyOverlaps } from '../world/rects.js';
-import { fencePieces } from '../world/decor.js';
-import { TOWN_TEX } from '../world/townArt.js';
+import { decorArt, decorPieces, decorTexture, fencePieces } from '../world/decor.js';
+import SeeThrough from '../world/SeeThrough.js';
 import Player from '../entities/Player.js';
-
-// Sign label size in world pixels (it is rendered at screen resolution — see applyZoom).
-const LABEL_FONT_PX = 6;
 
 // A road is left within this many pixels of the edge of the map, and arrived on this far
 // inside it.
@@ -38,19 +35,21 @@ export default class OutdoorScene extends Phaser.Scene {
 
     // Everything the rancher bumps into: water, walls, buildings...
     this.solids = this.physics.add.staticGroup();
+    this.canHide = []; // and what they could get lost behind: see SeeThrough.js
 
     this.buildGround();
     this.buildBuildings();
     this.buildDoors();
     this.buildRoads();
     this.buildFences();
-    this.buildSigns();
+    this.buildDecor();
 
     this.physics.world.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
     const { x, y, facing } = this.arrival(fromBuilding, fromMap);
-    this.player = new Player(this, x, y, { facing });
+    this.player = new Player(this, x, y, { size: this.map.BODY_SIZE, facing });
     this.dress();
+    this.seeThrough = new SeeThrough(this.canHide);
     if (rancher) this.player.load(rancher, this.solids);
     this.physics.add.collider(this.player.feet, this.solids);
 
@@ -111,10 +110,15 @@ export default class OutdoorScene extends Phaser.Scene {
 
     Object.values(this.placed).forEach((spec) => {
       const { id, left, top } = spec;
-      const draw = (sortY) => this.add.image(left, top, id)
-        .setOrigin(0, 0)
-        .setScale(spec.scale)
-        .setDepth(top + sortY);
+      const images = [];
+      const draw = (sortY) => {
+        const image = this.add.image(left, top, id)
+          .setOrigin(0, 0)
+          .setScale(spec.scale)
+          .setDepth(top + sortY);
+        images.push(image);
+        return image;
+      };
 
       if (spec.frontPx) {
         // Walk-in building: a backdrop that characters inside stand in front of, with
@@ -128,14 +132,22 @@ export default class OutdoorScene extends Phaser.Scene {
       }
 
       spec.solids.forEach(({ x, y, w, h }) => this.addSolid(left + x, top + y, w, h));
+      if (spec.hides) {
+        const { x, y, w, h } = spec.hides;
+        this.canHide.push({ images, hides: { x: left + x, y: top + y, w, h }, depth: top + spec.sortY });
+      }
     });
   }
 
-  // Fences are the town's art (assets/town.json), wherever they stand.
+  // The art the map's decor and fences are in: see decorArt().
+  get decorArt() {
+    return decorArt(...this.map.ART.map((key) => this.cache.json.get(key)));
+  }
+
   buildFences() {
-    fencePieces(this.map, this.cache.json.get('town')).forEach(({ kind, frame, crop, left, top, depth, solids }) => {
-      const image = this.add.image(left, top, TOWN_TEX.fence(kind), frame).setOrigin(0, 0).setDepth(depth);
-      if (crop) image.setCrop(crop.x, 0, crop.w, image.height);
+    this.fences = fencePieces(this.map, this.decorArt);
+    this.fences.forEach(({ spec, frame, left, top, depth, solids }) => {
+      this.add.image(left, top, decorTexture(spec), frame).setOrigin(0, 0).setDepth(depth);
       this.block(solids);
     });
   }
@@ -185,22 +197,62 @@ export default class OutdoorScene extends Phaser.Scene {
     });
   }
 
-  // Wooden signposts at the road exits, each with a floating label.
-  buildSigns() {
-    this.labels = this.map.SIGNS.map(({ tile: [col, row], label }) => {
-      const x = (col + 0.5) * TILE;
-      const y = (row + 1) * TILE - 4;
-      this.add.image(x, y, TEX.sign).setOrigin(0.5, 1).setDepth(y);
+  // Everything else that stands or lies about, as `this.decor`: each piece (see decorPieces())
+  // with its picture. The signposts among it are `this.signs`: places with what they say for a
+  // name.
+  buildDecor() {
+    this.decor = decorPieces(this.map, this.decorArt).map((piece) => ({ ...piece, picture: this.addDecor(piece) }));
+    this.signs = this.decor.filter(({ sign }) => sign).map(({ sign, spec, left, top, solids: [foot] }) => ({
+      name: sign, bounds: foot, x: left + spec.size[0] / 2, y: top,
+    }));
+  }
 
-      const text = this.add.text(x, y - 25, label, {
-        fontFamily: 'monospace',
-        color: '#3b2a17',
-        backgroundColor: '#f3ead6',
-      });
-      text.setOrigin(0.5, 1);
-      text.setDepth(y + 1);
-      return text;
-    });
+  addDecor({ spec, left, top, flip, depth, solids, hides }) {
+    const { frames, frameMs } = spec;
+    const tex = decorTexture(spec);
+    const sprite = frames ? this.add.sprite(left, top, tex) : this.add.image(left, top, tex);
+    sprite.setOrigin(0, 0).setFlipX(flip).setDepth(depth);
+    if (frames) {
+      if (!this.anims.exists(tex)) {
+        this.anims.create({
+          key: tex,
+          frames: this.anims.generateFrameNumbers(tex, { start: 0, end: frames - 1 }),
+          duration: frames * frameMs,
+          repeat: -1,
+        });
+      }
+      sprite.play(tex);
+    }
+    this.block(solids);
+    if (hides) this.canHide.push({ images: [sprite], hides, depth });
+    return sprite;
+  }
+
+  // Where smoke comes out of the chimneys: [{ x, y, depth }].
+  get chimneys() {
+    return Object.values(this.placed).filter((b) => b.smokeFrom).map((b) => ({
+      x: b.left + b.smokeFrom.x, y: b.top + b.smokeFrom.y, depth: b.top + b.sortY + 0.5,
+    }));
+  }
+
+  // The [col, row] of every tile with that letter on the map's grid.
+  tilesOf(letter) {
+    return this.map.GRID.flatMap((line, row) => (
+      [...line].flatMap((ch, col) => (ch.toLowerCase() === letter ? [[col, row]] : []))
+    ));
+  }
+
+  // The nearest of some places that is less than `within` px from the rancher's feet, or null. A
+  // place has a name to show, over (x, y), and the `bounds` of what stands there.
+  nearest(places, within) {
+    const { body } = this.player.feet;
+    const near = places.map((place) => {
+      const { x, y, w, h } = place.bounds;
+      const dx = Math.max(x - body.right, body.left - (x + w), 0);
+      const dy = Math.max(y - body.bottom, body.top - (y + h), 0);
+      return { place, away: Math.hypot(dx, dy) };
+    }).filter(({ away }) => away < within).sort((a, b) => a.away - b.away);
+    return near.length > 0 ? near[0].place : null;
   }
 
   // With ?debug in the URL, show where a trigger is.
@@ -209,24 +261,16 @@ export default class OutdoorScene extends Phaser.Scene {
     this.add.rectangle(x + w / 2, y + h / 2, w, h).setStrokeStyle(1, 0x00ff66).setDepth(1e6);
   }
 
-  // Keep the camera on a whole-number zoom so the pixel art stays crisp. Text is the one
-  // thing that shouldn't be blown up as chunky pixels, so labels are typeset at screen
-  // resolution and scaled back down by the zoom.
+  // Keep the camera on a whole-number zoom so the pixel art stays crisp.
   applyZoom() {
     const { width, height } = this.scale.gameSize;
-    const zoom = pickZoom(width, height, this.map.WORLD_WIDTH, this.map.WORLD_HEIGHT);
-    this.cameras.main.setZoom(zoom);
-
-    this.labels.forEach((text) => {
-      text.setFontSize(LABEL_FONT_PX * zoom);
-      text.setPadding(3 * zoom, 2 * zoom);
-      text.setScale(1 / zoom);
-    });
+    this.cameras.main.setZoom(pickZoom(width, height, this.map.WORLD_WIDTH, this.map.WORLD_HEIGHT));
   }
 
   update(time, delta) {
     const hud = this.scene.get('Hud');
     this.player.update(delta, hud.busy);
+    this.seeThrough.update(delta, this.player);
     this.tend(delta, hud);
     if (hud.busy) return;
 

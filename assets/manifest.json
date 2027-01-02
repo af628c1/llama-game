@@ -16,6 +16,7 @@
 
   "terrain": {
     "comment": "All terrain tiles are 32x32 and designed to tile seamlessly on all four edges (features wrap across edges). Lay them on a grid in any pattern. 'grass' is the default ground; 'grass_flowers' is a decorative variant to sprinkle in so large fields aren't uniform.",
+    "comment_ranch": "The ranch's ground was made of these at first. It is painted with the textures of ranch.json now.",
     "tiles": [
       { "id": "grass",         "file": "assets/terrain/grass.png",         "size": [32, 32], "tileable": true, "walkable": true,  "notes": "Base highland (puna) grassland. Default ground." },
       { "id": "grass_flowers", "file": "assets/terrain/grass_flowers.png",  "size": [32, 32], "tileable": true, "walkable": true,  "notes": "Grass variant with ichu tufts + tiny wildflowers. Use sparsely for variety." },
@@ -33,42 +34,56 @@
         "id": "cabin",
         "role": "house",
         "file": "assets/buildings/cabin.png",
-        "size": [92, 80],
-        "visualFootprintTiles": [3, 3],
+        "size": [276, 240],
+        "scale": 1,
+        "comment_scale": "Both buildings are drawn for a rancher 46 pixels tall, at 1x.",
+        "visualFootprintTiles": [9, 8],
         "anchor": "bottom-center",
-        "baselineY": 74,
-        "solidBoundsPx": [3, 2, 88, 74],
-        "ySortLineY": 74,
+        "baselineY": 224,
+        "solidBoundsPx": [9, 6, 266, 224],
+        "ySortLineY": 224,
         "collision": {
           "type": "rect",
-          "rectPx": [8, 37, 84, 74],
-          "notes": "Walls + stone foundation. The roof (above ~y37) is intentionally left non-blocking so characters can y-sort behind the roof. Tune to taste."
+          "rectPx": [24, 111, 254, 224],
+          "notes": "Walls + stone foundation. The roof (above y111) is left non-blocking so characters can y-sort behind it."
         },
-        "notes": "Log cabin farmhouse. About 3x2.5 tiles. Green shingled roof, stone chimney, glowing windows. Soft contact shadow baked at the base (bottom ~4px, semi-transparent)."
+        "hidesPx": [20, 30, 256, 224],
+        "comment_hidesPx": "Where someone behind it can't be seen: it turns see-through while the rancher is there.",
+        "smokeFrom": [236, 13],
+        "notes": "Log cabin farmhouse. About 8.6x7.5 tiles. Green shingled roof, stone chimney, glowing windows. Soft contact shadow baked at the base (semi-transparent)."
       },
       {
         "id": "run_in_shelter",
         "role": "barn",
         "file": "assets/buildings/run_in_shelter.png",
-        "size": [72, 50],
-        "visualFootprintTiles": [3, 2],
-        "comment_visualFootprint": "72px wide = 2.25 tiles; the roof overhang spills into a 3rd column but is purely visual. The solid ground footprint is ~2 tiles wide x 1 tile deep.",
+        "size": [216, 150],
+        "scale": 1,
+        "visualFootprintTiles": [7, 5],
+        "comment_visualFootprint": "The roof overhangs the walls and is purely visual. The solid ground footprint is about 5 tiles wide and 3 deep.",
         "anchor": "bottom-center",
-        "baselineY": 49,
-        "solidBoundsPx": [4, 4, 68, 49],
-        "ySortLineY": 49,
+        "baselineY": 149,
+        "solidBoundsPx": [5, 11, 211, 149],
+        "ySortLineY": 148,
         "openFront": true,
         "collision": {
           "type": "rects",
-          "comment": "OPEN-FRONT structure: alpacas walk IN from the front (bottom) and stand on the straw floor under the roof. Only the two side posts and the back block them; the central interior floor is walkable. These rects are approximate starting points — verify in-engine.",
+          "comment": "OPEN-FRONT structure: one walks IN from the front (bottom) onto the straw floor under the roof. Only the two side posts and the back, down to the foot of its wall, are in the way.",
           "rectsPx": [
-            [8,  14, 18, 49],
-            [54, 14, 64, 49],
-            [8,  14, 64, 21]
+            [24,  42, 53,  149],
+            [162, 42, 191, 149],
+            [24,  42, 191, 125]
           ],
-          "walkableInteriorPx": [19, 22, 53, 49],
-          "notes": "rectsPx = [left post column], [right post column], [back wall strip]. walkableInteriorPx = the open floor where an alpaca can stand sheltered."
+          "walkableInteriorPx": [54, 126, 161, 149],
+          "notes": "rectsPx = [left post column], [right post column], [back, with the hay bales]. walkableInteriorPx = the open floor."
         },
+        "backSortY": 126,
+        "frontPx": [
+          [0,   0,  215, 53],
+          [24,  54, 50,  149],
+          [165, 54, 191, 149]
+        ],
+        "comment_frontPx": "It is one PNG, but one has to be able to stand inside it. So it is drawn twice: all of it as a backdrop sorted at backSortY, the foot of the back wall, and then the roof and the two front posts over whoever is inside.",
+        "hidesPx": [5, 11, 211, 53],
         "notes": "Three-sided open run-in shelter (the 'barn'). Wood posts, shaded interior, two hay bales, straw bedding, a small lantern. Roof overhangs the walls, so the sprite is visually wider than its ground footprint."
       }
     ]
@@ -88,10 +103,10 @@
 
   "rendering": {
     "notes": [
-      "Target tile grid is 32x32. Build the ground as a tilemap layer from the terrain tiles.",
+      "Target tile grid is 32x32.",
       "Draw buildings on an 'objects' layer above the ground, sorted by ySortLineY (and by the feet-Y of moving entities) so depth reads correctly.",
       "Disable texture smoothing globally; use nearest-neighbor and integer camera zoom to keep pixels crisp.",
-      "Water is the only non-walkable terrain here. Building collision is defined per-building above.",
+      "Building collision is defined per-building above.",
       "The run_in_shelter is open-front: its interior floor is walkable; honor that for the alpaca-shelter mechanic."
     ]
   },

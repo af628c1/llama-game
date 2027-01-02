@@ -188,8 +188,8 @@ function drawLook(scene, parent, { look, tryOn }, { pageW, top, inRow: [nth, of]
   const meadowTop = portraitTop + size + 2 * frame + between;
   const meadow = addImage(scene, parent, TITLE_TEX.backdrop, left, meadowTop);
   const [footX, footY] = [left + size / 2, meadowTop + meadowH - feet];
-  const shadow = scene.add.image(footX, footY + 2, RANCHER_TEX.shadow('indoors')).setOrigin(0.5, 1).setAlpha(0.25);
-  const rancher = new RancherSprite(scene, footX, footY, id, 'indoors', outfit);
+  const shadow = scene.add.image(footX, footY + 2, RANCHER_TEX.shadow('big')).setOrigin(0.5, 1).setAlpha(0.25);
+  const rancher = new RancherSprite(scene, footX, footY, id, 'big', outfit);
   parent.add([shadow, rancher.art]);
   const frames = [[size, portraitTop], [meadowH, meadowTop]].map(([height, y]) => (
     addImage(scene, parent, frameTexture(scene, size, height), left - frame, y - frame)

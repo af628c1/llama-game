@@ -1,14 +1,14 @@
 // Central place for the numbers and colors that define how the game looks and feels.
-// The layouts live in world/ranchMap.js and world/townMap.js; terrain + building art (and
-// their sizes, collision and palette) come from the art described by assets/manifest.json
-// and assets/town.json.
+// The layouts live in world/ranchMap.js and world/townMap.js; the art, with its sizes and what
+// can't be walked through, is described by the JSON files in assets/.
 
 export const TILE = 32; // pixel size of one tile — matches the art pack's 32px grid
 
 // The art pack's manifest. Its `file` paths are relative to the project root.
 export const ASSET_MANIFEST = 'assets/manifest.json';
 
-// Buildings are drawn larger than their PNGs so they are in proportion to the rancher.
+// The town's buildings are drawn larger than their PNGs, so they are in proportion to the
+// rancher there. (One whose entry has a `scale` of its own, like the ranch's, goes by that.)
 // At 1.5 a building pixel is exactly 3 or 6 screen pixels when the camera zoom is 2x or
 // 4x; at 3x zoom it alternates between 4 and 5, a slight unevenness in the finest details.
 // Whole numbers (1, 2) are perfectly even at every zoom.
@@ -66,6 +66,9 @@ export const WEATHER = {
 // birthdays. The interior the rancher wakes up in after a night's sleep.
 export const HUD_SPEC = 'assets/time_weather_hud.json';
 export const HOME_INTERIOR = 'cabin';
+
+// The ranch's art: what its ground is painted with, its fences and decor.
+export const RANCH_SPEC = 'assets/ranch.json';
 
 // The town's art: its ground, buildings and decor; and its people.
 export const TOWN_SPEC = 'assets/town.json';
@@ -267,10 +270,14 @@ export const SAVE = {
   format: 1,
 };
 
-// Interior art is drawn for a rancher about one tile wide and 1.4 tall: twice the size they
-// are outdoors, so indoors they have a bigger sheet. Walking speed is raised with them, a
-// little less than in proportion so small rooms don't feel frantic.
-export const INTERIOR_CHARACTER = { scale: 2, speedScale: 1.5 };
+// Ranchers and alpacas are drawn in two sizes, and there is art to go with each: 'small' for the
+// town, and 'big', about one tile wide and 1.4 tall, for the ranch and the rooms. `scale` is for
+// the rancher's feet and hops. Walking speed is raised with them, a little less than in
+// proportion so small rooms don't feel frantic.
+export const BODY_SIZES = {
+  small: { scale: 1, speedScale: 1 },
+  big: { scale: 2, speedScale: 1.5 },
+};
 
 // Pixel art must be scaled by whole numbers only. Pick the largest integer zoom (within
 // 2x–4x) that still shows roughly 15x10 tiles, then bump it if the window would otherwise
@@ -287,18 +294,8 @@ export function pickUiScale(viewW, viewH) {
   return Math.min(4, Math.max(1, Math.floor(Math.min(viewW / 480, viewH / 320))));
 }
 
-// Palette for the signposts, which are still drawn in code. The woods are taken from the
-// art pack's palette so they sit naturally next to the buildings.
-export const COLORS = {
-  wood: 0xb07a3e,
-  woodLight: 0xc48f52,
-  woodDark: 0x8a5d2c,
-  woodSeam: 0x5a3619,
-};
-
-// Texture keys for the code-drawn sprites. Terrain and building textures are keyed by
-// their manifest ids ('grass', 'water', 'cabin', 'run_in_shelter', ...).
+// Texture keys for what is drawn in code. Building textures are keyed by their ids ('cabin',
+// 'run_in_shelter', ...).
 export const TEX = {
-  sign: 'sign',
   speck: 'speck',
 };
